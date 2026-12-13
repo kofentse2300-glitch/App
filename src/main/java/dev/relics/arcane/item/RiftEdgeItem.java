@@ -34,7 +34,7 @@ public class RiftEdgeItem extends RelicItem {
         Vec3 from = p.getEyePosition().add(0, -0.2, 0).add(p.getLookAngle().scale(1.5));
         float width = 6 + c * c * 20;
         int life = 12 + (int) (c * 24);
-        float roll = move == 0 ? 0 : move == 1 ? -38 : move == 2 ? 38 : 90;
+        float roll = move == 0 ? 0 : move == 1 ? 38 : move == 2 ? -38 : 90;
         SlashEntity.spawn(level, p, from, p.getLookAngle(), width, roll, life);
         sound(p, SoundEvents.TRIDENT_RIPTIDE_3, 1.5f, 1.8f - c);
         return 8 + (int) (c * 20);
