@@ -1,19 +1,2 @@
-/home/runner/work/App/App/src/main/java/com/webslinger/entity/WebBallEntity.java:54: error: cannot find symbol
-            sl.playSound(null, getX(), getY(), getZ(), SoundEvents.COBWEB_PLACE,
-                                                                  ^
-  symbol:   variable COBWEB_PLACE
-  location: class SoundEvents
---
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1797187308296.json
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
---
-BUILD FAILED in 1m 26s
-1 actionable task: 1 executed
+BUILD SUCCESSFUL in 1m 30s
+7 actionable tasks: 7 executed
