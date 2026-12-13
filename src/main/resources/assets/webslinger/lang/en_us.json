@@ -1,0 +1,23 @@
+{
+  "itemGroup.webslinger": "Web Slinger",
+  "item.webslinger.web_shooters": "Web Shooters",
+  "item.webslinger.web_ball": "Web Ball",
+  "item.webslinger.spider_mask": "Spider Mask",
+  "item.webslinger.spider_suit": "Spider Suit",
+  "item.webslinger.spider_pants": "Spider Suit Pants",
+  "item.webslinger.spider_boots": "Spider Suit Boots",
+  "entity.webslinger.web_ball": "Web Ball",
+  "effect.webslinger.webbed": "Webbed",
+  "key.categories.webslinger": "Web Slinger",
+  "key.webslinger.swing": "Web Swing (hold)",
+  "key.webslinger.zip": "Web Zip",
+  "key.webslinger.ball": "Web Ball",
+  "key.webslinger.sense": "Spider-Sense",
+  "tooltip.webslinger.web_shooters.1": "Keep in your inventory (or wear the Spider Suit) to sling webs.",
+  "tooltip.webslinger.web_shooters.2": "R swing (hold) · V zip · B web ball · J spider-sense",
+  "tooltip.webslinger.web_shooters.3": "While swinging: W pump, Space reel in, Shift let out",
+  "msg.webslinger.no_shooters": "You need Web Shooters or the Spider Suit.",
+  "msg.webslinger.no_anchor": "Nothing to attach a web to up there.",
+  "msg.webslinger.sense_cooldown": "Spider-Sense is recharging...",
+  "msg.webslinger.sense_result": "Spider-Sense: %s threat(s) nearby"
+}
