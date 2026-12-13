@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="arcanerelics"
+version="2.0.0"
+displayName="Arcane Relics"
+description="Eight destructive magic relics with animated 3D models and physics."
+logoFile="logo.png"
+
+[[dependencies.arcanerelics]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.arcanerelics]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
