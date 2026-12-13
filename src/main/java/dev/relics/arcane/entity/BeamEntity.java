@@ -78,7 +78,21 @@ public class BeamEntity extends RelicEntity {
         setSize((float) len);
         Vec3 end = from.add(dir.scale(len));
         if (len < 64) {
-            Destruction.sphere(sl, end.add(dir.scale(0.8)), 2.2, 0.55);
+            Vec3 hot = end.add(dir.scale(0.8));
+            BlockPos mid = BlockPos.containing(hot);
+            for (BlockPos q : BlockPos.betweenClosed(mid.offset(-2, -2, -2), mid.offset(2, 2, 2))) {
+                if (sl.getBlockState(q).isAir()) continue;
+                Vec3 out = Vec3.atCenterOf(q).subtract(hot);
+                if (out.length() < 1.2) {
+                    Vec3 spray = out.normalize().scale(0.25).subtract(dir.scale(0.3)).add(0, 0.25, 0);
+                    BlockPos at = q.immutable();
+                    Destruction.shatter(sl, at, random.nextInt(3) == 0 ? spray : null);
+                    if (random.nextInt(4) == 0) Destruction.collapse(sl, at, spray);
+                } else if (out.length() < 2.0 && !sl.getBlockState(q).is(ArcaneRelics.SLICED.get())) {
+                    net.minecraft.core.Direction toBeam = net.minecraft.core.Direction.getNearest(-out.x, -out.y, -out.z);
+                    Destruction.slice(sl, q.immutable(), toBeam, dir.scale(-0.15));
+                }
+            }
             sl.sendParticles(ParticleTypes.LAVA, end.x, end.y, end.z, 4, 0.5, 0.5, 0.5, 0);
             sl.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 8, 0.8, 0.8, 0.8, 0.05);
         }

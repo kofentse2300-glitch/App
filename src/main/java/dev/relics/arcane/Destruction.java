@@ -1,6 +1,10 @@
 package dev.relics.arcane;
 
+import dev.relics.arcane.block.SlicedBlock;
+import dev.relics.arcane.block.SlicedBlockEntity;
+import dev.relics.arcane.entity.FragmentEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.RenderShape;
@@ -24,10 +28,82 @@ public final class Destruction {
     private static final List<FallingBlockEntity> DEBRIS = new ArrayList<>();
     private static final Map<BlockPos, Integer> BRIDGE = new HashMap<>();
     private static ServerLevel bridgeLevel;
+    private static final List<FragmentEntity> PIECES = new ArrayList<>();
+
+    public static int pieceCount() { return PIECES.size(); }
+
+    private static boolean roomForPieces(int n) { return PIECES.size() + n <= ArcaneRelics.MAX_PIECES.get(); }
+
+    private static boolean looksSolid(BlockState s) { return s.getRenderShape() == RenderShape.MODEL && s.getFluidState().isEmpty(); }
+
+    private static void piece(ServerLevel level, BlockState s, Vec3 centre, float w, float h, float d, Vec3 v) {
+        if (roomForPieces(1)) PIECES.add(FragmentEntity.spawn(level, s, centre, w, h, d, v));
+    }
+
+    private static Vec3 jitter(ServerLevel level, double a) {
+        return new Vec3((level.random.nextDouble() - .5) * a, level.random.nextDouble() * a * .6, (level.random.nextDouble() - .5) * a);
+    }
+
+    /** Break one block into halves, quarter beams or eight small cubes that carry the given velocity. */
+    public static void burst(ServerLevel level, BlockPos pos, BlockState s, Vec3 velocity) {
+        if (!looksSolid(s)) return;
+        int kind = level.random.nextInt(10);
+        int nx = kind < 2 ? 2 : 1, ny = kind < 2 ? 2 : (kind < 7 ? 2 : 1), nz = kind < 2 ? 2 : (kind >= 4 ? 2 : 1);
+        if (!roomForPieces(nx * ny * nz)) return;
+        float w = 1f / nx, h = 1f / ny, d = 1f / nz;
+        for (int i = 0; i < nx; i++)
+            for (int j = 0; j < ny; j++)
+                for (int k = 0; k < nz; k++) {
+                    Vec3 off = new Vec3((i + .5) * w - .5, (j + .5) * h - .5, (k + .5) * d - .5);
+                    piece(level, s, Vec3.atCenterOf(pos).add(off), w, h, d, velocity.add(off.scale(.22)).add(jitter(level, .1)));
+                }
+    }
+
+    /**
+     * Cut a block in two across the given side. The half on the far side stays in the world,
+     * the half on the cutSide breaks off. Returns true if something was cut.
+     */
+    public static boolean slice(ServerLevel level, BlockPos pos, Direction cutSide, Vec3 push) {
+        if (!canBreak(level, pos)) return false;
+        BlockState s = level.getBlockState(pos);
+        if (s.is(ArcaneRelics.SLICED.get())) {          // cutting a half again destroys it
+            BlockState o = level.getBlockEntity(pos) instanceof SlicedBlockEntity be ? be.original() : null;
+            level.removeBlock(pos, false);
+            if (o != null) burst(level, pos, o, push);
+            return true;
+        }
+        if (!looksSolid(s) || !(s.isCollisionShapeFullBlock(level, pos) || s.is(net.minecraft.tags.BlockTags.LEAVES))) {
+            shatter(level, pos, push);
+            return true;
+        }
+        BlockState half = ArcaneRelics.SLICED.get().defaultBlockState().setValue(SlicedBlock.KEPT, cutSide.getOpposite());
+        level.setBlock(pos, half, 3);
+        if (level.getBlockEntity(pos) instanceof SlicedBlockEntity be) be.setOriginal(s);
+        Vec3 n = Vec3.atLowerCornerOf(cutSide.getNormal());
+        Direction.Axis axis = cutSide.getAxis();
+        piece(level, s, Vec3.atCenterOf(pos).add(n.scale(.27)),
+                axis == Direction.Axis.X ? .5f : 1f, axis == Direction.Axis.Y ? .5f : 1f, axis == Direction.Axis.Z ? .5f : 1f,
+                push.add(n.scale(.12)).add(jitter(level, .08)));
+        return true;
+    }
+
+    /** After a sideways cut, whatever stood on the cut falls down. Tall masses (hills) stay put. */
+    public static void collapse(ServerLevel level, BlockPos cut, Vec3 push) {
+        int n = 0;
+        while (n <= 12 && canBreak(level, cut.above(n + 1))) n++;
+        if (n > 12) return;
+        for (int i = 1; i <= n; i++) {
+            BlockPos p = cut.above(i);
+            BlockState s = level.getBlockState(p);
+            level.removeBlock(p, false);
+            if (looksSolid(s)) piece(level, s, Vec3.atCenterOf(p), .96f, .96f, .96f, push.scale(.5).add(jitter(level, .06)));
+        }
+    }
 
     public static boolean canBreak(ServerLevel level, BlockPos pos) {
         if (!ArcaneRelics.GRIEFING.get() || !level.isLoaded(pos)) return false;
         BlockState s = level.getBlockState(pos);
+        if (s.is(ArcaneRelics.SLICED.get())) return true;
         if (s.isAir() || s.hasBlockEntity()) return false;              // chests and machines are safe
         float hard = s.getDestroySpeed(level, pos);
         return hard >= 0 && s.getBlock().getExplosionResistance() < 600; // bedrock, obsidian etc. survive
@@ -77,13 +153,17 @@ public final class Destruction {
 
     public static void tick() {
         DEBRIS.removeIf(f -> f.isRemoved());
+        PIECES.removeIf(f -> f.isRemoved());
         for (int i = 0; i < BLOCKS_PER_TICK && !QUEUE.isEmpty(); i++) {
             Job j = QUEUE.poll();
             if (!canBreak(j.level(), j.pos())) continue;
-            if (j.fling() != null && launch(j.level(), j.pos(), j.fling()) != null) continue;
             BlockState s = j.level().getBlockState(j.pos());
-            if (j.level().random.nextInt(14) == 0) j.level().levelEvent(2001, j.pos(), net.minecraft.world.level.block.Block.getId(s));
+            BlockState shown = j.level().getBlockEntity(j.pos()) instanceof SlicedBlockEntity be ? be.original() : s;
+            if (j.level().random.nextInt(14) == 0) j.level().levelEvent(2001, j.pos(), net.minecraft.world.level.block.Block.getId(shown));
             j.level().setBlock(j.pos(), s.getFluidState().createLegacyBlock(), 3);
+            // flung blocks always break into pieces; some of the rest crumble and roll away too
+            if (j.fling() != null) burst(j.level(), j.pos(), shown, j.fling());
+            else if (j.level().random.nextInt(5) == 0) burst(j.level(), j.pos(), shown, jitter(j.level(), .3));
         }
         for (Iterator<Map.Entry<BlockPos, Integer>> it = BRIDGE.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BlockPos, Integer> e = it.next();
@@ -101,5 +181,6 @@ public final class Destruction {
         BRIDGE.clear();
         QUEUE.clear();
         DEBRIS.clear();
+        PIECES.clear();
     }
 }

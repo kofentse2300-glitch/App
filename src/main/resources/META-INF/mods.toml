@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="arcanerelics"
-version="2.0.0"
+version="2.1.0"
 displayName="Arcane Relics"
 description="Eight destructive magic relics with animated 3D models and physics."
 logoFile="logo.png"

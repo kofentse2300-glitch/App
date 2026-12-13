@@ -24,7 +24,19 @@ public final class SelfTest {
         ServerLevel level = server.overworld();
         BlockPos sp = level.getSharedSpawnPos();
         Vec3 c = Vec3.atCenterOf(sp);
-        if (ticks == 20) {
+        if (ticks == 10) {
+            for (int z = -3; z <= 3; z++)
+                for (int y = 0; y <= 3; y++)
+                    level.setBlock(sp.offset(5, y, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            SlashEntity.spawn(level, null, c.add(0, 1, 0), new Vec3(1, 0, 0), 9, 0, 6);
+        }
+        if (ticks == 40) {
+            int halves = 0;
+            for (int z = -3; z <= 3; z++)
+                if (level.getBlockState(sp.offset(5, 1, z)).is(ArcaneRelics.SLICED.get())) halves++;
+            LogManager.getLogger().info("SELFTEST CUT halves={}/7 pieces={}", halves, Destruction.pieceCount());
+        }
+        if (ticks == 60) {
             SlashEntity.spawn(level, null, c.add(0, 1, 0), new Vec3(1, -0.1, 0), 9, 0, 30);
             GlobeEntity.spawn(level, null, c.add(8, 6, 8), new Vec3(0.2, 0.2, 0.1), 6);
             SingularityEntity.spawn(level, null, c.add(-8, 3, 0));

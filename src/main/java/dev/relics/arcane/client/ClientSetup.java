@@ -24,6 +24,8 @@ public final class ClientSetup {
             e.registerEntityRenderer(ArcaneRelics.BEAM.get(), EffectRenderer::new);
             e.registerEntityRenderer(ArcaneRelics.METEOR.get(), EffectRenderer::new);
             e.registerEntityRenderer(ArcaneRelics.BOULDER.get(), EffectRenderer::new);
+            e.registerEntityRenderer(ArcaneRelics.FRAGMENT.get(), EffectRenderer::new);
+            e.registerBlockEntityRenderer(ArcaneRelics.SLICED_ENTITY.get(), SlicedRenderer::new);
         }
     }
 

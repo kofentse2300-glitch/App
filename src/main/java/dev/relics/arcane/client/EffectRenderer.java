@@ -26,7 +26,16 @@ public class EffectRenderer<T extends RelicEntity> extends EntityRenderer<T> {
     public void render(T e, float yaw, float partial, PoseStack s, MultiBufferSource buf, int light) {
         float t = e.tickCount + partial;
         s.pushPose();
-        if (e instanceof SlashEntity) slash(e, partial, s, buf);
+        if (e instanceof FragmentEntity p) {
+            float shrink = Math.max(0, Math.min(1, (p.remaining() - partial) / 20f));
+            s.translate(0, p.thickness() / 2, 0);
+            s.mulPose(new org.joml.Quaternionf(p.lastRotation).slerp(p.rotation, partial));
+            s.scale(shrink, shrink, shrink);
+            float w = p.width(), h = p.height(), d = p.depth();
+            s.translate(-w / 2, -h / 2, -d / 2);
+            BlockPiece.draw(s, buf, p.state(), p.blockPosition(), 0, 0, 0, w, h, d, light);
+        }
+        else if (e instanceof SlashEntity) slash(e, partial, s, buf);
         else if (e instanceof GlobeEntity) {
             s.translate(0, .25, 0);
             s.mulPose(Axis.YP.rotationDegrees(t * 18));

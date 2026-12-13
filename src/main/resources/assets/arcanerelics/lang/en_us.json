@@ -22,9 +22,14 @@
  "item.arcanerelics.prism_lance.tip0": "Hold: a beam that melts terrain",
  "item.arcanerelics.prism_lance.tip1": "Sneak + use: raise a light bridge",
  "item.arcanerelics.star_caller": "Star Caller",
- "item.arcanerelics.star_caller.tip0": "Hold and release: call meteors where you look",
- "item.arcanerelics.star_caller.tip1": "Longer charge = bigger storm",
+ "item.arcanerelics.star_caller.tip0": "Tap: shooting star",
+ "item.arcanerelics.star_caller.tip1": "Hold: meteor storm",
  "item.arcanerelics.titan_glove": "Titan Glove",
- "item.arcanerelics.titan_glove.tip0": "Hold: rip up terrain or grab a mob",
- "item.arcanerelics.titan_glove.tip1": "Release: hurl it"
+ "item.arcanerelics.titan_glove.tip0": "Tap: force punch",
+ "item.arcanerelics.titan_glove.tip1": "Sneak + tap: raise a rock wall",
+ "item.arcanerelics.titan_glove.tip2": "Hold: grab terrain or a mob, release to hurl",
+ "item.arcanerelics.titan_glove.tip3": "Sneak + hold: rip up a huge boulder",
+ "item.arcanerelics.star_caller.tip2": "Sneak + tap: giant comet",
+ "item.arcanerelics.star_caller.tip3": "Sneak + hold: ring of stars",
+ "block.arcanerelics.sliced_block": "Cut Block"
 }

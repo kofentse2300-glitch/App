@@ -1,7 +1,11 @@
 package dev.relics.arcane;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import dev.relics.arcane.block.SlicedBlock;
+import dev.relics.arcane.block.SlicedBlockEntity;
 import dev.relics.arcane.entity.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import dev.relics.arcane.item.*;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +44,11 @@ public class ArcaneRelics {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
+    public static final RegistryObject<Block> SLICED = BLOCKS.register("sliced_block", SlicedBlock::new);
+    public static final RegistryObject<BlockEntityType<SlicedBlockEntity>> SLICED_ENTITY = BLOCK_ENTITIES.register("sliced_block",
+            () -> BlockEntityType.Builder.of(SlicedBlockEntity::new, SLICED.get()).build(null));
     private static final List<RegistryObject<Item>> RELICS = new ArrayList<>();
 
     public static final RegistryObject<Item> RIFT_EDGE = relic("rift_edge", RiftEdgeItem::new);
@@ -61,6 +70,8 @@ public class ArcaneRelics {
     public static final RegistryObject<EntityType<MeteorEntity>> METEOR = entity("meteor", MeteorEntity::new, 1.0f);
     public static final RegistryObject<EntityType<BoulderEntity>> BOULDER = entity("boulder", BoulderEntity::new, 1.0f);
 
+    public static final RegistryObject<EntityType<FragmentEntity>> FRAGMENT = entity("fragment", FragmentEntity::new, 0.45f);
+
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("relics", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.arcanerelics"))
             .icon(() -> new ItemStack(RIFT_EDGE.get()))
@@ -70,11 +81,13 @@ public class ArcaneRelics {
     public static final ForgeConfigSpec CONFIG;
     public static final ForgeConfigSpec.BooleanValue GRIEFING;
     public static final ForgeConfigSpec.IntValue MAX_DEBRIS;
+    public static final ForgeConfigSpec.IntValue MAX_PIECES;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         GRIEFING = b.comment("Relics break terrain").define("griefing", true);
         MAX_DEBRIS = b.comment("Most flying blocks at once. Lower this if the game lags.").defineInRange("maxDebris", 120, 0, 1000);
+        MAX_PIECES = b.comment("Most broken block pieces at once. Lower this if the game lags.").defineInRange("maxPieces", 140, 0, 1000);
         CONFIG = b.build();
     }
 
@@ -91,6 +104,8 @@ public class ArcaneRelics {
 
     public ArcaneRelics() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        BLOCKS.register(bus);
+        BLOCK_ENTITIES.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
         TABS.register(bus);

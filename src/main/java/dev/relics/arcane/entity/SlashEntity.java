@@ -39,6 +39,7 @@ import java.util.*;
 public class SlashEntity extends RelicEntity {
     private int life = 30;
     private final Set<Integer> hit = new HashSet<>();
+    private final Set<BlockPos> done = new HashSet<>();
 
     public SlashEntity(EntityType<?> t, Level l) { super(t, l); }
 
@@ -73,13 +74,18 @@ public class SlashEntity extends RelicEntity {
         if (level() instanceof ServerLevel sl) {
             Vec3 side = across();
             double half = size() / 2;
+            // the face of each block that the blade passes through decides how it is halved
+            Vec3 normal = side.cross(step).normalize();
+            if (normal.y < -0.01) normal = normal.scale(-1);
+            net.minecraft.core.Direction cut = net.minecraft.core.Direction.getNearest(normal.x, normal.y, normal.z);
             for (double f = 0; f < 1; f += 0.4) {
                 Vec3 c = from.add(step.scale(f));
                 for (double w = -half; w <= half; w += 0.6) {
                     BlockPos p = BlockPos.containing(c.add(side.scale(w)));
-                    if (!sl.getBlockState(p).isAir()) {
-                        Vec3 fling = random.nextInt(6) == 0 ? side.scale(Math.signum(w) * 0.35).add(0, 0.35, 0) : null;
-                        Destruction.shatter(sl, p, fling);
+                    if (!sl.getBlockState(p).isAir() && done.add(p)) {
+                        Vec3 push = step.scale(0.08).add(side.scale(Math.signum(w) * 0.05));
+                        if (Destruction.slice(sl, p, cut, push) && cut == net.minecraft.core.Direction.UP)
+                            Destruction.collapse(sl, p, push);
                     }
                 }
             }
