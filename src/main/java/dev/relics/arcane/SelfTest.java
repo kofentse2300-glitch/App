@@ -22,6 +22,7 @@ public final class SelfTest {
         if (server == null) return;
         ticks++;
         ServerLevel level = server.overworld();
+        level.resetEmptyTime();   // with no players a server stops ticking entities after 300 ticks
         BlockPos sp = level.getSharedSpawnPos();
         Vec3 c = Vec3.atCenterOf(sp);
         if (ticks == 10) {
@@ -62,6 +63,9 @@ public final class SelfTest {
         }
         if (ticks == 345)
             LogManager.getLogger().info("SELFTEST SEVER bodies={} trees={}", bodies(level).size(), bodies(level).stream().filter(SeveredEntity::isTree).count());
+        if (ticks == 450)
+            LogManager.getLogger().info("SELFTEST FELL stumpKept={} hillTopBlocksGone={}", !level.getBlockState(sp.offset(40, 0, 0)).isAir(),
+                    level.getBlockState(sp.offset(40, 7, 30)).isAir());
         if (ticks == 520)
             LogManager.getLogger().info("SELFTEST LANDED bodiesLeft={} treeTopGone={}", bodies(level).size(), level.getBlockState(sp.offset(40, 5, 0)).isAir());
         // every move of every relic, one after another, cast by a stand-in player

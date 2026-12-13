@@ -38,9 +38,6 @@ public final class Sever {
                 if (seen.add(n) && inside(n, origin, f, side, normal, half, length) && Destruction.canBreak(level, n)) open.add(n);
             }
         }
-        if (Boolean.getBoolean("arcane.selftest"))
-            org.apache.logging.log4j.LogManager.getLogger().info("SELFTEST DEBUG sever origin={} f={} side={} normal={} half={} len={} found={}",
-                    origin, f, side, normal, half, length, found.size());
         if (found.isEmpty()) return 0;
 
         // downhill along the cut; a level cut carries the top the way the blade was travelling
