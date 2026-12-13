@@ -51,7 +51,7 @@ public class WebBallEntity extends ThrowableItemProjectile {
             }
             sl.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.COBWEB)),
                     getX(), getY(), getZ(), 28, 0.7, 0.7, 0.7, 0.06);
-            sl.playSound(null, getX(), getY(), getZ(), SoundEvents.COBWEB_PLACE,
+            sl.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOL_PLACE,
                     SoundSource.PLAYERS, 1.0F, 1.2F);
             discard();
         }
