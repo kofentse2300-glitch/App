@@ -1,6 +1,7 @@
 package dev.relics.arcane.item;
 
 import dev.relics.arcane.*;
+import dev.relics.arcane.Casting;
 import dev.relics.arcane.entity.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,19 +27,17 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Tap: shooting star. Hold: meteor storm. Sneak + tap: giant comet. Sneak + hold: star ring. */
 public class StarCallerItem extends RelicItem {
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.SPEAR; }
 
     @Override
-    protected void released(ServerLevel level, Player p, float c) {
+    public int cast(ServerLevel level, Player p, int move, float c, int ticks) {
         Vec3 target = aimPoint(p, 120);
-        boolean tap = c < 0.3f;
         int cooldown;
-        if (p.isShiftKeyDown() && tap) {                    // one huge, slow comet
+        if (move == 2) {                    // one huge, slow comet
             fall(level, p, target, new Vec3(-30, 55, -18), 0.9, 9);
             cooldown = 100;
-        } else if (p.isShiftKeyDown()) {                    // a closing ring of stars, then one in the middle
+        } else if (move == 3) {                             // a closing ring of stars, then one in the middle
             int n = 8 + Math.round(c * 6);
             for (int i = 0; i < n; i++) {
                 double a = Math.PI * 2 * i / n, r = 7 + c * 6;
@@ -47,7 +46,7 @@ public class StarCallerItem extends RelicItem {
             }
             fall(level, p, target, new Vec3(0, 90, 0), 1.6, 5);
             cooldown = 100;
-        } else if (tap) {                                   // fast, small and nearly instant
+        } else if (move == 0) {                             // fast, small and nearly instant
             Vec3 from = p.getEyePosition().add(0, 6, 0);
             Vec3 v = target.subtract(from).normalize().scale(2.6);
             MeteorEntity.spawn(level, p, from, v, 2);
@@ -61,9 +60,8 @@ public class StarCallerItem extends RelicItem {
             }
             cooldown = 20 + count * 5;
         }
-        sound(p, SoundEvents.TRIDENT_THUNDER, 3f, tap ? 1.4f : 0.6f);
-        p.swing(p.getUsedItemHand(), true);
-        p.getCooldowns().addCooldown(this, cooldown);
+        sound(p, SoundEvents.TRIDENT_THUNDER, 3f, move == 0 ? 1.4f : 0.6f);
+        return cooldown;
     }
 
     private static void fall(ServerLevel level, Player p, Vec3 goal, Vec3 offset, double speed, float radius) {

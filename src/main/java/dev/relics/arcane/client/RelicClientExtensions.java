@@ -27,7 +27,8 @@ public final class RelicClientExtensions implements IClientItemExtensions {
 
     @Override
     public HumanoidModel.ArmPose getArmPose(LivingEntity who, InteractionHand hand, ItemStack stack) {
-        if (who.isUsingItem() && who.getUsedItemHand() == hand) {
+        boolean mine = who == Minecraft.getInstance().player && hand == InteractionHand.MAIN_HAND && Keys.charging(0) > 0;
+        if (mine || who.isUsingItem() && who.getUsedItemHand() == hand) {
             Item i = stack.getItem();
             if (i == ArcaneRelics.TREMOR_MAUL.get() || i == ArcaneRelics.STAR_CALLER.get() || i == ArcaneRelics.RIFT_EDGE.get())
                 return HumanoidModel.ArmPose.THROW_SPEAR;
@@ -39,9 +40,9 @@ public final class RelicClientExtensions implements IClientItemExtensions {
     @Override
     public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack stack,
                                            float partial, float equip, float swing) {
-        if (!player.isUsingItem() || player.getUseItem() != stack) return false;
+        if (player.getMainHandItem() != stack || Keys.charging(partial) <= 0) return false;
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
-        float t = player.getTicksUsingItem() + partial;
+        float t = Keys.charging(partial);
         float c = Math.min(1f, t / 30f);
         float ease = 1 - (1 - c) * (1 - c) * (1 - c);
         float tremble = (float) Math.sin(t * 2.6f) * 0.012f * c;

@@ -39,6 +39,16 @@ import java.util.*;
 public class SingularityEntity extends RelicEntity {
     private float reach = 12;
     private int age;
+    private int fuse = 400;
+    private boolean anchored;
+
+    public static void anchored(ServerLevel level, Player owner, Vec3 pos, int fuse, float size) {
+        SingularityEntity s = new SingularityEntity(ArcaneRelics.SINGULARITY.get(), level);
+        s.anchored = true;
+        s.fuse = fuse;
+        s.setSize(size);
+        s.add(level, owner, pos);
+    }
 
     public SingularityEntity(EntityType<?> t, Level l) { super(t, l); }
 
@@ -47,16 +57,12 @@ public class SingularityEntity extends RelicEntity {
         s.add(level, owner, owner == null ? pos : owner.getEyePosition().add(owner.getLookAngle().scale(12)));
     }
 
-    private boolean held() {
-        Player o = owner();
-        return o != null && o.isUsingItem() && o.getUseItem().is(ArcaneRelics.SINGULARITY_CORE.get());
-    }
-
     @Override
     public void tick() {
         super.tick();
         Player o = owner();
-        if (held()) {
+        boolean held = updateHeld(ArcaneRelics.SINGULARITY_CORE.get(), 0);
+        if (held && o != null) {
             if (o.isShiftKeyDown()) reach = Math.min(40, reach + 0.7f);
             else reach = Math.max(12, reach - 0.25f);
             Vec3 goal = o.getEyePosition().add(o.getLookAngle().scale(reach + size()));
@@ -68,7 +74,7 @@ public class SingularityEntity extends RelicEntity {
         }
         ServerLevel sl = (ServerLevel) level();
         age++;
-        setSize(Math.min(5f, 1f + age / 30f));
+        if (!anchored) setSize(Math.min(5f, 1f + age / 30f));
         Vec3 c = position();
         double r = size() + 3;
 
@@ -96,7 +102,7 @@ public class SingularityEntity extends RelicEntity {
         }
         sl.sendParticles(ParticleTypes.PORTAL, c.x, c.y, c.z, 20, size() * 0.5, size() * 0.5, size() * 0.5, 1.5);
         if (age % 30 == 1) sound(SoundEvents.PORTAL_AMBIENT, 2f, 0.4f);
-        if ((!held() && (o != null || age > 100)) || age > 400) detonate(sl, c);
+        if (anchored ? age >= fuse : (!held && (o != null || age > 100)) || age > 400) detonate(sl, c);
     }
 
     private void detonate(ServerLevel sl, Vec3 c) {
@@ -115,6 +121,6 @@ public class SingularityEntity extends RelicEntity {
     }
 
     @Override public void lerpTo(double x, double y, double z, float yr, float xr, int steps, boolean tp) {
-        if (!held()) setPos(x, y, z);
+        if (!heldFlag()) setPos(x, y, z);
     }
 }

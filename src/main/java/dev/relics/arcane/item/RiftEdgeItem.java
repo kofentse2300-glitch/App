@@ -1,6 +1,7 @@
 package dev.relics.arcane.item;
 
 import dev.relics.arcane.*;
+import dev.relics.arcane.Casting;
 import dev.relics.arcane.entity.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,24 +27,16 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
+/** Each cut's angle decides which way the severed part slides off. */
 public class RiftEdgeItem extends RelicItem {
     @Override
-    protected void released(ServerLevel level, Player p, float c) {
+    public int cast(ServerLevel level, Player p, int move, float c, int ticks) {
         Vec3 from = p.getEyePosition().add(0, -0.2, 0).add(p.getLookAngle().scale(1.5));
-        Vec3 dir = p.getLookAngle();
-        int combo = (p.getPersistentData().getInt("arcane_combo") + 1) % 3;
-        p.getPersistentData().putInt("arcane_combo", combo);
-        float roll = p.isShiftKeyDown() ? 90 : c > 0.5f ? 0 : new float[]{0, 35, -35}[combo];
-        float width = 5 + c * c * 20;
-        int life = 14 + (int) (c * 26);
-        if (c >= 1) {
-            SlashEntity.spawn(level, p, from, dir, width, roll + 30, life);
-            SlashEntity.spawn(level, p, from, dir, width, roll - 30, life);
-        } else {
-            SlashEntity.spawn(level, p, from, dir, width, roll, life);
-        }
+        float width = 6 + c * c * 20;
+        int life = 12 + (int) (c * 24);
+        float roll = move == 0 ? 0 : move == 1 ? -38 : move == 2 ? 38 : 90;
+        SlashEntity.spawn(level, p, from, p.getLookAngle(), width, roll, life);
         sound(p, SoundEvents.TRIDENT_RIPTIDE_3, 1.5f, 1.8f - c);
-        p.swing(p.getUsedItemHand(), true);
-        p.getCooldowns().addCooldown(this, 4 + (int) (c * 20));
+        return 8 + (int) (c * 20);
     }
 }

@@ -14,6 +14,16 @@ public final class ClientSetup {
     @Mod.EventBusSubscriber(modid = ArcaneRelics.ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class ModBus {
         @SubscribeEvent
+        public static void keys(net.minecraftforge.client.event.RegisterKeyMappingsEvent e) {
+            for (var k : Keys.MOVES) e.register(k);
+        }
+
+        @SubscribeEvent
+        public static void hud(net.minecraftforge.client.event.RegisterGuiOverlaysEvent e) {
+            e.registerAboveAll("moves", (gui, graphics, partial, width, height) -> Keys.hud(graphics, width, height));
+        }
+
+        @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
             e.registerEntityRenderer(ArcaneRelics.SLASH.get(), EffectRenderer::new);
             e.registerEntityRenderer(ArcaneRelics.GLOBE.get(), EffectRenderer::new);
@@ -25,6 +35,7 @@ public final class ClientSetup {
             e.registerEntityRenderer(ArcaneRelics.METEOR.get(), EffectRenderer::new);
             e.registerEntityRenderer(ArcaneRelics.BOULDER.get(), EffectRenderer::new);
             e.registerEntityRenderer(ArcaneRelics.FRAGMENT.get(), EffectRenderer::new);
+            e.registerEntityRenderer(ArcaneRelics.SEVERED.get(), EffectRenderer::new);
             e.registerBlockEntityRenderer(ArcaneRelics.SLICED_ENTITY.get(), SlicedRenderer::new);
         }
     }
@@ -33,7 +44,10 @@ public final class ClientSetup {
     public static final class ForgeBus {
         @SubscribeEvent
         public static void tick(TickEvent.ClientTickEvent e) {
-            if (e.phase == TickEvent.Phase.END && !Minecraft.getInstance().isPaused()) Shake.amount *= 0.82f;
+            if (e.phase == TickEvent.Phase.END && !Minecraft.getInstance().isPaused()) {
+                Shake.amount *= 0.82f;
+                Keys.tick();
+            }
         }
 
         @SubscribeEvent

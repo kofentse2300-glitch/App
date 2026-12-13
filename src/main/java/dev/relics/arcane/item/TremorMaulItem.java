@@ -1,6 +1,7 @@
 package dev.relics.arcane.item;
 
 import dev.relics.arcane.*;
+import dev.relics.arcane.Casting;
 import dev.relics.arcane.entity.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,12 +36,18 @@ public class TremorMaulItem extends RelicItem {
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.SPEAR; }
 
     @Override
-    protected void released(ServerLevel level, Player p, float c) {
-        p.swing(p.getUsedItemHand(), true);
-        if (p.isShiftKeyDown()) {
+    public int cast(ServerLevel level, Player p, int move, float c, int ticks) {
+        if (move == 1) {
             fissure(level, p, 16 + (int) (c * 40));
-            p.getCooldowns().addCooldown(this, 30);
-            return;
+            return 30;
+        }
+        if (move == 2) {                                   // quake: ripple the ground without leaping
+            ShockwaveEntity.spawn(level, p, p.position(), 10 + c * 16);
+            return 50;
+        }
+        if (move == 3) {
+            spikes(level, p, 10 + (int) (c * 16));
+            return 40;
         }
         Vec3 look = p.getLookAngle();
         p.setDeltaMovement(look.x * (0.6 + c * 1.4), 0.6 + c * 1.1, look.z * (0.6 + c * 1.4));
@@ -50,6 +57,34 @@ public class TremorMaulItem extends RelicItem {
         p.getPersistentData().putFloat(POWER, c);
         p.getPersistentData().putDouble(PEAK, p.getY());
         sound(p, SoundEvents.ENDER_DRAGON_FLAP, 2f, 0.7f);
+        return 20;
+    }
+
+    /** Rows of stone teeth burst out of the ground ahead. */
+    private static void spikes(ServerLevel level, Player p, int length) {
+        Vec3 dir = new Vec3(p.getLookAngle().x, 0, p.getLookAngle().z).normalize();
+        Vec3 side = new Vec3(-dir.z, 0, dir.x);
+        for (int i = 3; i < length; i += 2) {
+            Vec3 c = p.position().add(dir.scale(i)).add(side.scale(level.random.nextInt(5) - 2));
+            BlockPos ground = BlockPos.containing(c.x, p.getY() - 0.5, c.z);
+            for (int k = 0; k < 6 && level.getBlockState(ground).isAir(); k++) ground = ground.below();
+            var state = level.getBlockState(ground);
+            if (!state.isCollisionShapeFullBlock(level, ground) || state.hasBlockEntity()) continue;
+            int height = 2 + i / 5;
+            for (int y = 1; y <= height; y++) {
+                if (level.getBlockState(ground.above(y)).canBeReplaced()) level.setBlock(ground.above(y), state, 3);
+                if (y <= height / 2)
+                    for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL)
+                        if (level.getBlockState(ground.above(y).relative(d)).canBeReplaced()) level.setBlock(ground.above(y).relative(d), state, 3);
+            }
+            for (Entity e : level.getEntities(p, new AABB(ground).inflate(1.5, 3, 1.5)))
+                if (e instanceof LivingEntity) {
+                    e.hurt(level.damageSources().playerAttack(p), 14);
+                    e.setDeltaMovement(0, 1.2, 0);
+                    e.hurtMarked = true;
+                }
+        }
+        sound(p, SoundEvents.ANVIL_LAND, 2f, 0.6f);
     }
 
     public static void landingCheck(Player p) {
@@ -64,8 +99,7 @@ public class TremorMaulItem extends RelicItem {
             float radius = (float) Math.min(24, 8 + p.getPersistentData().getFloat(POWER) * 8 + (peak - p.getY()) * 0.5);
             ShockwaveEntity.spawn(level, p, p.position(), radius);
             p.getPersistentData().remove(LEAPING);
-            p.getCooldowns().addCooldown(ArcaneRelics.TREMOR_MAUL.get(), 20);
-        }
+                    }
     }
 
     private static void fissure(ServerLevel level, Player p, int length) {

@@ -73,11 +73,6 @@ public class BoulderEntity extends RelicEntity implements IEntityAdditionalSpawn
         return b;
     }
 
-    private boolean held() {
-        Player o = owner();
-        return !thrown && o != null && o.isUsingItem() && o.getUseItem().is(ArcaneRelics.TITAN_GLOVE.get());
-    }
-
     public void hurl(Vec3 dir) {
         thrown = true;
         setAngle(1);
@@ -95,7 +90,7 @@ public class BoulderEntity extends RelicEntity implements IEntityAdditionalSpawn
     public void tick() {
         super.tick();
         Player o = owner();
-        if (held()) {
+        if (!thrown && updateHeld(ArcaneRelics.TITAN_GLOVE.get(), 0, 3) && o != null) {
             Vec3 goal = o.getEyePosition().add(o.getLookAngle().scale(5 + size()));
             setPos(position().lerp(goal, 0.4));
             if (captive != null && !level().isClientSide) {

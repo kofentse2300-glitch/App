@@ -34,7 +34,8 @@ jobs:
           rm -rf ci && mkdir -p ci
           grep -E -A4 'error:|warning: \[removal\]|FAILED|What went wrong|BUILD' compile.log | head -400 > ci/compile.log
           if [ -f server.log ]; then
-            grep -E -A12 'SELFTEST|Exception|ERROR|FATAL|Done \(|^exit ' server.log | head -500 > ci/server.log
+            grep -E -A12 'SELFTEST [A-LN-Z]|Exception|ERROR|FATAL|Done \(|^exit ' server.log | head -500 > ci/server.log
+            grep -c 'SELFTEST MOVE' server.log | sed 's/^/moves-run: /' >> ci/server.log
           fi
           cp build/libs/*.jar ci/ 2>/dev/null || true
           git config user.name "github-actions"

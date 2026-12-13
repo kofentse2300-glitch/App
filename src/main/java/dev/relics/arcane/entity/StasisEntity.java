@@ -42,11 +42,14 @@ public class StasisEntity extends RelicEntity {
     private final Map<Integer, Held> held = new HashMap<>();
     private int life = 200;
 
+    public boolean slow() { return angle() != 0; }
+
     public StasisEntity(EntityType<?> t, Level l) { super(t, l); }
 
-    public static void spawn(ServerLevel level, Player owner, Vec3 pos) {
+    public static void spawn(ServerLevel level, Player owner, Vec3 pos, boolean slow) {
         StasisEntity s = new StasisEntity(ArcaneRelics.STASIS.get(), level);
         s.setSize(16);
+        if (slow) s.setAngle(1);
         s.add(level, owner, pos);
         s.sound(SoundEvents.BELL_RESONATE, 4f, 0.5f);
     }
@@ -60,6 +63,16 @@ public class StasisEntity extends RelicEntity {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        if (slow()) {
+            for (Entity e : near(position(), size())) {
+                if (!freezable(e) || e == owner()) continue;
+                e.setDeltaMovement(e.getDeltaMovement().scale(0.45));
+                e.hurtMarked = true;
+                if (e instanceof LivingEntity l) l.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 10, 4, true, false));
+            }
+            if (--life <= 0) discard();
+            return;
+        }
         for (Entity e : near(position(), size())) {
             if (!freezable(e) || held.containsKey(e.getId())) continue;
             boolean noAi = e instanceof Mob m && m.isNoAi();

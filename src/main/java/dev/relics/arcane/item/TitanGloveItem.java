@@ -1,6 +1,7 @@
 package dev.relics.arcane.item;
 
 import dev.relics.arcane.*;
+import dev.relics.arcane.Casting;
 import dev.relics.arcane.entity.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,16 +27,15 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Tap: force punch. Sneak + tap: rock wall. Hold: grab and hurl. Sneak + hold: rip up a huge boulder. */
 public class TitanGloveItem extends RelicItem {
-    private static final int GRAB_AFTER = 8;
-
+    // moves: 0 grab and hurl, 1 force punch, 2 rock wall, 3 huge boulder
     @Override
-    public void onUseTick(Level level, LivingEntity who, ItemStack stack, int remaining) {
-        if (level instanceof ServerLevel sl && who instanceof Player p && getUseDuration(stack) - remaining == GRAB_AFTER) grab(sl, p);
+    public void began(ServerLevel level, Player p, int move) {
+        if (move == 0) grab(level, p, 2);
+        if (move == 3) grab(level, p, 4);
     }
 
-    private void grab(ServerLevel level, Player p) {
+    private void grab(ServerLevel level, Player p, int size) {
         Vec3 from = p.getEyePosition(), to = from.add(p.getLookAngle().scale(24));
         Vec3 wall = aimPoint(p, 24);
         EntityHitResult mob = ProjectileUtil.getEntityHitResult(level, p, from, wall,
@@ -44,23 +44,21 @@ public class TitanGloveItem extends RelicItem {
             BoulderEntity.grab(level, p, mob.getEntity());
         } else if (wall.distanceTo(from) < 23.9) {
             BlockPos at = BlockPos.containing(wall.add(p.getLookAngle().scale(1.2)));
-            BoulderEntity.ripUp(level, p, at, p.isShiftKeyDown() ? 4 : 2);
+            BoulderEntity.ripUp(level, p, at, size);
         }
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity who, int timeLeft) {
-        if (!(level instanceof ServerLevel sl) || !(who instanceof Player p)) return;
-        p.swing(p.getUsedItemHand(), true);
-        if (getUseDuration(stack) - timeLeft >= GRAB_AFTER) {
-            p.getCooldowns().addCooldown(this, 10);
-        } else if (p.isShiftKeyDown()) {
-            rockWall(sl, p);
-            p.getCooldowns().addCooldown(this, 40);
-        } else {
-            forcePunch(sl, p);
-            p.getCooldowns().addCooldown(this, 14);
+    public int cast(ServerLevel level, Player p, int move, float c, int ticks) {
+        if (move == 1) {
+            forcePunch(level, p);
+            return 14;
         }
+        if (move == 2) {
+            rockWall(level, p);
+            return 40;
+        }
+        return 10;                                        // a held boulder throws itself when released
     }
 
     private void forcePunch(ServerLevel level, Player p) {

@@ -25,7 +25,7 @@ public class RelicItemRenderer extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack s, MultiBufferSource buf, int light, int overlay) {
         float t = (Util.getMillis() % 3_600_000L) / 50f;
         var p = Minecraft.getInstance().player;
-        float c = p != null && p.isUsingItem() && p.getUseItem() == stack ? Math.min(1f, p.getTicksUsingItem() / 30f) : 0;
+        float c = p != null && p.getMainHandItem() == stack ? Math.min(1f, Keys.charging(0) / 30f) : 0;
         float fast = t * (1 + c * 3);
         float pulse = (float) (Math.sin(t * 0.15f) * 0.5 + 0.5);
         s.pushPose();

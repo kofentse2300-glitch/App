@@ -40,6 +40,8 @@ public class SlashEntity extends RelicEntity {
     private int life = 30;
     private final Set<Integer> hit = new HashSet<>();
     private final Set<BlockPos> done = new HashSet<>();
+    private Vec3 origin;
+    private int travelled;
 
     public SlashEntity(EntityType<?> t, Level l) { super(t, l); }
 
@@ -84,8 +86,7 @@ public class SlashEntity extends RelicEntity {
                     BlockPos p = BlockPos.containing(c.add(side.scale(w)));
                     if (!sl.getBlockState(p).isAir() && done.add(p)) {
                         Vec3 push = step.scale(0.08).add(side.scale(Math.signum(w) * 0.05));
-                        if (Destruction.slice(sl, p, cut, push) && cut == net.minecraft.core.Direction.UP)
-                            Destruction.collapse(sl, p, push);
+                        Destruction.slice(sl, p, cut, push);
                     }
                 }
             }
@@ -101,7 +102,13 @@ public class SlashEntity extends RelicEntity {
                 }
             }
             sl.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 6, half * 0.3, 0.2, half * 0.3, 0.2);
-            if (--life <= 0) discard();
+            if (origin == null) origin = from;
+            travelled++;
+            if (--life <= 0) {
+                // a flat or slanted cut frees whatever is above it
+                if (normal.y > 0.45) Sever.sever(sl, owner(), origin, step, side, normal, half, travelled * step.length());
+                discard();
+            }
         }
         setPos(from.add(step));
     }

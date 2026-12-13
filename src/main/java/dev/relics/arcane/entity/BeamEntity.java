@@ -47,11 +47,6 @@ public class BeamEntity extends RelicEntity {
         b.add(level, owner, owner == null ? pos : owner.getEyePosition());
     }
 
-    private boolean held() {
-        Player o = owner();
-        return o != null && o.isUsingItem() && o.getUseItem().is(ArcaneRelics.PRISM_LANCE.get());
-    }
-
     @Override
     public void tick() {
         super.tick();
@@ -62,7 +57,8 @@ public class BeamEntity extends RelicEntity {
             return;
         }
         ServerLevel sl = (ServerLevel) level();
-        if (++age > 3 && !held() && (o != null || age > 60)) {
+        boolean held = updateHeld(ArcaneRelics.PRISM_LANCE.get(), 0);
+        if (++age > 3 && !held && (o != null || age > 60)) {
             discard();
             return;
         }

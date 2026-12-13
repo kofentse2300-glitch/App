@@ -1,6 +1,7 @@
 package dev.relics.arcane.item;
 
 import dev.relics.arcane.*;
+import dev.relics.arcane.Casting;
 import dev.relics.arcane.entity.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,17 +29,31 @@ import java.util.List;
 
 public class StasisHourglassItem extends RelicItem {
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (level instanceof ServerLevel sl) {
-            List<StasisEntity> mine = sl.getEntitiesOfClass(StasisEntity.class, new AABB(player.blockPosition()).inflate(96), s -> s.owner() == player);
-            if (!mine.isEmpty()) {
-                if (player.isShiftKeyDown()) mine.forEach(StasisEntity::release);
-            } else {
-                StasisEntity.spawn(sl, player, player.position());
-                player.swing(hand, true);
+    public int cast(ServerLevel level, Player p, int move, float c, int ticks) {
+        List<StasisEntity> mine = level.getEntitiesOfClass(StasisEntity.class, new AABB(p.blockPosition()).inflate(96), s -> s.owner() == p);
+        switch (move) {
+            case 0 -> {                                   // time stop
+                if (mine.isEmpty()) StasisEntity.spawn(level, p, p.position(), false);
+                return 40;
+            }
+            case 1 -> {                                   // release early
+                mine.forEach(StasisEntity::release);
+                return 10;
+            }
+            case 2 -> {                                   // slow-motion field
+                StasisEntity.spawn(level, p, p.position(), true);
+                return 100;
+            }
+            default -> {                                  // rewind to where I was
+                Vec3 back = Casting.rewindPoint(p);
+                if (back == null) return 0;
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 80, 0.4, 0.8, 0.4, 0.2);
+                p.teleportTo(back.x, back.y, back.z);
+                p.fallDistance = 0;
+                p.heal(8);
+                sound(p, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.6f);
+                return 100;
             }
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 }

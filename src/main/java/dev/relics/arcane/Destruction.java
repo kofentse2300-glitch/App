@@ -30,6 +30,25 @@ public final class Destruction {
     private static ServerLevel bridgeLevel;
     private static final List<FragmentEntity> PIECES = new ArrayList<>();
 
+    private record Rubble(ServerLevel level, BlockPos pos, BlockState state) {}
+    private static final ArrayDeque<Rubble> RUBBLE = new ArrayDeque<>();
+
+    /** Drop a block from a landed body onto whatever is below this spot. */
+    public static void settle(ServerLevel level, BlockPos pos, BlockState state) {
+        RUBBLE.add(new Rubble(level, pos, state));
+    }
+
+    private static void placeRubble() {
+        for (int i = 0; i < 350 && !RUBBLE.isEmpty(); i++) {
+            Rubble r = RUBBLE.poll();
+            BlockPos p = r.pos();
+            if (!r.level().isLoaded(p)) continue;
+            for (int k = 0; k < 4 && !r.level().getBlockState(p).canBeReplaced(); k++) p = p.above();
+            for (int k = 0; k < 30 && p.getY() > r.level().getMinBuildHeight() && r.level().getBlockState(p.below()).canBeReplaced(); k++) p = p.below();
+            if (r.level().getBlockState(p).canBeReplaced()) r.level().setBlock(p, r.state(), 2 | 16);
+        }
+    }
+
     public static int pieceCount() { return PIECES.size(); }
 
     private static boolean roomForPieces(int n) { return PIECES.size() + n <= ArcaneRelics.MAX_PIECES.get(); }
@@ -154,6 +173,7 @@ public final class Destruction {
     public static void tick() {
         DEBRIS.removeIf(f -> f.isRemoved());
         PIECES.removeIf(f -> f.isRemoved());
+        placeRubble();
         for (int i = 0; i < BLOCKS_PER_TICK && !QUEUE.isEmpty(); i++) {
             Job j = QUEUE.poll();
             if (!canBreak(j.level(), j.pos())) continue;
@@ -182,5 +202,6 @@ public final class Destruction {
         QUEUE.clear();
         DEBRIS.clear();
         PIECES.clear();
+        RUBBLE.clear();
     }
 }

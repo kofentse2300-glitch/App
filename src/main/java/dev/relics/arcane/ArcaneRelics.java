@@ -72,6 +72,8 @@ public class ArcaneRelics {
 
     public static final RegistryObject<EntityType<FragmentEntity>> FRAGMENT = entity("fragment", FragmentEntity::new, 0.45f);
 
+    public static final RegistryObject<EntityType<SeveredEntity>> SEVERED = entity("severed", SeveredEntity::new, 0.5f);
+
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("relics", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.arcanerelics"))
             .icon(() -> new ItemStack(RIFT_EDGE.get()))
@@ -82,13 +84,19 @@ public class ArcaneRelics {
     public static final ForgeConfigSpec.BooleanValue GRIEFING;
     public static final ForgeConfigSpec.IntValue MAX_DEBRIS;
     public static final ForgeConfigSpec.IntValue MAX_PIECES;
+    public static final ForgeConfigSpec.IntValue MAX_SLAB;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         GRIEFING = b.comment("Relics break terrain").define("griefing", true);
         MAX_DEBRIS = b.comment("Most flying blocks at once. Lower this if the game lags.").defineInRange("maxDebris", 120, 0, 1000);
         MAX_PIECES = b.comment("Most broken block pieces at once. Lower this if the game lags.").defineInRange("maxPieces", 140, 0, 1000);
+        MAX_SLAB = b.comment("Most blocks that slide off as one body after a cut. Lower this if the game lags.").defineInRange("maxSlabBlocks", 1800, 64, 6000);
         CONFIG = b.build();
+    }
+
+    public static List<Item> relics() {
+        return RELICS.stream().map(RegistryObject::get).toList();
     }
 
     private static RegistryObject<Item> relic(String name, Supplier<Item> make) {
@@ -109,16 +117,21 @@ public class ArcaneRelics {
         ITEMS.register(bus);
         ENTITIES.register(bus);
         TABS.register(bus);
+        dev.relics.arcane.net.Net.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, CONFIG);
 
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END) {
+                Casting.tick();
                 Destruction.tick();
                 SelfTest.tick();
             }
         });
         MinecraftForge.EVENT_BUS.addListener((TickEvent.PlayerTickEvent e) -> {
-            if (e.phase == TickEvent.Phase.END && !e.player.level().isClientSide) TremorMaulItem.landingCheck(e.player);
+            if (e.phase == TickEvent.Phase.END && !e.player.level().isClientSide) {
+                TremorMaulItem.landingCheck(e.player);
+                Casting.record(e.player);
+            }
         });
         MinecraftForge.EVENT_BUS.addListener((LivingFallEvent e) -> {
             if (e.getEntity().getPersistentData().getBoolean(TremorMaulItem.LEAPING)) e.setDistance(0);
@@ -128,7 +141,10 @@ public class ArcaneRelics {
             if (!e.getLevel().isClientSide && e.loadedFromDisk()) StasisEntity.thaw(e.getEntity());
         });
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> SelfTest.start(e.getServer()));
-        MinecraftForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> Destruction.clear());
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> {
+            Destruction.clear();
+            Casting.clear();
+        });
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(
                 Commands.literal("relics")
                         .requires(s -> s.hasPermission(2) || s.getServer().isSingleplayer())

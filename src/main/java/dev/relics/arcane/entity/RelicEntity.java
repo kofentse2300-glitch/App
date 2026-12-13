@@ -41,6 +41,20 @@ public abstract class RelicEntity extends Entity {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(RelicEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> ANGLE = SynchedEntityData.defineId(RelicEntity.class, EntityDataSerializers.FLOAT);
 
+    private static final EntityDataAccessor<Boolean> HELD = SynchedEntityData.defineId(RelicEntity.class, EntityDataSerializers.BOOLEAN);
+
+    public boolean heldFlag() { return entityData.get(HELD); }
+
+    /** Server: is the owner still holding this relic's move? The answer is synced to clients. */
+    protected boolean updateHeld(net.minecraft.world.item.Item item, int... moves) {
+        if (!level().isClientSide) {
+            boolean h = false;
+            for (int m : moves) h |= Casting.isHolding(owner(), (dev.relics.arcane.item.RelicItem) item, m);
+            entityData.set(HELD, h);
+        }
+        return heldFlag();
+    }
+
     protected RelicEntity(EntityType<?> type, Level level) {
         super(type, level);
         noPhysics = true;
@@ -51,6 +65,7 @@ public abstract class RelicEntity extends Entity {
         entityData.define(OWNER, -1);
         entityData.define(SIZE, 1f);
         entityData.define(ANGLE, 0f);
+        entityData.define(HELD, false);
     }
 
     public void setOwner(Player p) { entityData.set(OWNER, p == null ? -1 : p.getId()); }

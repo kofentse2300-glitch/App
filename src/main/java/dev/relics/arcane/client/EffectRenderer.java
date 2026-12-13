@@ -35,6 +35,24 @@ public class EffectRenderer<T extends RelicEntity> extends EntityRenderer<T> {
             s.translate(-w / 2, -h / 2, -d / 2);
             BlockPiece.draw(s, buf, p.state(), p.blockPosition(), 0, 0, 0, w, h, d, light);
         }
+        else if (e instanceof SeveredEntity body) {
+            var frame = body.frame(body.tickCount + partial);
+            s.translate(frame.pivot().x + frame.move().x, frame.pivot().y + frame.move().y, frame.pivot().z + frame.move().z);
+            s.mulPose(frame.turn());
+            s.translate(-frame.pivot().x, -frame.pivot().y, -frame.pivot().z);
+            var blocks = Minecraft.getInstance().getBlockRenderer();
+            var shown = body.surface();
+            int step = Math.max(1, shown.size() / 1400);
+            int lit = net.minecraft.client.renderer.LightTexture.pack(4, 15);
+            for (int k = 0; k < shown.size(); k += step) {
+                int i = shown.get(k);
+                var o = body.offsets().get(i);
+                s.pushPose();
+                s.translate(o.getX(), o.getY(), o.getZ());
+                blocks.renderSingleBlock(body.states().get(i), s, buf, lit, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+                s.popPose();
+            }
+        }
         else if (e instanceof SlashEntity) slash(e, partial, s, buf);
         else if (e instanceof GlobeEntity) {
             s.translate(0, .25, 0);
