@@ -104,6 +104,8 @@ public class SlashEntity extends RelicEntity {
             sl.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 6, half * 0.3, 0.2, half * 0.3, 0.2);
             if (origin == null) origin = from;
             travelled++;
+            if (Boolean.getBoolean("arcane.selftest") && travelled == 1)
+                org.apache.logging.log4j.LogManager.getLogger().info("SELFTEST DEBUG slash start={} normal={} life={}", from, normal, life);
             if (--life <= 0) {
                 // a flat or slanted cut frees whatever is above it
                 if (normal.y > 0.45) Sever.sever(sl, owner(), origin, step, side, normal, half, travelled * step.length());
