@@ -53,8 +53,8 @@ public final class Abilities {
             Regen.blood(level, e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 20, 0.25, 0.2);
         }
         int n = (int) radius;
-        Regen.blood(level, at.x, at.y, at.z, 50 * n, 0.3, 0.12 * n);
-        for (int i = 0; i < n * 7; i++) {
+        Regen.blood(level, at.x, at.y, at.z, 30 * n, 0.3, 0.12 * n);
+        for (int i = 0; i < n * 4; i++) {
             double a = level.random.nextDouble() * Math.PI * 2, r = Math.sqrt(level.random.nextDouble()) * radius;
             Regen.blood(level, at.x + Math.cos(a) * r, at.y + level.random.nextDouble() * 2, at.z + Math.sin(a) * r, 3, 0.2, 0.05);
         }

@@ -68,9 +68,15 @@ final class ClientTest {
         return Regen.body(p);
     }
 
+    private static void zoom(int fov) {
+        Minecraft.getInstance().options.fov().set(fov);
+    }
+
     /** Fresh body, standing on open ground looking south, nothing else about. */
     private static void reset(CameraType camera) {
         Minecraft.getInstance().options.setCameraType(camera);
+        ClientEvents.restore = null;
+        zoom(70);
         server(p -> {
             p.stopRiding();
             body(p).reset();
@@ -126,8 +132,11 @@ final class ClientTest {
         });
         then(10, () -> reset(CameraType.THIRD_PERSON_FRONT));
         for (float g : new float[]{0.15f, 0.4f, 0.62f, 0.85f}) {
-            then(3, () -> lose(Body.RARM, g));
-            then(1, () -> shot("03-arm-regrow-" + (int) (g * 100)));
+            then(30, () -> {
+                zoom(32);
+                lose(Body.RARM, g);
+            });
+            then(2, () -> shot("03-arm-regrow-" + (int) (g * 100)));
             then(3, () -> reset(CameraType.THIRD_PERSON_FRONT));
         }
         then(10, () -> lose(Body.RARM, 0.45f));
@@ -152,6 +161,7 @@ final class ClientTest {
                 Net.sync(p, body(p));
             });
         });
+        then(5, () -> zoom(32));
         then(10, () -> shot("05-scars"));
         then(5, () -> reset(CameraType.FIRST_PERSON));
         then(5, () -> lose(Body.HEAD, 0.05f));
@@ -160,7 +170,10 @@ final class ClientTest {
             shot("06-headless-ragdoll");
         });
         then(5, () -> reset(CameraType.THIRD_PERSON_FRONT));
-        then(5, () -> lose(Body.TORSO, 0.35f));
+        then(30, () -> {
+            zoom(32);
+            lose(Body.TORSO, 0.35f);
+        });
         then(8, () -> shot("07-torso-open"));
         then(5, () -> reset(CameraType.FIRST_PERSON));
 
@@ -243,7 +256,8 @@ final class ClientTest {
         then(30, () -> press(Abilities.MECH));
         then(20, () -> shot("18-sinking"));
         then(45, () -> shot("19-mech-assembling"));
-        then(50, () -> {
+        then(25, () -> shot("19b-mech-face"));
+        then(25, () -> {
             check("you ride the mech", p -> p.getVehicle() instanceof Mech m && m.ready());
             shot("20-mech");
         });
@@ -270,7 +284,11 @@ final class ClientTest {
             Net.sync(p, body(p));
         }));
         then(8, () -> shot("23-severed-falling"));
-        then(30, () -> shot("24-severed-on-floor"));
+        then(30, () -> {
+            Minecraft.getInstance().player.setXRot(35);
+            zoom(40);
+        });
+        then(5, () -> shot("24-severed-on-floor"));
         then(2, () -> press(Abilities.RECALL));
         then(40, () -> check("recall puts parts back", p -> !body(p).gone[Body.RARM] && !body(p).gone[Body.LLEG]));
 

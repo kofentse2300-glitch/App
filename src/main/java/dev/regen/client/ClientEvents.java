@@ -27,6 +27,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -47,7 +48,7 @@ public final class ClientEvents {
     private static final String[] TITLES = {"Grind Skate", "Rocket Arm", "Blood Hug", "Terra Mech", "Recall Parts"};
     private static final int[] MAX_CD = {0, 30, 400, 200, 160};
 
-    private static CameraType restore;
+    static CameraType restore;
     private static int cine;
     private static final Set<Integer> PUSHED = new HashSet<>();
 
@@ -92,6 +93,7 @@ public final class ClientEvents {
         for (int i = 0; i < KEYS.length; i++)
             while (KEYS[i].consumeClick()) Net.CHANNEL.sendToServer(new Net.Action(i));
         cine = inCutscene() ? cine + 1 : 0;
+        if (cine > 0) mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
 
         // some moments are only worth seeing from outside your own head
         Body b = mine();
@@ -149,7 +151,8 @@ public final class ClientEvents {
             Vec3 base = mech == null ? p.getPosition(partial) : mech.getPosition(partial);
             float rise = Mth.clamp((t - Abilities.SINK_TICKS) / Mech.ASSEMBLE, 0, 1);
             Vec3 focus = base.add(0, 0.8 + rise * 2.0, 0);
-            float angle = (p.getYRot() + 25 + t * 1.7f) * Mth.DEG_TO_RAD;
+            // starts behind you and swings round to meet the giant face to face
+            float angle = (p.getYRot() + 180 + Math.min(1, t / (Abilities.SINK_TICKS + Mech.ASSEMBLE)) * 200) * Mth.DEG_TO_RAD;
             double dist = 4.5 + rise * 5;
             Vec3 at = clear(focus, focus.add(-Mth.sin(angle) * dist, 0.8 + rise * 1.2, Mth.cos(angle) * dist));
             place(e.getCamera(), at);
@@ -396,6 +399,12 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void after(RenderLivingEvent.Post<?, ?> e) {
             if (PUSHED.remove(e.getEntity().getId())) e.getPoseStack().popPose();
+        }
+
+        /** 200 HP of mount hearts would cover half the screen; the panel shows the number instead. */
+        @SubscribeEvent
+        public static void mountHealth(RenderGuiOverlayEvent.Pre e) {
+            if (riding() != null && e.getOverlay().id().equals(VanillaGuiOverlay.MOUNT_HEALTH.id())) e.setCanceled(true);
         }
 
         @SubscribeEvent
