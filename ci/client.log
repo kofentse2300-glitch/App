@@ -1,4 +1,4 @@
-[12:00:33] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+[12:09:04] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?] {}
 	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?] {}
@@ -27,7 +27,7 @@ com.mojang.text2speech.Narrator$InitializeException: Failed to load library flit
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
 --
-[12:00:36] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[12:09:09] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:283) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
 	at com.mojang.blaze3d.audio.Library.init(Library.java:153) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
@@ -42,85 +42,86 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:156) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B}
 	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading}
 --
-[12:00:37] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
-[12:00:41] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[12:00:41] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[12:00:41] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
-[12:00:41] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/regentest/serverconfig/forge-server.toml is not correct. Correcting
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
-[12:00:41] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[12:09:09] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[12:09:14] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[12:09:14] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[12:09:14] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
+[12:09:14] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/regentest/serverconfig/forge-server.toml is not correct. Correcting
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[12:09:15] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
 --
-[12:00:49] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 00-whole
-[12:00:51] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS one leg leaves you standing
-[12:00:51] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 01-one-leg
-[12:00:52] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no legs means crawling
-[12:00:52] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 02-crawl
-[12:00:53] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-15
-[12:00:53] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-40
-[12:00:54] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-62
-[12:00:54] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-85
-[12:00:55] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 04-first-person-regrow
-[12:00:55] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS cannot mine without main arm
-[12:01:06] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS arm regrows and leaves a scar
-[12:01:07] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 05-scars
-[12:01:08] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no head means ragdoll
-[12:01:08] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 06-headless-ragdoll
-[12:01:09] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 07-torso-open
-[12:01:11] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS hearts cannot kill while the body remains
-[12:01:11] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS never hungry
-[12:01:15] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS fire slows regrowth
-[12:01:21] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 08-mobs-tearing
-[12:01:22] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS zombies damage limbs
-[12:01:24] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 09-rocket-arm
-[12:01:24] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm costs an arm
-[12:01:24] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 30 advancements
-[12:01:24] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 10-arm-explosion
-[12:01:26] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm kills its target
-[12:01:29] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 11-skating
-[12:01:29] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating moves you (24.800000000000004 blocks)
-[12:01:39] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 12-legs-grinding
-[12:01:45] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating grinds both legs away
-[12:01:45] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 13-after-grind
-[12:01:48] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 14-bear-hug
-[12:01:49] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 15-blood-blast
-[12:01:49] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug kills everything near
-[12:01:49] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug leaves only the legs
-[12:01:52] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 16-legs-only
-[12:02:02] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 17-rebuilding
-[12:02:06] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
-[12:02:20] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS body rebuilds after hug
-[12:02:23] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 18-sinking
-[12:02:25] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 19-mech-assembling
-[12:02:27] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you ride the mech
-[12:02:27] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 20-mech
-[12:02:28] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 21-mech-punch
-[12:02:29] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS mech walks (13.485743645294487 blocks)
-[12:02:30] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 22-mech-stomp
-[12:02:32] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you can leave the mech
-[12:02:33] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 23-severed-falling
-[12:02:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 24-severed-on-floor
-[12:02:36] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS recall puts parts back
-[12:02:38] [Server thread/INFO] [minecraft/MinecraftServer]: Dev died
-[12:02:38] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Dev died
-[12:02:38] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS destroying the whole body kills
-[12:02:39] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST OK: finished
-[12:02:39] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
-[12:02:39] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
-[12:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: Dev left the game
-[12:02:39] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
-[12:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[12:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[12:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[12:02:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:overworld
-[12:02:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:the_end
-[12:02:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:the_nether
-[12:02:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (regentest): All chunks are saved
-[12:02:40] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:09:25] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 00-whole
+[12:09:26] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS one leg leaves you standing
+[12:09:26] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 01-one-leg
+[12:09:27] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no legs means crawling
+[12:09:27] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 02-crawl
+[12:09:30] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-15
+[12:09:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-40
+[12:09:33] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-62
+[12:09:35] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-85
+[12:09:36] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 04-first-person-regrow
+[12:09:36] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS cannot mine without main arm
+[12:09:47] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS arm regrows and leaves a scar
+[12:09:48] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 05-scars
+[12:09:49] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no head means ragdoll
+[12:09:49] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 06-headless-ragdoll
+[12:09:51] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 07-torso-open
+[12:09:53] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS hearts cannot kill while the body remains
+[12:09:54] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS never hungry
+[12:09:57] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS fire slows regrowth
+[12:10:04] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 08-mobs-tearing
+[12:10:04] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS zombies damage limbs
+[12:10:06] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 09-rocket-arm
+[12:10:06] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm costs an arm
+[12:10:07] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 30 advancements
+[12:10:07] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 10-arm-explosion
+[12:10:08] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm kills its target
+[12:10:12] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 11-skating
+[12:10:12] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating moves you (24.800000000000004 blocks)
+[12:10:22] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 12-legs-grinding
+[12:10:28] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating grinds both legs away
+[12:10:28] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 13-after-grind
+[12:10:30] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 14-bear-hug
+[12:10:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 15-blood-blast
+[12:10:31] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug kills everything near
+[12:10:31] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug leaves only the legs
+[12:10:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 16-legs-only
+[12:10:44] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 17-rebuilding
+[12:10:49] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
+[12:11:02] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS body rebuilds after hug
+[12:11:05] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 18-sinking
+[12:11:07] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 19-mech-assembling
+[12:11:09] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 19b-mech-face
+[12:11:10] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you ride the mech
+[12:11:10] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 20-mech
+[12:11:11] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 21-mech-punch
+[12:11:11] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS mech walks (13.485743645294487 blocks)
+[12:11:12] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 22-mech-stomp
+[12:11:14] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you can leave the mech
+[12:11:15] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 23-severed-falling
+[12:11:17] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 24-severed-on-floor
+[12:11:19] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS recall puts parts back
+[12:11:21] [Server thread/INFO] [minecraft/MinecraftServer]: Dev died
+[12:11:21] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Dev died
+[12:11:21] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS destroying the whole body kills
+[12:11:22] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST OK: finished
+[12:11:22] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[12:11:22] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: Dev left the game
+[12:11:22] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:overworld
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:the_nether
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:the_end
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (regentest): All chunks are saved
+[12:11:22] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
 --
 exit 0
