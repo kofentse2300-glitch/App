@@ -168,6 +168,13 @@ public final class ClientEvents {
             }
         }
 
+        /** The block outline looks like stray lines on a smooth surface. */
+        @SubscribeEvent
+        public static void outline(RenderHighlightEvent.Block e) {
+            var level = Minecraft.getInstance().level;
+            if (level != null && level.getBlockState(e.getTarget().getBlockPos()).is(ClayCrown.CLAY.get())) e.setCanceled(true);
+        }
+
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void before(RenderLivingEvent.Pre<?, ?> e) {
             MobSquash.before(e.getEntity(), e.getPoseStack(), e.getPartialTick());
