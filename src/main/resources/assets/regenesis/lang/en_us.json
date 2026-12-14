@@ -1,0 +1,11 @@
+{
+  "key.categories.regenesis": "Regenesis",
+  "key.regenesis.skate": "Grind Skate",
+  "key.regenesis.arm": "Rocket Arm",
+  "key.regenesis.hug": "Blood Hug",
+  "key.regenesis.mech": "Terra Mech",
+  "key.regenesis.recall": "Recall Body Parts",
+  "entity.regenesis.severed_part": "Severed Part",
+  "entity.regenesis.rocket_arm": "Rocket Arm",
+  "entity.regenesis.mech": "Terra Mech"
+}
