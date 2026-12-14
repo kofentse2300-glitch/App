@@ -1,4 +1,346 @@
-[12:53:19] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+[20:01:33] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 00-whole
+[20:01:34] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS one leg leaves you standing
+[20:01:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 01-one-leg
+[20:01:35] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no legs means crawling
+[20:01:35] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 02-crawl
+[20:01:37] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-15
+[20:01:39] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-40
+[20:01:41] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-62
+[20:01:43] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-85
+[20:01:44] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-93
+[20:01:45] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 04-first-person-regrow
+[20:01:46] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS cannot mine without main arm
+[20:01:56] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS arm regrows and leaves a scar
+[20:01:57] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 05-scars
+[20:01:59] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no head means ragdoll
+[20:01:59] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 06-headless-ragdoll
+[20:02:01] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 07-torso-open
+[20:02:03] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS hearts cannot kill while the body remains
+[20:02:03] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS never hungry
+[20:02:07] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS fire slows regrowth
+[20:02:14] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 08-mobs-tearing
+[20:02:14] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS zombies damage limbs
+[20:02:16] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 09-rocket-arm
+[20:02:16] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm costs an arm
+[20:02:16] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 10-arm-explosion
+[20:02:18] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm kills its target
+[20:02:21] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 11-skating
+[20:02:21] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating moves you (24.800000000000004 blocks)
+[20:02:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 12-legs-grinding
+[20:02:37] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating grinds both legs away
+[20:02:37] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 13-after-grind
+[20:02:40] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 14-bear-hug
+[20:02:41] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 15-blood-blast
+[20:02:41] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug kills everything near
+[20:02:41] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug leaves only the legs
+[20:02:44] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 16-legs-only
+[20:02:54] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 17-rebuilding
+[20:03:12] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS body rebuilds after hug
+[20:03:15] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 18-sinking
+[20:03:17] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 19-mech-assembling
+[20:03:18] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 19b-mech-face
+[20:03:19] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you ride the mech
+[20:03:19] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 20-mech
+[20:03:20] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 21-mech-punch
+[20:03:21] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS mech walks (13.485743645294487 blocks)
+[20:03:22] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 22-mech-stomp
+[20:03:24] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you can leave the mech
+[20:03:25] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 23-severed-falling
+[20:03:26] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 24-severed-on-floor
+[20:03:28] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS recall puts parts back
+[20:03:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS a long fall ragdolls you
+[20:03:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 30-falling
+[20:03:32] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 31-landed
+[20:03:38] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you get back up
+[20:03:43] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS V hijacks a zombie
+[20:03:43] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 32-wearing-zombie
+[20:03:47] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS V hijacks a warden
+[20:03:47] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 33-wearing-warden
+[20:03:48] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 38-sonic-boom
+[20:03:48] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS warden sonic boom kills
+[20:03:53] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS V hijacks a wither
+[20:03:53] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 34-wearing-wither
+[20:03:57] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS V hijacks a ender_dragon
+[20:03:57] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 35-wearing-ender_dragon
+[20:04:02] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS V hijacks a creeper
+[20:04:02] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 36-wearing-creeper
+[20:04:06] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS V hijacks a spider
+[20:04:06] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 37-wearing-spider
+[20:04:11] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS monsters 14 blocks off do not notice you
+[20:04:13] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS monsters close up do notice you
+[20:04:14] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS V leaves the body alive
+[20:04:17] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS X snaps the neck of a zombie
+[20:04:17] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 40a-snapped-zombie
+[20:04:19] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 40b-limp-zombie
+[20:04:22] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS X snaps the neck of a pig
+[20:04:22] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 41a-snapped-pig
+[20:04:24] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 41b-limp-pig
+[20:04:27] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS X snaps the neck of a warden
+[20:04:27] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 42a-snapped-warden
+[20:04:29] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 42b-limp-warden
+[20:04:32] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS N drops a limb
+[20:04:34] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check FAIL H moves you into the limb
+[20:04:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 45-grown-from-limb
+[20:04:40] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 46-old-body-rotting
+[20:05:06] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS body regrows from the limb
+[20:05:13] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check FAIL a monster swallows the limb
+[20:05:16] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check FAIL H hijacks the eater
+[20:05:16] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 47-inside-the-eater
+[20:05:17] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit allay painted=129
+[20:05:17] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear allay
+[20:05:17] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of allay
+[20:05:18] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit axolotl painted=237
+[20:05:18] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear axolotl
+[20:05:18] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of axolotl
+[20:05:19] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit bat painted=517
+[20:05:19] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear bat
+[20:05:19] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of bat
+[20:05:20] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit bee painted=189
+[20:05:20] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear bee
+[20:05:20] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of bee
+[20:05:23] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-blaze
+[20:05:23] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit blaze painted=1248
+[20:05:23] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear blaze
+[20:05:23] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of blaze
+[20:05:24] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit camel painted=2566
+[20:05:24] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear camel
+[20:05:25] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of camel
+[20:05:25] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit cat painted=214
+[20:05:25] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear cat
+[20:05:26] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of cat
+[20:05:26] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit cave_spider painted=605
+[20:05:26] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear cave_spider
+[20:05:27] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of cave_spider
+[20:05:29] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-chicken
+[20:05:29] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit chicken painted=728
+[20:05:29] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear chicken
+[20:05:30] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of chicken
+[20:05:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit cod painted=60
+[20:05:31] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear cod
+[20:05:31] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of cod
+[20:05:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-cow
+[20:05:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit cow painted=2344
+[20:05:34] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear cow
+[20:05:34] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of cow
+[20:05:35] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit creeper painted=1248
+[20:05:35] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear creeper
+[20:05:35] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of creeper
+[20:05:36] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit dolphin painted=366
+[20:05:36] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear dolphin
+[20:05:36] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of dolphin
+[20:05:37] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit donkey painted=1332
+[20:05:37] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear donkey
+[20:05:38] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of donkey
+[20:05:38] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit drowned painted=484
+[20:05:38] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear drowned
+[20:05:39] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of drowned
+[20:05:39] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit elder_guardian painted=963
+[20:05:39] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear elder_guardian
+[20:05:40] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of elder_guardian
+[20:05:40] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit ender_dragon painted=57968
+[20:05:40] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear ender_dragon
+[20:05:41] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of ender_dragon
+[20:05:43] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-enderman
+[20:05:43] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit enderman painted=2112
+[20:05:43] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear enderman
+[20:05:44] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of enderman
+[20:05:45] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit endermite painted=61
+[20:05:45] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear endermite
+[20:05:45] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of endermite
+[20:05:46] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit evoker painted=828
+[20:05:46] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear evoker
+[20:05:46] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of evoker
+[20:05:47] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit fox painted=272
+[20:05:47] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear fox
+[20:05:47] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of fox
+[20:05:48] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit frog painted=410
+[20:05:48] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear frog
+[20:05:49] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of frog
+[20:05:51] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-ghast
+[20:05:51] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit ghast painted=2368
+[20:05:51] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear ghast
+[20:05:52] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of ghast
+[20:05:52] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit giant painted=491
+[20:05:52] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear giant
+[20:05:53] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of giant
+[20:05:53] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit glow_squid painted=572
+[20:05:53] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear glow_squid
+[20:05:54] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of glow_squid
+[20:05:55] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit goat painted=662
+[20:05:55] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear goat
+[20:05:55] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of goat
+[20:05:58] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-guardian
+[20:05:58] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit guardian painted=4084
+[20:05:58] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear guardian
+[20:05:58] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of guardian
+[20:05:59] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit hoglin painted=1232
+[20:05:59] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear hoglin
+[20:05:59] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of hoglin
+[20:06:02] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-horse
+[20:06:02] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit horse painted=4822
+[20:06:02] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear horse
+[20:06:02] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of horse
+[20:06:03] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit husk painted=491
+[20:06:03] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear husk
+[20:06:03] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of husk
+[20:06:04] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit illusioner painted=828
+[20:06:04] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear illusioner
+[20:06:04] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of illusioner
+[20:06:07] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-iron_golem
+[20:06:07] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit iron_golem painted=3958
+[20:06:07] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear iron_golem
+[20:06:07] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of iron_golem
+[20:06:08] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit llama painted=843
+[20:06:08] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear llama
+[20:06:09] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of llama
+[20:06:09] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit magma_cube painted=332
+[20:06:09] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear magma_cube
+[20:06:10] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of magma_cube
+[20:06:10] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit mooshroom painted=570
+[20:06:10] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear mooshroom
+[20:06:11] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of mooshroom
+[20:06:12] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit mule painted=1332
+[20:06:12] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear mule
+[20:06:12] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of mule
+[20:06:13] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit ocelot painted=214
+[20:06:13] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear ocelot
+[20:06:13] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of ocelot
+[20:06:14] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit panda painted=1034
+[20:06:14] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear panda
+[20:06:14] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of panda
+[20:06:15] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit parrot painted=97
+[20:06:15] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear parrot
+[20:06:16] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of parrot
+[20:06:16] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit phantom painted=288
+[20:06:16] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear phantom
+[20:06:17] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of phantom
+[20:06:17] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit pig painted=1251
+[20:06:17] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear pig
+[20:06:18] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of pig
+[20:06:18] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit piglin painted=984
+[20:06:18] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear piglin
+[20:06:19] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of piglin
+[20:06:20] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit piglin_brute painted=984
+[20:06:20] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear piglin_brute
+[20:06:20] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of piglin_brute
+[20:06:21] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit pillager painted=828
+[20:06:21] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear pillager
+[20:06:21] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of pillager
+[20:06:22] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit polar_bear painted=823
+[20:06:22] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear polar_bear
+[20:06:22] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of polar_bear
+[20:06:23] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit pufferfish painted=141
+[20:06:23] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear pufferfish
+[20:06:24] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of pufferfish
+[20:06:24] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit rabbit painted=240
+[20:06:24] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear rabbit
+[20:06:25] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of rabbit
+[20:06:27] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-ravager
+[20:06:27] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit ravager painted=12052
+[20:06:27] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear ravager
+[20:06:28] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of ravager
+[20:06:28] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit salmon painted=122
+[20:06:28] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear salmon
+[20:06:29] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of salmon
+[20:06:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-sheep
+[20:06:31] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit sheep painted=1704
+[20:06:31] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear sheep
+[20:06:32] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of sheep
+[20:06:33] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit shulker painted=601
+[20:06:33] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear shulker
+[20:06:33] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of shulker
+[20:06:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit silverfish painted=195
+[20:06:34] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear silverfish
+[20:06:34] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of silverfish
+[20:06:37] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-skeleton
+[20:06:37] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit skeleton painted=1536
+[20:06:37] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear skeleton
+[20:06:37] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of skeleton
+[20:06:38] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit skeleton_horse painted=1216
+[20:06:38] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear skeleton_horse
+[20:06:38] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of skeleton_horse
+[20:06:41] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-slime
+[20:06:41] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit slime painted=270
+[20:06:41] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear slime
+[20:06:41] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of slime
+[20:06:42] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit sniffer painted=4640
+[20:06:42] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear sniffer
+[20:06:42] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of sniffer
+[20:06:43] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit snow_golem painted=518
+[20:06:43] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear snow_golem
+[20:06:44] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of snow_golem
+[20:06:44] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit spider painted=2280
+[20:06:44] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear spider
+[20:06:45] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of spider
+[20:06:45] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit squid painted=572
+[20:06:45] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear squid
+[20:06:46] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of squid
+[20:06:47] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit stray painted=373
+[20:06:47] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear stray
+[20:06:47] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of stray
+[20:06:48] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit strider painted=1068
+[20:06:48] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear strider
+[20:06:48] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of strider
+[20:06:49] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit tadpole painted=16
+[20:06:49] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear tadpole
+[20:06:49] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of tadpole
+[20:06:50] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit trader_llama painted=843
+[20:06:50] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear trader_llama
+[20:06:51] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of trader_llama
+[20:06:51] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit tropical_fish painted=38
+[20:06:51] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear tropical_fish
+[20:06:52] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of tropical_fish
+[20:06:52] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit turtle painted=695
+[20:06:52] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear turtle
+[20:06:53] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of turtle
+[20:06:53] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit vex painted=141
+[20:06:53] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear vex
+[20:06:54] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of vex
+[20:06:56] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-villager
+[20:06:56] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit villager painted=3528
+[20:06:56] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear villager
+[20:06:57] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of villager
+[20:06:58] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit vindicator painted=828
+[20:06:58] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear vindicator
+[20:06:58] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of vindicator
+[20:06:59] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit wandering_trader painted=849
+[20:06:59] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear wandering_trader
+[20:06:59] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of wandering_trader
+[20:07:00] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit warden painted=7362
+[20:07:00] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear warden
+[20:07:00] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of warden
+[20:07:01] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit witch painted=887
+[20:07:01] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear witch
+[20:07:02] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of witch
+[20:07:02] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit wither painted=1590
+[20:07:02] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear wither
+[20:07:03] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of wither
+[20:07:03] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit wither_skeleton painted=373
+[20:07:03] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear wither_skeleton
+[20:07:04] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of wither_skeleton
+[20:07:06] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 50-wolf
+[20:07:06] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit wolf painted=1206
+[20:07:06] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear wolf
+[20:07:07] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of wolf
+[20:07:08] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit zoglin painted=1232
+[20:07:08] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear zoglin
+[20:07:08] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of zoglin
+[20:07:09] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit zombie painted=2016
+[20:07:09] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear zombie
+[20:07:09] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of zombie
+[20:07:10] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit zombie_horse painted=1216
+[20:07:10] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear zombie_horse
+[20:07:10] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of zombie_horse
+[20:07:11] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit zombie_villager painted=835
+[20:07:11] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear zombie_villager
+[20:07:11] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of zombie_villager
+[20:07:12] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST suit zombified_piglin painted=984
+[20:07:12] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS wear zombified_piglin
+[20:07:13] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS corpse of zombified_piglin
+[20:07:15] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS destroying the whole body kills
+[20:07:15] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST OK: finished
+exit 0
+[20:01:17] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?] {}
 	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?] {}
@@ -27,7 +369,7 @@ com.mojang.text2speech.Narrator$InitializeException: Failed to load library flit
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
 --
-[12:53:22] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[20:01:20] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:283) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
 	at com.mojang.blaze3d.audio.Library.init(Library.java:153) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
@@ -42,87 +384,16 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:156) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B}
 	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading}
 --
-[12:53:22] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
-[12:53:26] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[12:53:26] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[12:53:27] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
-[12:53:27] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/regentest/serverconfig/forge-server.toml is not correct. Correcting
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
-[12:53:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
---
-[12:53:34] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 00-whole
-[12:53:35] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS one leg leaves you standing
-[12:53:35] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 01-one-leg
-[12:53:37] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no legs means crawling
-[12:53:37] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 02-crawl
-[12:53:39] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-15
-[12:53:41] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-40
-[12:53:42] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-62
-[12:53:44] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-85
-[12:53:46] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 03-arm-regrow-93
-[12:53:47] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 04-first-person-regrow
-[12:53:48] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS cannot mine without main arm
-[12:53:58] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS arm regrows and leaves a scar
-[12:53:59] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 05-scars
-[12:54:00] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS no head means ragdoll
-[12:54:00] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 06-headless-ragdoll
-[12:54:03] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 07-torso-open
-[12:54:05] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS hearts cannot kill while the body remains
-[12:54:05] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS never hungry
-[12:54:08] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS fire slows regrowth
-[12:54:15] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 08-mobs-tearing
-[12:54:15] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS zombies damage limbs
-[12:54:17] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 09-rocket-arm
-[12:54:17] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm costs an arm
-[12:54:18] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 30 advancements
-[12:54:18] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 10-arm-explosion
-[12:54:19] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS rocket arm kills its target
-[12:54:23] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 11-skating
-[12:54:23] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating moves you (24.800000000000004 blocks)
-[12:54:33] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 12-legs-grinding
-[12:54:39] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS skating grinds both legs away
-[12:54:39] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 13-after-grind
-[12:54:42] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 14-bear-hug
-[12:54:42] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 15-blood-blast
-[12:54:42] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug kills everything near
-[12:54:42] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS blood hug leaves only the legs
-[12:54:45] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 16-legs-only
-[12:54:55] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 17-rebuilding
-[12:55:00] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 33 advancements
-[12:55:13] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS body rebuilds after hug
-[12:55:16] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 18-sinking
-[12:55:18] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 19-mech-assembling
-[12:55:20] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 19b-mech-face
-[12:55:21] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you ride the mech
-[12:55:21] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 20-mech
-[12:55:22] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 21-mech-punch
-[12:55:22] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS mech walks (13.485743645294487 blocks)
-[12:55:23] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 22-mech-stomp
-[12:55:25] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS you can leave the mech
-[12:55:26] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 23-severed-falling
-[12:55:28] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST shot 24-severed-on-floor
-[12:55:30] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS recall puts parts back
-[12:55:32] [Server thread/INFO] [minecraft/MinecraftServer]: Dev died
-[12:55:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Dev died
-[12:55:32] [Server thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST check PASS destroying the whole body kills
-[12:55:33] [Render thread/INFO] [de.re.cl.ClientTest/]: CLIENTTEST OK: finished
-[12:55:33] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
-[12:55:33] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: Dev left the game
-[12:55:33] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:overworld
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:the_end
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[regentest]'/minecraft:the_nether
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (regentest): All chunks are saved
-[12:55:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
---
-exit 0
+[20:01:21] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[20:01:24] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[20:01:25] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[20:01:25] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
+[20:01:25] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/regentest/serverconfig/forge-server.toml is not correct. Correcting
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[20:01:25] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
