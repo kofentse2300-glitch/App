@@ -3,6 +3,7 @@ package dev.regen.client;
 import dev.regen.Abilities;
 import dev.regen.Body;
 import dev.regen.Regen;
+import dev.regen.entity.Corpse;
 import dev.regen.entity.Mech;
 import dev.regen.entity.SeveredPart;
 import dev.regen.net.Net;
@@ -79,11 +80,12 @@ final class ClientTest {
         zoom(70);
         server(p -> {
             p.stopRiding();
+            dev.regen.HostPowers.release(p);
             body(p).reset();
             p.setForcedPose(null);
             p.clearFire();
             p.setHealth(20);
-            for (var e : p.serverLevel().getAllEntities()) if (e instanceof Mob || e instanceof SeveredPart) e.discard();
+            for (var e : p.serverLevel().getAllEntities()) if (e instanceof Mob || e instanceof SeveredPart || e instanceof Corpse) e.discard();
             p.connection.teleport(0.5, -60, 0.5, 0, 12);
             Net.sync(p, body(p));
         });
@@ -289,8 +291,10 @@ final class ClientTest {
             zoom(40);
         });
         then(5, () -> shot("24-severed-on-floor"));
-        then(2, () -> press(Abilities.RECALL));
+        then(2, () -> press(6));
         then(40, () -> check("recall puts parts back", p -> !body(p).gone[Body.RARM] && !body(p).gone[Body.LLEG]));
+
+        bodies();
 
         then(5, () -> reset(CameraType.FIRST_PERSON));
         then(30, () -> server(p -> {
@@ -305,6 +309,150 @@ final class ClientTest {
         });
     }
 
+    private static void spawn(String type, double x, double z, boolean still) {
+        server(p -> {
+            Mob m = (Mob) dev.regen.HostPowers.type(type).create(p.serverLevel());
+            m.moveTo(x, -60, z, 180, 0);
+            m.yBodyRot = m.yHeadRot = 180;
+            m.setNoAi(still);
+            m.setPersistenceRequired();
+            p.serverLevel().addFreshEntity(m);
+        });
+    }
+
+    private static <T extends net.minecraft.world.entity.Entity> List<T> all(ServerPlayer p, Class<T> type) {
+        return p.serverLevel().getEntitiesOfClass(type, p.getBoundingBox().inflate(100), e -> e.isAlive());
+    }
+
+    private static boolean wearing(ServerPlayer p, String type) {
+        return body(p).host.equals("minecraft:" + type);
+    }
+
+    private static void doll(String name, boolean expected) {
+        boolean has = ClientEvents.DOLLS.containsKey(Minecraft.getInstance().player.getId());
+        LogManager.getLogger().info("CLIENTTEST check {} {}", has == expected ? "PASS" : "FAIL", name);
+    }
+
+    private static void bodies() {
+        // falling
+        then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
+        then(30, () -> server(p -> p.connection.teleport(0.5, -34, 0.5, 0, 25)));
+        then(16, () -> {
+            doll("a long fall ragdolls you", true);
+            shot("30-falling");
+        });
+        then(25, () -> shot("31-landed"));
+        then(120, () -> doll("you get back up", false));
+
+        // wearing other bodies
+        String[] show = {"zombie", "warden", "wither", "ender_dragon", "creeper", "spider"};
+        int n = 32;
+        for (String type : show) {
+            int number = n++;
+            then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
+            then(10, () -> spawn(type, 0.5, type.equals("ender_dragon") ? 14 : 6, true));
+            then(15, () -> press(4));
+            then(60, () -> {
+                check("V hijacks a " + type, p -> wearing(p, type) && all(p, Mob.class).isEmpty());
+                shot(number + "-wearing-" + type);
+            });
+            if (type.equals("warden")) {
+                then(2, () -> pig(0.5, 12.5));
+                then(10, () -> server(p -> Abilities.use(p, Abilities.SPECIAL)));
+                then(3, () -> shot("38-sonic-boom"));
+                then(5, () -> check("warden sonic boom kills", p -> pigs(p) == 0));
+            }
+        }
+
+        // only noticed up close
+        then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
+        then(10, () -> spawn("zombie", 0.5, 4, true));
+        then(15, () -> press(4));
+        then(10, () -> spawn("husk", 0.5, 14.5, false));
+        then(60, () -> {
+            check("monsters 14 blocks off do not notice you", p -> all(p, Mob.class).stream().allMatch(m -> m.getTarget() != p));
+            server(p -> all(p, Mob.class).forEach(m -> m.teleportTo(p.getX(), p.getY(), p.getZ() + 3)));
+        });
+        then(40, () -> check("monsters close up do notice you", p -> all(p, Mob.class).stream().anyMatch(m -> m.getTarget() == p)));
+        then(2, () -> server(p -> all(p, Mob.class).forEach(net.minecraft.world.entity.Entity::discard)));
+        then(5, () -> press(4));
+        then(15, () -> check("V leaves the body alive", p -> !body(p).hosting() && all(p, Mob.class).size() == 1));
+
+        // snapping necks
+        n = 40;
+        for (String type : new String[]{"zombie", "pig", "warden"}) {
+            int number = n++;
+            then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
+            then(10, () -> spawn(type, 0.5, 5, true));
+            then(15, () -> press(4));
+            then(20, () -> press(5));
+            then(8, () -> {
+                check("X snaps the neck of a " + type, p -> !body(p).hosting() && all(p, Mob.class).isEmpty() && all(p, Corpse.class).size() == 1);
+                shot(number + "a-snapped-" + type);
+            });
+            then(40, () -> shot(number + "b-limp-" + type));
+        }
+
+        // drop a limb and grow back from it
+        then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
+        then(20, () -> press(7));
+        then(40, () -> check("N drops a limb", p -> body(p).anyGone() && all(p, SeveredPart.class).size() == 1 && !body(p).gone[Body.HEAD] && !body(p).gone[Body.TORSO]));
+        then(2, () -> server(p -> p.connection.teleport(0.5, -60, -9, 0, 20)));
+        then(20, () -> press(8));
+        then(12, () -> {
+            check("H moves you into the limb", p -> body(p).anchor >= 0 && body(p).gone[Body.TORSO] && !body(p).gone[body(p).anchor]
+                    && p.getZ() > -6 && all(p, Corpse.class).size() == 1);
+            shot("45-grown-from-limb");
+        });
+        then(120, () -> shot("46-old-body-rotting"));
+        then(520, () -> check("body regrows from the limb", p -> !body(p).anyGone() && !body(p).stump));
+
+        // a monster eats the limb
+        then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
+        then(20, () -> press(7));
+        then(10, () -> server(p -> {
+            SeveredPart s = all(p, SeveredPart.class).get(0);
+            var husk = net.minecraft.world.entity.EntityType.HUSK.create(p.serverLevel());
+            husk.moveTo(s.getX(), -60, s.getZ() + 0.5, 0, 0);
+            husk.setBaby(false);
+            p.serverLevel().addFreshEntity(husk);
+            p.connection.teleport(0.5, -60, -30, 0, 20);
+        }));
+        then(100, () -> check("a monster swallows the limb", p -> body(p).eater != null));
+        then(2, () -> press(8));
+        then(60, () -> {
+            check("H hijacks the eater", p -> wearing(p, "husk") && !body(p).anyGone() && all(p, Corpse.class).size() == 1);
+            shot("47-inside-the-eater");
+        });
+
+        // every creature in the game: wear it, use both powers, then snap its neck
+        var shots = java.util.Set.of("skeleton", "cow", "sheep", "chicken", "villager", "iron_golem", "enderman", "ghast", "blaze", "slime", "horse", "wolf", "guardian", "ravager");
+        for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValues()) {
+            var id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(type);
+            if (!id.getNamespace().equals("minecraft") || type == net.minecraft.world.entity.EntityType.PLAYER
+                    || type == net.minecraft.world.entity.EntityType.ARMOR_STAND || !net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(type)) continue;
+            String name = id.getPath();
+            then(2, () -> reset(CameraType.THIRD_PERSON_BACK));
+            then(3, () -> server(p -> {
+                Mob m = (Mob) type.create(p.serverLevel());
+                m.moveTo(0.5, -60, 6, 180, 0);
+                p.serverLevel().addFreshEntity(m);
+                dev.regen.HostPowers.possess(p, m);
+            }));
+            then(shots.contains(name) ? 45 : 8, () -> {
+                if (shots.contains(name)) shot("50-" + name);
+                LogManager.getLogger().info("CLIENTTEST suit {} painted={}", name, SkinSuit.painted.getOrDefault("minecraft:" + name, 0));
+                check("wear " + name, p -> wearing(p, name));
+                server(p -> {
+                    Abilities.use(p, Abilities.PRIMARY);
+                    Abilities.use(p, Abilities.SPECIAL);
+                });
+            });
+            then(4, () -> server(p -> Abilities.use(p, Abilities.SNAP)));
+            then(6, () -> check("corpse of " + name, p -> !body(p).hosting() && !all(p, Corpse.class).isEmpty() && p.isAlive()));
+        }
+    }
+
     static void tick() {
         if (!ON) return;
         Minecraft mc = Minecraft.getInstance();
@@ -315,6 +463,7 @@ final class ClientTest {
                 rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
                 rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
                 rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+                rules.getRule(GameRules.RULE_MOBGRIEFING).set(false, null);
                 script();
                 mc.createWorldOpenFlows().createFreshLevel("regentest",
                         new LevelSettings("regentest", GameType.SURVIVAL, false, Difficulty.EASY, true, rules, WorldDataConfiguration.DEFAULT),

@@ -2,6 +2,9 @@ name: build-regenesis
 on:
   push:
     branches: [regenesis-mod]
+concurrency:
+  group: regenesis-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -44,11 +47,11 @@ jobs:
           rm -rf ci && mkdir -p ci/shots
           grep -E -A4 'error:|FAILED|What went wrong|BUILD' compile.log | head -400 > ci/compile.log
           for f in server client; do
-            [ -f $f.log ] && grep -E -A12 'SELFTEST|CLIENTTEST|Exception|/ERROR|/FATAL|^exit |regenesis' $f.log | head -900 > ci/$f.log
+            [ -f $f.log ] && { grep -E 'CLIENTTEST|SELFTEST|^exit ' $f.log; grep -E -A12 'Exception|/ERROR|/FATAL' $f.log | head -600; } > ci/$f.log
           done
           cp build/libs/*.jar ci/ 2>/dev/null || true
           cp run-client/screenshots/*.png ci/shots/ 2>/dev/null || true
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -f ci
-          git commit -m "ci: build results [skip ci]" && git push
+          git commit -m "ci: build results [skip ci]" && { git push || { git pull --rebase -X theirs && git push; }; }

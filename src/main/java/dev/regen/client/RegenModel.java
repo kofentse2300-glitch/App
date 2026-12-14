@@ -26,7 +26,7 @@ public class RegenModel extends PlayerModel<AbstractClientPlayer> {
         };
     }
 
-    private ModelPart overlay(int i) {
+    ModelPart overlay(int i) {
         return switch (i) {
             case Body.HEAD -> hat;
             case Body.TORSO -> jacket;
@@ -81,18 +81,7 @@ public class RegenModel extends PlayerModel<AbstractClientPlayer> {
     }
 
     private void pose(Body b, float age) {
-        if (b.ragdoll()) {
-            // limbs flop hard at first, then only twitch
-            float k = Math.max(0.06f, 1 - b.grow[Body.HEAD] * 3);
-            rightArm.xRot = -2.3f + Mth.sin(age * 0.9f) * k;
-            leftArm.xRot = -0.4f + Mth.sin(age * 1.1f + 2) * k;
-            rightArm.zRot = 1.3f + Mth.sin(age * 0.7f) * k * 0.6f;
-            leftArm.zRot = -0.7f - Mth.sin(age * 0.8f + 1) * k * 0.6f;
-            rightLeg.xRot = 0.15f + Mth.sin(age * 1.0f + 4) * k * 0.7f;
-            leftLeg.xRot = -0.3f + Mth.sin(age * 0.85f + 5) * k * 0.7f;
-            rightLeg.zRot = 0.45f;
-            leftLeg.zRot = -0.2f;
-        } else if (b.sinking > 0) {
+        if (b.sinking > 0) {
             arms(-2.9f, 0.1f, 0.25f);
         } else if (b.hug == 1) {
             arms(-1.45f, -0.75f, 0.2f);
@@ -128,6 +117,6 @@ public class RegenModel extends PlayerModel<AbstractClientPlayer> {
             rightArm.xRot = -0.25f + Mth.sin(age * 0.25f) * 0.15f;
             leftArm.xRot = -0.25f - Mth.sin(age * 0.25f) * 0.15f;
         }
-        if (!b.ragdoll()) head.zRot = b.gone[Body.TORSO] ? head.zRot : 0;
+        head.zRot = b.gone[Body.TORSO] ? head.zRot : 0;
     }
 }

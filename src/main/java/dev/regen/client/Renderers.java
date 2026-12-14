@@ -58,7 +58,16 @@ public final class Renderers {
         pose.popPose();
     }
 
-    private static RegenModel wide, thin;
+    private static RegenModel wide, thin, dollWide, dollThin;
+
+    static RegenModel ragdollModel(boolean slim) {
+        if (dollWide == null) {
+            var models = Minecraft.getInstance().getEntityModels();
+            dollWide = new RegenModel(models.bakeLayer(ModelLayers.PLAYER), false);
+            dollThin = new RegenModel(models.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        }
+        return slim ? dollThin : dollWide;
+    }
 
     private static RegenModel loose(boolean slim) {
         if (wide == null) {

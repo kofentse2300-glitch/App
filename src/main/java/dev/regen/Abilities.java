@@ -1,5 +1,6 @@
 package dev.regen;
 
+import dev.regen.entity.Corpse;
 import dev.regen.entity.Mech;
 import dev.regen.entity.RocketArm;
 import dev.regen.entity.SeveredPart;
@@ -28,7 +29,8 @@ import java.util.UUID;
 
 /** The five active powers. */
 public final class Abilities {
-    public static final int SKATE = 0, ARM = 1, HUG = 2, MECH = 3, RECALL = 4, PUNCH = 5, STOMP = 6;
+    public static final int SKATE = 0, ARM = 1, HUG = 2, MECH = 3, RECALL = 4, PUNCH = 5, STOMP = 6,
+            HOST = 7, SNAP = 8, DROP = 9, JUMP = 10, PRIMARY = 11, SPECIAL = 12;
     public static final int SINK_TICKS = 45;
 
     private static final Map<UUID, LivingEntity> TARGET = new HashMap<>();
@@ -100,6 +102,25 @@ public final class Abilities {
         }
         if (id == PUNCH || id == STOMP) return;
         if (b.sinking > 0 || b.hug != 0) return;
+        if (id == HOST || id == SNAP || id == PRIMARY || id == SPECIAL) {
+            HostPowers.use(p, id);
+            Net.sync(p, b);
+            return;
+        }
+        if (b.hosting() && id != RECALL) {
+            say(p, "Leave this body first (V)");
+            return;
+        }
+        if (id == DROP) {
+            drop(p, b);
+            Net.sync(p, b);
+            return;
+        }
+        if (id == JUMP) {
+            jump(p, b);
+            Net.sync(p, b);
+            return;
+        }
         if (id != RECALL && (b.ragdoll() || b.stump)) {
             say(p, "Your body has to grow back first");
             return;
@@ -159,6 +180,76 @@ public final class Abilities {
             }
         }
         Net.sync(p, b);
+    }
+
+    /** Lets go of a random arm or leg on purpose. */
+    private static void drop(ServerPlayer p, Body b) {
+        if (b.cd[6] > 0 || b.stump) return;
+        List<Integer> have = new ArrayList<>();
+        for (int i = Body.RARM; i <= Body.LLEG; i++) if (!b.gone[i]) have.add(i);
+        if (have.isEmpty()) {
+            say(p, "You have no limb left to drop");
+            return;
+        }
+        Regen.sever(p, have.get(p.getRandom().nextInt(have.size())), true, true);
+        b.cd[6] = 40;
+    }
+
+    private static net.minecraft.world.entity.Mob eater(ServerPlayer p, Body b) {
+        return b.eater != null && p.serverLevel().getEntity(b.eater) instanceof net.minecraft.world.entity.Mob m && m.isAlive() ? m : null;
+    }
+
+    private static SeveredPart limb(ServerPlayer p) {
+        SeveredPart newest = null;
+        for (SeveredPart s : p.serverLevel().getEntitiesOfClass(SeveredPart.class, p.getBoundingBox().inflate(128),
+                s -> p.getUUID().equals(s.owner()) && s.part() >= Body.RARM && s.isAlive()))
+            if (newest == null || s.bait() && !newest.bait() || s.bait() == newest.bait() && s.tickCount < newest.tickCount) newest = s;
+        return newest;
+    }
+
+    static int jumpKind(ServerPlayer p, Body b) {
+        return b.hosting() ? 0 : eater(p, b) != null ? 2 : limb(p) != null ? 1 : 0;
+    }
+
+    /** Moves your mind out of this body: into a creature that ate part of you, or into a limb you left lying. */
+    private static void jump(ServerPlayer p, Body b) {
+        net.minecraft.world.entity.Mob m = eater(p, b);
+        SeveredPart s = m == null ? limb(p) : null;
+        if (m == null && s == null) {
+            say(p, "Drop a limb first (N)");
+            return;
+        }
+        // what you leave behind rots where it stands
+        int mask = 0;
+        for (int i = 0; i < Body.PARTS; i++) if (b.gone[i]) mask |= 1 << i;
+        Corpse.leaveBody(p, mask);
+        if (m != null) {
+            for (int i = 0; i < Body.PARTS; i++) {
+                b.gone[i] = false;
+                b.grow[i] = 0;
+                b.hp[i] = Body.MAX[i];
+            }
+            b.stump = false;
+            b.anchor = -1;
+            b.eater = null;
+            HostPowers.possess(p, m);
+            say(p, "You grow inside it and take control");
+        } else {
+            int part = s.part();
+            for (int i = 0; i < Body.PARTS; i++) {
+                b.gone[i] = i != part;
+                b.grow[i] = 0;
+                b.hp[i] = i == part ? Body.MAX[i] : 0;
+            }
+            b.stump = true;
+            b.anchor = part;
+            b.skating = false;
+            p.teleportTo(s.getX(), s.getY(), s.getZ());
+            s.discard();
+            say(p, "Growing back from your " + Body.NAMES[part]);
+        }
+        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 2, 0.6f);
+        Regen.blood(p.serverLevel(), p.getX(), p.getY() + 0.5, p.getZ(), 40, 0.3, 0.1);
     }
 
     static void tick(ServerPlayer p, Body b) {

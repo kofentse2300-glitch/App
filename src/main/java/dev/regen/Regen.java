@@ -51,6 +51,13 @@ public final class Regen {
     private static final UUID STRENGTH = UUID.fromString("7c1a0d0e-5b1f-4c3a-9d53-1f4a2b6c9e02");
     private static final UUID STEP = UUID.fromString("7c1a0d0e-5b1f-4c3a-9d53-1f4a2b6c9e03");
 
+    /** Set by the client so that both sides agree on how big a worn body is. */
+    public static java.util.function.Function<Player, Body> clientBody = p -> null;
+
+    public static Body known(Player p) {
+        return p instanceof ServerPlayer ? BODIES.get(p.getUUID()) : clientBody.apply(p);
+    }
+
     public static Body body(Player p) {
         return BODIES.computeIfAbsent(p.getUUID(), k -> {
             Body b = new Body();
@@ -83,6 +90,11 @@ public final class Regen {
 
     /** Takes a part off. drop = it falls to the floor in one piece. */
     public static void sever(ServerPlayer p, int part, boolean drop) {
+        sever(p, part, drop, false);
+    }
+
+    /** bait = you let it go on purpose: it lasts far longer and monsters come for it. */
+    public static void sever(ServerPlayer p, int part, boolean drop, boolean bait) {
         Body b = body(p);
         if (b.gone[part]) return;
         b.gone[part] = true;
@@ -93,7 +105,7 @@ public final class Regen {
         blood(level, p.getX(), y, p.getZ(), 45, 0.18, 0.22);
         level.playSound(null, p.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.4f, 0.6f);
         level.playSound(null, p.blockPosition(), SoundEvents.TURTLE_EGG_CRACK, SoundSource.PLAYERS, 1.2f, 0.5f);
-        if (drop) SeveredPart.spawn(p, part, y);
+        if (drop) SeveredPart.spawn(p, part, y, bait);
         dropHeld(p, b);
         p.displayClientMessage(Component.literal("Your " + Body.NAMES[part] + " was torn off!"), true);
         if (part <= Body.TORSO || part >= Body.RLEG) b.skating = false;
@@ -101,6 +113,7 @@ public final class Regen {
 
     /** A hand that is no longer there lets go of what it held. */
     private static void dropHeld(ServerPlayer p, Body b) {
+        if (b.stump || b.hosting()) return;
         for (InteractionHand hand : InteractionHand.values()) {
             if (!b.gone[armFor(p, hand)]) continue;
             ItemStack s = p.getItemInHand(hand);
@@ -174,6 +187,12 @@ public final class Regen {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void attacked(LivingAttackEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (body(p).hosting() && (e.getSource().is(DamageTypeTags.IS_FIRE) && p.fireImmune()
+                || e.getSource().is(DamageTypeTags.IS_FIRE) && HostPowers.fireProof(body(p))
+                || e.getSource().is(DamageTypeTags.IS_DROWNING) && HostPowers.aquatic(body(p)))) {
+            e.setCanceled(true);
+            return;
+        }
         if (p.getVehicle() instanceof Mech mech) {
             if (e.getSource().getEntity() != p) mech.hurt(e.getSource(), e.getAmount());
             e.setCanceled(true);
@@ -189,6 +208,11 @@ public final class Regen {
         float amount = e.getAmount();
         if (amount <= 0) return;
         LAST_HURT.put(p.getUUID(), p.tickCount);
+        if (b.hosting()) {   // the borrowed body takes it, not you
+            e.setAmount(0);
+            HostPowers.wound(p, amount);
+            return;
+        }
         distribute(p, e.getSource(), amount);
         if (e.getSource().getDirectEntity() != null)
             blood(p.serverLevel(), p.getX(), p.getY() + 1, p.getZ(), 6 + (int) amount * 2, 0.2, 0.12);
@@ -209,6 +233,7 @@ public final class Regen {
             e.setCanceled(true);
             return;
         }
+        if (body(p).hosting()) HostPowers.release(p);
         body(p).reset();
         p.setForcedPose(null);
         save(p);
@@ -234,7 +259,7 @@ public final class Regen {
         boolean calm = p.tickCount - LAST_HURT.getOrDefault(p.getUUID(), -1000) > 40;
         if (p.getHealth() < p.getMaxHealth() && p.tickCount % (b.burning ? 20 : 6) == 0) p.heal(1);
 
-        boolean changed = false;
+        boolean changed = b.hosting();
         for (int i = 0; i < Body.PARTS; i++) {
             if (b.gone[i]) {
                 // after a blood hug the body rebuilds from the hips upward
@@ -255,7 +280,10 @@ public final class Regen {
                 changed = true;
             }
         }
-        if (b.stump && !b.gone[Body.TORSO] && !b.gone[Body.HEAD]) b.stump = false;
+        if (b.stump && (b.anchor >= 0 ? !b.anyGone() : !b.gone[Body.TORSO] && !b.gone[Body.HEAD])) {
+            b.stump = false;
+            b.anchor = -1;
+        }
         for (int i = 0; i < Body.COOLDOWNS; i++)
             if (b.cd[i] > 0) {
                 b.cd[i]--;
@@ -264,6 +292,8 @@ public final class Regen {
 
         dropHeld(p, b);
         Abilities.tick(p, b);
+        HostPowers.tick(p, b);
+        if (p.tickCount % 10 == 3) b.jump = Abilities.jumpKind(p, b);
         penalties(p, b);
         if (p.tickCount % 10 == 0) hunt(p);
         if (changed && p.tickCount % 2 == 0 || p.tickCount % 20 == 0) Net.sync(p, b);
@@ -280,7 +310,7 @@ public final class Regen {
     }
 
     private static void penalties(ServerPlayer p, Body b) {
-        double speed = b.frozen() ? -1 : b.legsGone() == 2 ? -0.35 : b.legsGone() == 1 ? -0.4 : b.gone[Body.TORSO] ? -0.6 : 0;
+        double speed = b.hosting() ? HostPowers.speed(b) : b.frozen() ? -1 : b.legsGone() == 2 ? -0.35 : b.legsGone() == 1 ? -0.4 : b.gone[Body.TORSO] ? -0.6 : 0;
         modifier(p, Attributes.MOVEMENT_SPEED, SPEED, speed, AttributeModifier.Operation.MULTIPLY_TOTAL);
         // every scar makes you hit a little harder
         modifier(p, Attributes.ATTACK_DAMAGE, STRENGTH, Math.min(6, b.totalScars() * 0.35), AttributeModifier.Operation.ADDITION);
@@ -292,6 +322,7 @@ public final class Regen {
     private static void hunt(ServerPlayer p) {
         if (p.isCreative()) return;
         for (Monster m : p.level().getEntitiesOfClass(Monster.class, p.getBoundingBox().inflate(28, 10, 28))) {
+            if (body(p).hosting() && m.distanceTo(p) > HostPowers.SENSE) continue;
             if (m.getTarget() == null && m.hasLineOfSight(p)) m.setTarget(p);
             if (m.getTarget() != p || !m.onGround() || m.getRandom().nextInt(5) != 0) continue;
             double d = m.distanceTo(p);
@@ -308,7 +339,7 @@ public final class Regen {
     public static boolean blocked(Player p, InteractionHand hand) {
         Body b = p instanceof ServerPlayer s ? body(s) : null;
         if (b == null) return false;
-        return b.gone[armFor(p, hand)] || b.frozen() || p.getVehicle() instanceof Mech;
+        return b.hosting() || b.gone[armFor(p, hand)] || b.frozen() || p.getVehicle() instanceof Mech;
     }
 
     @SubscribeEvent
@@ -345,7 +376,7 @@ public final class Regen {
     public static void pickup(EntityItemPickupEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Body b = body(p);
-            if (b.gone[Body.RARM] && b.gone[Body.LARM]) e.setCanceled(true);
+            if (!b.hosting() && b.gone[Body.RARM] && b.gone[Body.LARM]) e.setCanceled(true);
         }
     }
 
@@ -363,6 +394,7 @@ public final class Regen {
             p.stopRiding();
             mech.crumble();
         }
+        if (body(p).hosting()) HostPowers.release(p);
         save(p);
         BODIES.remove(p.getUUID());
         LAST_HURT.remove(p.getUUID());

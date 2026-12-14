@@ -37,16 +37,25 @@ import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /** Keys, movement, camera, the panel on the right of the screen and model hookup. */
 public final class ClientEvents {
     static final KeyMapping[] KEYS = {
             key("skate", GLFW.GLFW_KEY_R), key("arm", GLFW.GLFW_KEY_Z), key("hug", GLFW.GLFW_KEY_G),
-            key("mech", GLFW.GLFW_KEY_C), key("recall", GLFW.GLFW_KEY_V)};
-    private static final String[] TITLES = {"Grind Skate", "Rocket Arm", "Blood Hug", "Terra Mech", "Recall Parts"};
-    private static final int[] MAX_CD = {0, 30, 400, 200, 160};
+            key("mech", GLFW.GLFW_KEY_C), key("host", GLFW.GLFW_KEY_V), key("snap", GLFW.GLFW_KEY_X),
+            key("recall", GLFW.GLFW_KEY_B), key("drop", GLFW.GLFW_KEY_N), key("jump", GLFW.GLFW_KEY_H)};
+    private static final int[] IDS = {Abilities.SKATE, Abilities.ARM, Abilities.HUG, Abilities.MECH, Abilities.HOST,
+            Abilities.SNAP, Abilities.RECALL, Abilities.DROP, Abilities.JUMP};
+    private static final String[] TITLES = {"Grind Skate", "Rocket Arm", "Blood Hug", "Terra Mech", "Hijack / Leave",
+            "Snap Neck", "Recall Parts", "Drop Limb", "Jump Bodies"};
+    private static final int[] COOLDOWN = {-1, 0, 1, 2, -1, -1, 3, 6, -1};
+    private static final int[] MAX_CD = {30, 400, 200, 160, 20, 80, 40};
+    /** Bodies currently tumbling: from a long fall, or with no head. */
+    static final Map<Integer, Ragdoll> DOLLS = new HashMap<>();
 
     static CameraType restore;
     private static int cine;
@@ -84,20 +93,29 @@ public final class ClientEvents {
             ClientState.clear();
             restore = null;
             cine = 0;
+            DOLLS.clear();
+            Puppets.clear();
             return;
         }
         for (AbstractClientPlayer other : mc.level.players()) {
             Body b = ClientState.get(other.getId());
-            if (b != null) other.setForcedPose(b.crawling() ? Pose.SWIMMING : null);
+            if (b == null) continue;
+            other.setForcedPose(b.crawling() ? Pose.SWIMMING : null);
+            Puppets.tick(other, b);
+            tumble(other, b);
         }
         for (int i = 0; i < KEYS.length; i++)
-            while (KEYS[i].consumeClick()) Net.CHANNEL.sendToServer(new Net.Action(i));
+            while (KEYS[i].consumeClick()) Net.CHANNEL.sendToServer(new Net.Action(IDS[i]));
         cine = inCutscene() ? cine + 1 : 0;
         if (cine > 0) mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
 
         // some moments are only worth seeing from outside your own head
         Body b = mine();
-        boolean outside = b != null && (b.ragdoll() || b.stump || b.hug != 0) || inCutscene() || riding() != null;
+        boolean outside = b != null && (b.ragdoll() || b.stump || b.hug != 0 || b.hosting()) || DOLLS.containsKey(p.getId())
+                || inCutscene() || riding() != null;
+        // spiders walk up walls
+        if (b != null && b.host.endsWith("spider") && p.horizontalCollision)
+            p.setDeltaMovement(p.getDeltaMovement().x, 0.24, p.getDeltaMovement().z);
         if (outside && restore == null) {
             restore = mc.options.getCameraType();
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -105,6 +123,26 @@ public final class ClientEvents {
             mc.options.setCameraType(restore);
             restore = null;
         }
+    }
+
+    /** Starts, moves and ends the ragdoll of one player. */
+    private static void tumble(AbstractClientPlayer p, Body b) {
+        Ragdoll doll = DOLLS.get(p.getId());
+        double dy = p.getY() - p.yo;
+        boolean free = !b.hosting() && !b.skating && !b.stump && b.hug == 0 && !p.isPassenger() && !p.isFallFlying()
+                && !p.getAbilities().flying && !p.isInWater() && !p.isSpectator();
+        if (doll == null) {
+            // a few blocks of real falling and you lose your footing
+            if (free && (b.ragdoll() || !p.onGround() && dy < -0.75)) DOLLS.put(p.getId(), new Ragdoll(0.07f));
+            return;
+        }
+        boolean down = p.onGround() || Math.abs(dy) < 0.01;
+        doll.step(down);
+        if (!free) DOLLS.remove(p.getId());
+        else if (!b.ragdoll()) {
+            if (down) doll.landed++;
+            if (doll.landed > 30 && ++doll.rising > 10) DOLLS.remove(p.getId());
+        } else doll.landed = doll.rising = 0;
     }
 
     // ---- camera ----
@@ -166,6 +204,17 @@ public final class ClientEvents {
             place(e.getCamera(), clear(focus, focus.subtract(look.scale(8.5))).add(0, Mth.sin((mech.tickCount + partial) * 3) * shake, 0));
         } else {
             Body b = mine();
+            if (b != null && b.hosting() && !mc.options.getCameraType().isFirstPerson()) {
+                // stand back far enough to see all of what you have become
+                float h = p.getBbHeight();
+                boolean dragon = b.host.endsWith("ender_dragon");
+                Vec3 focus = p.getPosition(partial).add(0, h * 0.8 + (dragon ? 2 : 0.4), 0);
+                double dist = dragon ? 20 : Mth.clamp(h * 1.7 + p.getBbWidth() + 1.5, 4, 14);
+                Vec3 look = Vec3.directionFromRotation(e.getPitch(), e.getYaw());
+                if (mc.options.getCameraType() == CameraType.THIRD_PERSON_BACK)
+                    place(e.getCamera(), clear(focus, focus.subtract(look.scale(dist))));
+                return;
+            }
             if (b != null && b.ragdoll()) e.setRoll(Mth.sin((p.tickCount + partial) * 0.07f) * 14 + 16);
             else if (b != null && b.legsGone() == 1) e.setRoll(Mth.sin((p.tickCount + partial) * 0.3f) * 3);
         }
@@ -190,16 +239,17 @@ public final class ClientEvents {
         }
         if (mc.options.hideGui) return;
 
-        int w = 112, x = width - w - 3, y = Math.max(3, height / 2 - 88);
-        g.fill(x, y, x + w, y + 176, 0x90140406);
+        int w = 112, x = width - w - 3, y = Math.max(3, height / 2 - 104);
+        g.fill(x, y, x + w, y + 208, 0x90140406);
         g.drawString(mc.font, "REGENESIS", x + 6, y + 5, 0xFF5A5A);
         Mech mech = riding();
-        int ly = y + 18;
-        for (int i = 0; i < KEYS.length; i++, ly += 12) {
-            int cd = i == 0 ? 0 : b.cd[i - 1];
-            boolean on = i == 0 && b.skating || i == 2 && b.hug != 0 || i == 3 && mech != null;
-            if (on) g.fill(x + 2, ly - 2, x + w - 2, ly + 10, 0xB0902020);
-            if (cd > 0) g.fill(x + 2, ly + 9, x + 2 + (w - 4) * cd / MAX_CD[i], ly + 10, 0xFFFF7060);
+        int ly = y + 17;
+        for (int i = 0; i < KEYS.length; i++, ly += 11) {
+            int slot = COOLDOWN[i], cd = slot < 0 ? 0 : b.cd[slot];
+            boolean on = i == 0 && b.skating || i == 2 && b.hug != 0 || i == 3 && mech != null || i == 4 && b.hosting()
+                    || i == 8 && b.jump != 0;
+            if (on) g.fill(x + 2, ly - 2, x + w - 2, ly + 9, 0xB0902020);
+            if (cd > 0) g.fill(x + 2, ly + 8, x + 2 + (w - 4) * Math.min(cd, MAX_CD[slot]) / MAX_CD[slot], ly + 9, 0xFFFF7060);
             g.drawString(mc.font, KEYS[i].getTranslatedKeyMessage().getString(), x + 6, ly, 0xFFD45C);
             g.drawString(mc.font, TITLES[i], x + 22, ly, cd > 0 ? 0x807070 : 0xF0E8E8);
         }
@@ -209,14 +259,24 @@ public final class ClientEvents {
             g.drawString(mc.font, "Mech " + (int) mech.getHealth() + " HP", x + 6, ly + 24, 0xFFB03A);
             return;
         }
+        if (b.hosting()) {
+            var type = dev.regen.HostPowers.type(b.host);
+            g.drawString(mc.font, "Wearing:", x + 6, ly + 3, 0xD8A0A0);
+            g.drawString(mc.font, type.getDescription(), x + 6, ly + 13, 0xFFFFFF);
+            g.fill(x + 6, ly + 25, x + w - 6, ly + 31, 0xFF2A0808);
+            g.fill(x + 6, ly + 25, x + 6 + (int) ((w - 12) * Mth.clamp(b.hostHp / Math.max(1, b.hostMax), 0, 1)), ly + 31, 0xFFE04050);
+            g.drawString(mc.font, "Attack: strike", x + 6, ly + 35, b.cd[4] > 0 ? 0x807070 : 0xD0C0C0);
+            g.drawString(mc.font, "Use: power", x + 6, ly + 45, b.cd[5] > 0 ? 0x807070 : 0xD0C0C0);
+            return;
+        }
         // the body, part by part
-        int cx = x + 30, top = ly + 6;
-        cell(g, b, Body.HEAD, cx - 7, top, 14, 14);
-        cell(g, b, Body.TORSO, cx - 8, top + 15, 16, 24);
-        cell(g, b, Body.RARM, cx - 16, top + 15, 7, 24);
-        cell(g, b, Body.LARM, cx + 9, top + 15, 7, 24);
-        cell(g, b, Body.RLEG, cx - 8, top + 40, 7, 24);
-        cell(g, b, Body.LLEG, cx + 1, top + 40, 7, 24);
+        int cx = x + 30, top = ly + 3;
+        cell(g, b, Body.HEAD, cx - 6, top, 12, 12);
+        cell(g, b, Body.TORSO, cx - 8, top + 13, 16, 22);
+        cell(g, b, Body.RARM, cx - 16, top + 13, 7, 22);
+        cell(g, b, Body.LARM, cx + 9, top + 13, 7, 22);
+        cell(g, b, Body.RLEG, cx - 8, top + 36, 7, 22);
+        cell(g, b, Body.LLEG, cx + 1, top + 36, 7, 22);
         g.drawString(mc.font, "Scars " + b.totalScars(), x + 54, top + 4, 0xD8A0A0);
         if (b.burning) {
             g.drawString(mc.font, "BURNING", x + 54, top + 18, 0xFF8A20);
@@ -261,6 +321,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void keys(RegisterKeyMappingsEvent e) {
             for (KeyMapping k : KEYS) e.register(k);
+            Regen.clientBody = p -> ClientState.get(p.getId());
         }
 
         @SubscribeEvent
@@ -273,6 +334,7 @@ public final class ClientEvents {
             e.registerEntityRenderer(Regenesis.SEVERED.get(), Renderers.Severed::new);
             e.registerEntityRenderer(Regenesis.ROCKET_ARM.get(), Renderers.Arm::new);
             e.registerEntityRenderer(Regenesis.MECH.get(), Renderers.Giant::new);
+            e.registerEntityRenderer(Regenesis.CORPSE.get(), CorpseRenderer::new);
         }
 
         @SubscribeEvent
@@ -307,7 +369,8 @@ public final class ClientEvents {
             Body b = ClientState.get(player.getId());
             if (b == null || player.getVehicle() instanceof Mech) return;
             var in = e.getInput();
-            if (b.frozen() || b.skating) {
+            Ragdoll doll = DOLLS.get(player.getId());
+            if (b.frozen() || b.skating || doll != null && doll.landed > 0) {
                 boolean brake = in.down, jump = in.jumping;
                 in.forwardImpulse = in.leftImpulse = 0;
                 in.up = in.down = in.left = in.right = in.jumping = in.shiftKeyDown = false;
@@ -335,6 +398,16 @@ public final class ClientEvents {
             }
             Body b = mine();
             if (b == null) return;
+            if (b.hosting()) {
+                boolean special = e.isUseItem();
+                if (special || e.isAttack()) {
+                    Net.CHANNEL.sendToServer(new Net.Action(special ? Abilities.SPECIAL : Abilities.PRIMARY));
+                    Puppets.swing(Minecraft.getInstance().player, b, special);
+                }
+                e.setSwingHand(false);
+                e.setCanceled(true);
+                return;
+            }
             if ((e.isAttack() && handGone(InteractionHand.MAIN_HAND)) || (e.isUseItem() && handGone(e.getHand())) || b.frozen()) {
                 e.setSwingHand(false);
                 e.setCanceled(true);
@@ -346,7 +419,7 @@ public final class ClientEvents {
             var mc = Minecraft.getInstance();
             Body b = mine();
             if (b == null || mc.player == null) return;
-            if (riding() != null || b.sinking > 0 || b.hug != 0) {
+            if (riding() != null || b.sinking > 0 || b.hug != 0 || b.hosting()) {
                 e.setCanceled(true);
                 return;
             }
@@ -362,7 +435,7 @@ public final class ClientEvents {
             pose.mulPose(Axis.XP.rotationDegrees(-74));
             pose.mulPose(Axis.YP.rotationDegrees(side * 25));
             var out = Shapes.buffer(e.getMultiBufferSource());
-            Anatomy.regrow(pose, out, arm, false, b.grow[arm], mc.player.tickCount + e.getPartialTick(), e.getPackedLight());
+            Anatomy.regrow(pose, out, arm, false, b.grow[arm], mc.player.tickCount + e.getPartialTick(), e.getPackedLight(), true);
             float skin = (b.grow[arm] - 0.7f) / 0.3f;
             if (skin > 0) {
                 float[] a = Anatomy.bounds(arm, false);
@@ -381,9 +454,31 @@ public final class ClientEvents {
             Body b = ClientState.get(p.getId());
             if (b == null) return;
             var pose = e.getPoseStack();
+            if (b.hosting()) {
+                e.setCanceled(true);
+                Puppets.draw(p, b, pose, e.getMultiBufferSource(), e.getPackedLight(), e.getPartialTick());
+                return;
+            }
+            Ragdoll doll = DOLLS.get(p.getId());
+            if (doll != null) {
+                e.setCanceled(true);
+                pose.pushPose();
+                doll.place(pose, p.yBodyRot, 1.8f, e.getPartialTick());
+                var skin = Puppets.skin(p.getUUID());
+                doll.drawPlayer(pose, e.getMultiBufferSource(), e.getPackedLight(), skin.texture(), skin.slim(), b.gone, b.grow,
+                        b.scars, 0, true, e.getPartialTick());
+                pose.popPose();
+                return;
+            }
             pose.pushPose();
             PUSHED.add(p.getId());
             float time = p.tickCount + e.getPartialTick();
+            if (b.stump && (b.anchor == Body.RARM || b.anchor == Body.LARM)) {
+                // grown from an arm lying on the ground, the body rises as it fills in
+                float torso = b.gone[Body.TORSO] ? b.grow[Body.TORSO] : 1;
+                float legs = ((b.gone[Body.RLEG] ? b.grow[Body.RLEG] : 1) + (b.gone[Body.LLEG] ? b.grow[Body.LLEG] : 1)) / 2;
+                pose.translate(0, -0.75 * (1 - legs) - 0.45 * (1 - torso), 0);
+            }
             if (b.sinking > 0) pose.translate(0, -2.0 * Math.min(1, (b.sinking + e.getPartialTick()) / Abilities.SINK_TICKS), 0);
             if (b.skating) {
                 float legs = (b.hp[Body.RLEG] / Body.MAX[Body.RLEG] + b.hp[Body.LLEG] / Body.MAX[Body.LLEG]) / 2;

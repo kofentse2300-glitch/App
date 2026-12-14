@@ -10,7 +10,7 @@ public final class Body {
     public static final float[] MAX = {14, 26, 11, 11, 13, 13};
     /** Ticks to regrow each part from nothing when not burning. */
     public static final int[] GROW = {140, 220, 130, 130, 160, 160};
-    public static final int COOLDOWNS = 4; // arm, hug, mech, recall
+    public static final int COOLDOWNS = 7; // arm, hug, mech, recall, mob attack, mob special, drop
 
     public final float[] hp = new float[PARTS];
     public final boolean[] gone = new boolean[PARTS];
@@ -24,6 +24,19 @@ public final class Body {
     public int sinking;
     /** After a blood hug only the legs are left standing while the rest grows back. */
     public boolean stump;
+    /** Entity type of the body being worn, empty when in your own. */
+    public String host = "";
+    /** What the worn mob looks like (colour, size and so on). */
+    public CompoundTag look = new CompoundTag();
+    public float hostHp, hostMax;
+    public int hostAge;
+    /** The limb you are regrowing from after jumping into it, or -1. */
+    public int anchor = -1;
+    /** 0 = nowhere to jump, 1 = a dropped limb, 2 = a creature that ate one. */
+    public int jump;
+    /** Server only. */
+    public CompoundTag hostData;
+    public java.util.UUID eater;
 
     public Body() {
         reset();
@@ -38,11 +51,21 @@ public final class Body {
         }
         for (int i = 0; i < COOLDOWNS; i++) cd[i] = 0;
         skating = burning = stump = false;
-        hug = sinking = 0;
+        hug = sinking = hostAge = jump = 0;
+        host = "";
+        look = new CompoundTag();
+        hostData = null;
+        hostHp = hostMax = 0;
+        anchor = -1;
+        eater = null;
+    }
+
+    public boolean hosting() {
+        return !host.isEmpty();
     }
 
     public int legsGone() {
-        return (gone[RLEG] ? 1 : 0) + (gone[LLEG] ? 1 : 0);
+        return hosting() ? 0 : (gone[RLEG] ? 1 : 0) + (gone[LLEG] ? 1 : 0);
     }
 
     public boolean headless() {
@@ -51,11 +74,11 @@ public final class Body {
 
     /** Lying limp on the floor. */
     public boolean ragdoll() {
-        return gone[HEAD] && !stump;
+        return gone[HEAD] && !stump && !hosting();
     }
 
     public boolean crawling() {
-        return !stump && (ragdoll() || legsGone() == 2);
+        return !stump && !hosting() && (ragdoll() || legsGone() == 2);
     }
 
     /** Cannot move by their own will. */
@@ -92,6 +115,13 @@ public final class Body {
         b.writeByte(hug);
         b.writeVarInt(sinking);
         b.writeBoolean(stump);
+        b.writeUtf(host);
+        b.writeNbt(look);
+        b.writeFloat(hostHp);
+        b.writeFloat(hostMax);
+        b.writeVarInt(hostAge);
+        b.writeByte(anchor);
+        b.writeByte(jump);
     }
 
     public static Body read(FriendlyByteBuf b) {
@@ -108,6 +138,13 @@ public final class Body {
         s.hug = b.readByte();
         s.sinking = b.readVarInt();
         s.stump = b.readBoolean();
+        s.host = b.readUtf();
+        s.look = b.readNbt();
+        s.hostHp = b.readFloat();
+        s.hostMax = b.readFloat();
+        s.hostAge = b.readVarInt();
+        s.anchor = b.readByte();
+        s.jump = b.readByte();
         return s;
     }
 
@@ -120,6 +157,7 @@ public final class Body {
             t.putInt("scar" + i, scars[i]);
         }
         t.putBoolean("stump", stump);
+        t.putInt("anchor", anchor);
         return t;
     }
 
@@ -133,5 +171,6 @@ public final class Body {
             scars[i] = t.getInt("scar" + i);
         }
         stump = t.getBoolean("stump");
+        anchor = t.contains("anchor") ? t.getInt("anchor") : -1;
     }
 }

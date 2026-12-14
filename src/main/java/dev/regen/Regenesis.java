@@ -33,6 +33,9 @@ public class Regenesis {
             () -> EntityType.Builder.<Mech>of(Mech::new, MobCategory.MISC).sized(2.2f, 4.6f).fireImmune()
                     .clientTrackingRange(10).build("mech"));
 
+    public static final RegistryObject<EntityType<dev.regen.entity.Corpse>> CORPSE = ENTITIES.register("corpse",
+            () -> EntityType.Builder.<dev.regen.entity.Corpse>of(dev.regen.entity.Corpse::new, MobCategory.MISC).sized(0.6f, 0.4f)
+                    .clientTrackingRange(10).updateInterval(2).build("corpse"));
     public static final RegistryObject<SimpleParticleType> BLOOD = PARTICLES.register("blood", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> POOL = PARTICLES.register("pool", () -> new SimpleParticleType(true));
 
@@ -43,6 +46,7 @@ public class Regenesis {
         Net.register();
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(MECH.get(), Mech.attributes().build()));
         MinecraftForge.EVENT_BUS.register(Regen.class);
+        MinecraftForge.EVENT_BUS.register(HostPowers.class);
         MinecraftForge.EVENT_BUS.register(SelfTest.class);
     }
 }

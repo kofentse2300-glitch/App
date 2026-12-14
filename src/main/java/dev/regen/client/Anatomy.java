@@ -37,7 +37,7 @@ final class Anatomy {
                     0.6f, 1.4f, 0.6f, i % 2 == 0 ? BLOOD : SINEW, light);
     }
 
-    static void regrow(PoseStack pose, VertexConsumer out, int part, boolean slim, float grow, float age, int light) {
+    static void regrow(PoseStack pose, VertexConsumer out, int part, boolean slim, float grow, float age, int light, boolean alive) {
         float[] a = bounds(part, slim);
         float bone = stage(grow, 0.02f, 0.45f), muscle = stage(grow, 0.3f, 0.72f), skin = stage(grow, 0.7f, 1);
         if (skin < 0.98f) {
@@ -46,7 +46,7 @@ final class Anatomy {
             else limb(pose, out, a, part >= Body.RLEG, bone, light);
         }
         if (muscle > 0 && skin < 0.95f) muscles(pose, out, part, a, muscle, skin, age, light);
-        cells(pose, out, part, a, grow, age);
+        if (alive) cells(pose, out, part, a, grow, age);
     }
 
     private static void limb(PoseStack pose, VertexConsumer out, float[] a, boolean leg, float g, int light) {

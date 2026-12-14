@@ -32,16 +32,17 @@ public class SeveredPart extends Entity {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.OPTIONAL_UUID);
 
     public float spinX, spinZ, prevSpinX, prevSpinZ;
-    private boolean recalled;
+    private boolean recalled, bait;
     private int chewing;
 
     public SeveredPart(EntityType<?> type, Level level) {
         super(type, level);
     }
 
-    public static void spawn(ServerPlayer p, int part, double y) {
+    public static void spawn(ServerPlayer p, int part, double y, boolean bait) {
         SeveredPart s = new SeveredPart(Regenesis.SEVERED.get(), p.level());
         s.entityData.set(PART, part);
+        s.bait = bait;
         s.entityData.set(OWNER, Optional.of(p.getUUID()));
         s.setPos(p.getX(), y, p.getZ());
         var r = p.getRandom();
@@ -55,6 +56,10 @@ public class SeveredPart extends Entity {
 
     public UUID owner() {
         return entityData.get(OWNER).orElse(null);
+    }
+
+    public boolean bait() {
+        return bait;
     }
 
     public boolean recall(ServerPlayer p) {
@@ -107,18 +112,18 @@ public class SeveredPart extends Entity {
             }
             return;
         }
-        if (tickCount > 600) discard();
+        if (tickCount > (bait ? 2400 : 600)) discard();
         if (tickCount < 100 && tickCount % (tickCount < 30 ? 2 : 6) == 0) Regen.blood(level, getX(), getY() + 0.2, getZ(), 3, 0.08, 0.05);
         if (tickCount < 80 && tickCount % 10 == 0 && onGround())
             level.sendParticles(Regenesis.POOL.get(), getX(), getY() + 0.02, getZ(), 1, 0.25, 0, 0.25, 0);
-        if (tickCount > 60 && tickCount % 10 == 0) feed(level);
+        if (tickCount > (bait ? 30 : 60) && tickCount % 10 == 0) feed(level);
     }
 
     /** A monster that reaches a severed part eats it and gets stronger. */
     private void feed(ServerLevel level) {
-        for (Monster m : level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(6, 2, 6))) {
-            if (m.distanceTo(this) > 1.6) {
-                if (m.getTarget() == null) m.getNavigation().moveTo(this, 1.1);
+        for (Monster m : level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(bait ? 12 : 6, 3, bait ? 12 : 6))) {
+            if (m.distanceTo(this) > 1.6 + m.getBbWidth() / 2) {
+                if (bait || m.getTarget() == null) m.getNavigation().moveTo(this, 1.1);
                 continue;
             }
             Regen.blood(level, getX(), getY() + 0.3, getZ(), 12, 0.2, 0.08);
@@ -127,6 +132,12 @@ public class SeveredPart extends Entity {
                 m.heal(8);
                 m.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 600));
                 m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600));
+                if (level.getPlayerByUUID(owner()) instanceof ServerPlayer p) {
+                    Regen.body(p).eater = m.getUUID();
+                    m.setPersistenceRequired();
+                    p.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                            "A " + m.getName().getString() + " swallowed your " + Body.NAMES[part()] + " - press H to take it over"), false);
+                }
                 discard();
             }
             return;

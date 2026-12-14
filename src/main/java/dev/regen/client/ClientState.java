@@ -11,7 +11,12 @@ public final class ClientState {
     private static final Map<Integer, Body> BODIES = new HashMap<>();
 
     public static void receive(Net.Sync m) {
-        BODIES.put(m.entity(), m.body());
+        Body old = BODIES.put(m.entity(), m.body());
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level != null && !(old == null ? "" : old.host).equals(m.body().host)) {
+            var e = level.getEntity(m.entity());
+            if (e != null) e.refreshDimensions();
+        }
     }
 
     public static Body get(int entity) {

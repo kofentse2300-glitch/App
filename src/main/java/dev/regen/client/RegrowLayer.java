@@ -29,7 +29,7 @@ public class RegrowLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
             part.xScale = part.yScale = part.zScale = 1;
             pose.pushPose();
             part.translateAndRotate(pose);
-            if (b.gone[i]) Anatomy.regrow(pose, out, i, model.slim, b.grow[i], age, light);
+            if (b.gone[i]) Anatomy.regrow(pose, out, i, model.slim, b.grow[i], age, light, true);
             else Anatomy.scars(pose, out, i, model.slim, b.scars[i], light);
             pose.popPose();
             part.xScale = x;
