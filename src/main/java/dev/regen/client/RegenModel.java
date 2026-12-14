@@ -58,7 +58,7 @@ public class RegenModel extends PlayerModel<AbstractClientPlayer> {
                     } else {
                         p.visible = true;
                         p.yScale = Math.min(1, skin);
-                        p.xScale = p.zScale = 0.75f + 0.25f * Math.min(1, skin);
+                        p.xScale = p.zScale = 1;
                     }
                 } else if (b.skating && i >= Body.RLEG) {
                     p.yScale = 0.3f + 0.7f * Mth.clamp(b.hp[i] / Body.MAX[i], 0, 1);

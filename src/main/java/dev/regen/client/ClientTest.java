@@ -131,7 +131,7 @@ final class ClientTest {
             shot("02-crawl");
         });
         then(10, () -> reset(CameraType.THIRD_PERSON_FRONT));
-        for (float g : new float[]{0.15f, 0.4f, 0.62f, 0.85f}) {
+        for (float g : new float[]{0.15f, 0.4f, 0.62f, 0.85f, 0.93f}) {
             then(30, () -> {
                 zoom(32);
                 lose(Body.RARM, g);

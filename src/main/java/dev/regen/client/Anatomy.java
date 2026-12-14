@@ -45,7 +45,7 @@ final class Anatomy {
             else if (part == Body.TORSO) ribs(pose, out, bone, age, light);
             else limb(pose, out, a, part >= Body.RLEG, bone, light);
         }
-        if (muscle > 0 && skin < 0.95f) muscles(pose, out, part, a, muscle, age, light);
+        if (muscle > 0 && skin < 0.95f) muscles(pose, out, part, a, muscle, skin, age, light);
         cells(pose, out, part, a, grow, age);
     }
 
@@ -123,7 +123,7 @@ final class Anatomy {
         }
     }
 
-    private static void muscles(PoseStack pose, VertexConsumer out, int part, float[] a, float g, float age, int light) {
+    private static void muscles(PoseStack pose, VertexConsumer out, int part, float[] a, float g, float skin, float age, int light) {
         boolean head = part == Body.HEAD;
         float cx = (a[0] + a[3]) / 2, cz = (a[2] + a[5]) / 2, w = (a[3] - a[0]) / 2, d = (a[5] - a[2]) / 2;
         float len = a[4] - a[1];
@@ -136,8 +136,10 @@ final class Anatomy {
             float x = cx + Mth.clamp(Mth.cos(angle) * 1.35f, -1, 1) * w * 0.8f;
             float z = cz + Mth.clamp(Mth.sin(angle) * 1.35f, -1, 1) * d * 0.8f;
             float thick = 0.45f + 0.35f * g;
-            float y0 = head ? a[4] - len * k * 0.95f : a[1];
-            float y1 = head ? a[4] : a[1] + len * k * 0.95f;
+            // whatever the new skin has already covered is no longer drawn
+            float y0 = head ? a[4] - len * k * 0.95f : a[1] + len * skin;
+            float y1 = head ? a[4] - len * skin : a[1] + len * k * 0.95f;
+            if (y1 - y0 < 0.4f) continue;
             int color = i % 4 == 0 ? SINEW : i % 2 == 0 ? MUSCLE : MUSCLE_DARK;
             box(pose, out, x - thick, y0, z - thick, x + thick, y1, z + thick, color, light);
             float tip = head ? y0 : y1;
