@@ -1,39 +1,39 @@
-[06:59:24] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
-[06:59:25] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[06:59:25] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[06:59:25] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
-[06:59:25] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
-[06:59:25] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
-[06:59:25] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[06:59:25] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
-[06:59:25] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
-[06:59:25] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[06:59:25] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
-[06:59:25] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[06:59:25] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[07:03:48] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[07:03:49] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[07:03:49] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[07:03:50] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[07:03:50] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[07:03:50] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[07:03:50] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[07:03:50] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[07:03:50] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[07:03:50] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[07:03:50] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[07:03:50] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[07:03:50] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
 --
-[06:59:29] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST START active=true
-[06:59:32] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST STRETCH-held changed=278 clay=223 walkable=173 highest=7 lowest=0
-[06:59:32] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST STRETCH-released changed=278 clay=223 walkable=173 highest=7 lowest=0
-[06:59:32] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST UNDO changed=0 clay=0 walkable=0 highest=-99 lowest=99
-[06:59:34] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST BUILD changed=145 clay=118 walkable=97 highest=3 lowest=0
-[06:59:37] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST CARVE changed=208 clay=190 walkable=133 highest=3 lowest=-3
-[06:59:38] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST SMOOTH changed=198 clay=183 walkable=126 highest=3 lowest=-3
-[06:59:40] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST FLATTEN changed=212 clay=188 walkable=137 highest=3 lowest=-3
-[06:59:40] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST UNDO-ALL changed=0 clay=0 walkable=0 highest=-99 lowest=99
-[06:59:43] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST MOB lifted=3.047546361059595
-[06:59:44] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST OK: finished
-[06:59:44] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[06:59:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[06:59:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[06:59:45] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[06:59:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[06:59:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[06:59:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[06:59:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[06:59:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[06:59:46] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797231538804.json
+[07:03:54] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST START active=true
+[07:03:57] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST STRETCH-held changed=278 clay=223 walkable=173 highest=7 lowest=0
+[07:03:57] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST STRETCH-released changed=278 clay=223 walkable=173 highest=7 lowest=0
+[07:03:57] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST UNDO changed=0 clay=0 walkable=0 highest=-99 lowest=99
+[07:03:59] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST BUILD changed=145 clay=118 walkable=97 highest=3 lowest=0
+[07:04:02] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST CARVE changed=208 clay=190 walkable=133 highest=3 lowest=-3
+[07:04:03] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST SMOOTH changed=198 clay=183 walkable=126 highest=3 lowest=-3
+[07:04:05] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST FLATTEN changed=212 clay=188 walkable=137 highest=3 lowest=-3
+[07:04:05] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST UNDO-ALL changed=0 clay=0 walkable=0 highest=-99 lowest=99
+[07:04:08] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST MOB lifted=3.047546361059595
+[07:04:09] [Server thread/INFO] [de.cl.cr.SelfTest/]: SELFTEST OK: finished
+[07:04:09] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[07:04:09] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[07:04:09] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[07:04:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[07:04:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[07:04:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[07:04:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[07:04:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[07:04:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[07:04:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797231807445.json
 
 --
 exit 0

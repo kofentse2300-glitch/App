@@ -1,4 +1,4 @@
-[07:00:19] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+[07:04:42] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?] {}
 	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?] {}
@@ -27,7 +27,7 @@ com.mojang.text2speech.Narrator$InitializeException: Failed to load library flit
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
 --
-[07:00:22] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[07:04:46] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:283) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
 	at com.mojang.blaze3d.audio.Library.init(Library.java:153) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
@@ -42,40 +42,40 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:156) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B}
 	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading}
 --
-[07:00:23] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
-[07:00:27] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[07:00:27] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[07:00:27] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
-[07:00:27] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/claytest/serverconfig/forge-server.toml is not correct. Correcting
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
-[07:00:27] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[07:04:47] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[07:04:51] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[07:04:51] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[07:04:51] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
+[07:04:51] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/claytest/serverconfig/forge-server.toml is not correct. Correcting
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[07:04:52] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
 --
-[07:00:41] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 1-stretching
-[07:00:41] [Server thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST stretching clayBlocks=223 highest=7
-[07:00:42] [Server thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST released clayBlocks=223 highest=7
-[07:00:44] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 2-stretched-side-view
-[07:00:55] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 3-build-and-carve
-[07:00:55] [Server thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST brushes clayBlocks=530 highest=7
-[07:01:01] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 4-mob-stretched
-[07:01:06] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 5-crown-worn
-[07:01:06] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST OK: finished
-[07:01:06] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
-[07:01:06] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
-[07:01:06] [Server thread/INFO] [minecraft/MinecraftServer]: Dev left the game
-[07:01:06] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[claytest]'/minecraft:overworld
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[claytest]'/minecraft:the_end
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[claytest]'/minecraft:the_nether
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (claytest): All chunks are saved
-[07:01:07] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[07:05:06] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 1-stretching
+[07:05:06] [Server thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST stretching clayBlocks=223 highest=7
+[07:05:07] [Server thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST released clayBlocks=223 highest=7
+[07:05:10] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 2-stretched-side-view
+[07:05:21] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 3-build-and-carve
+[07:05:21] [Server thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST brushes clayBlocks=530 highest=7
+[07:05:27] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 4-mob-stretched
+[07:05:32] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST shot 5-crown-worn
+[07:05:32] [Render thread/INFO] [de.cl.cr.cl.ClientTest/]: CLIENTTEST OK: finished
+[07:05:32] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[07:05:32] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
+[07:05:32] [Server thread/INFO] [minecraft/MinecraftServer]: Dev left the game
+[07:05:32] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Stopping singleplayer server as player logged out
+[07:05:32] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[07:05:32] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[07:05:32] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[07:05:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[claytest]'/minecraft:overworld
+[07:05:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[claytest]'/minecraft:the_end
+[07:05:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[claytest]'/minecraft:the_nether
+[07:05:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (claytest): All chunks are saved
+[07:05:33] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
 --
 exit 0
