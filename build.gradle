@@ -1,0 +1,32 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+group = 'dev.clay'
+version = '1.0.0'
+base { archivesName = 'clay-crown-forge-1.20.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        server {
+            workingDirectory project.file('run')
+            property 'claycrown.selftest', 'true'
+            args '--nogui'
+            mods { claycrown { source sourceSets.main } }
+        }
+        client {
+            workingDirectory project.file('run-client')
+            property 'claycrown.clienttest', 'true'
+            mods { claycrown { source sourceSets.main } }
+        }
+    }
+}
+repositories { mavenCentral() }
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.2.0' }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '200'
+}
+jar { finalizedBy 'reobfJar' }

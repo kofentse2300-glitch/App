@@ -1,0 +1,9 @@
+{
+  "item.claycrown.clay_crown": "Crown of the Clay Eye",
+  "block.claycrown.living_clay": "Living Clay",
+  "itemGroup.claycrown": "Clay Crown",
+  "key.categories.claycrown": "Clay Crown",
+  "key.claycrown.ability": "Next ability",
+  "key.claycrown.size": "Brush size",
+  "tooltip.claycrown.wear": "Wear it, empty your hand, then hold right-click"
+}
