@@ -383,7 +383,7 @@ final class ClientTest {
         n = 40;
         for (String type : new String[]{"zombie", "pig", "warden"}) {
             int number = n++;
-            then(5, () -> reset(CameraType.THIRD_PERSON_FRONT));
+            then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
             then(10, () -> spawn(type, 0.5, 5, true));
             then(15, () -> press(4));
             then(20, () -> press(5));
