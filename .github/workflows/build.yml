@@ -2,6 +2,7 @@ name: build-arcane-relics
 on:
   push:
     branches: [arcane-relics]
+    paths-ignore: [ 'tidalwave-surf-mod/**', '.github/workflows/build-tidalwave.yml' ]
 permissions:
   contents: write
 jobs:

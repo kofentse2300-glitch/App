@@ -4,7 +4,7 @@ import com.tidalwave.surfmod.TidalWaveMod;
 import com.tidalwave.surfmod.entity.AbstractSurfboardEntity;
 import com.tidalwave.surfmod.entity.BizarreSurfboardEntity;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.model.GeoModel;
 
 public class SurfboardGeoModel<T extends AbstractSurfboardEntity & GeoAnimatable> extends GeoModel<T> {
