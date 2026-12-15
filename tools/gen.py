@@ -373,33 +373,37 @@ float luma(vec3 c) {
 
 void main() {
     vec3 c = texture(DiffuseSampler, texCoord).rgb;
+    vec3 cu = texture(DiffuseSampler, texCoord + oneTexel * vec2(0.0, -1.0)).rgb;
+    vec3 cd = texture(DiffuseSampler, texCoord + oneTexel * vec2(0.0, 1.0)).rgb;
+    vec3 cl = texture(DiffuseSampler, texCoord + oneTexel * vec2(-1.0, 0.0)).rgb;
+    vec3 cr = texture(DiffuseSampler, texCoord + oneTexel * vec2(1.0, 0.0)).rgb;
 
-    // Sobel edge detection on brightness: ink outlines
-    float tl = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2(-1.0, -1.0)).rgb);
-    float t  = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2( 0.0, -1.0)).rgb);
-    float tr = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2( 1.0, -1.0)).rgb);
-    float l  = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2(-1.0,  0.0)).rgb);
-    float r  = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2( 1.0,  0.0)).rgb);
-    float bl = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2(-1.0,  1.0)).rgb);
-    float b  = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2( 0.0,  1.0)).rgb);
-    float br = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2( 1.0,  1.0)).rgb);
-    float gx = -tl - 2.0 * l - bl + tr + 2.0 * r + br;
-    float gy = -tl - 2.0 * t - tr + bl + 2.0 * b + br;
-    float edge = smoothstep(0.35, 0.8, length(vec2(gx, gy)) * EdgeStrength);
+    // smoothed brightness: soft cel bands without texture grain
+    float L = (luma(c) * 4.0 + luma(cu) + luma(cd) + luma(cl) + luma(cr)) / 8.0;
+    float x = L * Levels;
+    float f = floor(x);
+    float q = (f + smoothstep(0.3, 0.7, fract(x))) / Levels;
+    float shade = clamp(q / max(L, 0.02), 0.7, 1.45);
+    vec3 cel = c * mix(1.0, shade, 0.55);
 
-    // cel shading: posterise the brightness but keep the hue
-    float y = luma(c);
-    float q = floor(y * Levels + 0.5) / Levels;
-    vec3 cel = c * (q / max(y, 0.001));
-    cel = mix(cel, c, 0.35);
-
-    // vivid anime colour
+    // vibrance: dull colours get boosted most
     float g = luma(cel);
-    cel = mix(vec3(g), cel, Saturation);
-    cel *= vec3(1.04, 1.01, 0.97);
+    float sat = max(cel.r, max(cel.g, cel.b)) - min(cel.r, min(cel.g, cel.b));
+    cel = mix(vec3(g), cel, 1.0 + Saturation * (1.0 - sat));
+    cel = pow(clamp(cel, 0.0, 1.0), vec3(0.9)) * 1.07;
+    cel *= vec3(1.03, 1.0, 0.97);
 
-    vec3 ink = vec3(0.07, 0.05, 0.12);
-    fragColor = vec4(mix(cel, ink, edge * 0.85), 1.0);
+    // thin ink lines only on strong silhouettes
+    float tl = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2(-1.0, -1.0)).rgb);
+    float tr = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2(1.0, -1.0)).rgb);
+    float bl = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2(-1.0, 1.0)).rgb);
+    float br = luma(texture(DiffuseSampler, texCoord + oneTexel * vec2(1.0, 1.0)).rgb);
+    float gx = -tl - 2.0 * luma(cl) - bl + tr + 2.0 * luma(cr) + br;
+    float gy = -tl - 2.0 * luma(cu) - tr + bl + 2.0 * luma(cd) + br;
+    float edge = smoothstep(0.75, 1.4, length(vec2(gx, gy)) * EdgeStrength);
+
+    vec3 ink = cel * 0.3;
+    fragColor = vec4(mix(cel, ink, edge * 0.7), 1.0);
 }
 """)
     w(f"{sp}/dream.fsh", """#version 150
@@ -442,9 +446,9 @@ void main() {
         "vertex": f"{ID}:anime", "fragment": f"{ID}:anime", "attributes": ["Position"],
         "samplers": [{"name": "DiffuseSampler"}],
         "uniforms": base_uniforms + [
-            {"name": "Levels", "type": "float", "count": 1, "values": [5.0]},
-            {"name": "EdgeStrength", "type": "float", "count": 1, "values": [1.6]},
-            {"name": "Saturation", "type": "float", "count": 1, "values": [1.25]}]})
+            {"name": "Levels", "type": "float", "count": 1, "values": [4.0]},
+            {"name": "EdgeStrength", "type": "float", "count": 1, "values": [1.0]},
+            {"name": "Saturation", "type": "float", "count": 1, "values": [0.7]}]})
     w(f"{sp}/dream.json", {
         "blend": {"func": "add", "srcrgb": "one", "dstrgb": "zero"},
         "vertex": f"{ID}:dream", "fragment": f"{ID}:dream", "attributes": ["Position"],
