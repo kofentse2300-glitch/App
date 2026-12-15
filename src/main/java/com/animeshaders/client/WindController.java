@@ -40,6 +40,9 @@ public final class WindController {
         float s = (AnimeConfig.ENABLED.get() && AnimeConfig.WORLD_WIND.get()) ? strength : 0f;
         set(GameRenderer.getRendertypeCutoutShader(), s);
         set(GameRenderer.getRendertypeCutoutMippedShader(), s);
+        // water only needs "enabled" (z > 0) and the time
+        float water = (AnimeConfig.ENABLED.get() && AnimeConfig.ANIME_WATER.get()) ? Math.max(strength, 0.01f) : 0f;
+        set(GameRenderer.getRendertypeTranslucentShader(), water);
     }
 
     private static void set(ShaderInstance shader, float s) {

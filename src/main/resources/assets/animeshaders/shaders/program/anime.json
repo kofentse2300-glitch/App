@@ -25,6 +25,8 @@
         { "name": "Saturation", "type": "float", "count": 1, "values": [ 1.2 ] },
         { "name": "Glow", "type": "float", "count": 1, "values": [ 0.5 ] },
         { "name": "Streaks", "type": "float", "count": 1, "values": [ 1.0 ] },
-        { "name": "Petals", "type": "float", "count": 1, "values": [ 1.0 ] }
+        { "name": "Petals", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Posterize", "type": "float", "count": 1, "values": [ 7.0 ] },
+        { "name": "Paint", "type": "float", "count": 1, "values": [ 0.65 ] }
     ]
 }

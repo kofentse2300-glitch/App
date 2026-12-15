@@ -66,6 +66,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void tick(TickEvent.ClientTickEvent e) {
             if (e.phase != TickEvent.Phase.END) return;
+            WindParticles.tick(Minecraft.getInstance());
             while (TOGGLE.consumeClick()) {
                 boolean on = !AnimeConfig.ENABLED.get();
                 AnimeConfig.ENABLED.set(on);

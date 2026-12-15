@@ -18,6 +18,8 @@ uniform float Saturation;
 uniform float Glow;
 uniform float Streaks;
 uniform float Petals;
+uniform float Posterize;
+uniform float Paint;
 
 in vec2 texCoord;
 out vec4 fragColor;
@@ -106,16 +108,28 @@ void main() {
     vec2 px = 1.0 / OutSize;
     float res = max(1.0, OutSize.y / 720.0);
 
-    vec3 c = texture(DiffuseSampler, uv).rgb;
+    vec3 centre = texture(DiffuseSampler, uv).rgb;
     float d0 = texture(DiffuseDepthSampler, uv).r;
     bool sky = d0 >= 0.99999;
 
-    // ---- cel shading: soft-stepped brightness bands, texture detail kept ----
+    // ---- painted look: smooth away pixel noise, then flatten colours into a few tones ----
+    vec2 b = px * res * 1.2;
+    vec3 blur = (centre * 2.0
+               + texture(DiffuseSampler, uv + vec2( b.x,  b.y)).rgb
+               + texture(DiffuseSampler, uv + vec2(-b.x,  b.y)).rgb
+               + texture(DiffuseSampler, uv + vec2( b.x, -b.y)).rgb
+               + texture(DiffuseSampler, uv + vec2(-b.x, -b.y)).rgb) / 6.0;
+    vec3 c = mix(centre, blur, 0.5 * Paint);
+    vec3 fc = c * Posterize;
+    vec3 pq = (floor(fc) + smoothstep(0.3, 0.7, fract(fc))) / Posterize;
+    c = mix(c, pq, sky ? Paint * 0.4 : Paint);
+
+    // ---- cel shading: strong, soft-edged brightness bands ----
     float l = luma(c);
     float f = l * CelBands;
-    float stepped = (floor(f) + smoothstep(0.35, 0.65, fract(f))) / CelBands;
+    float stepped = (floor(f) + smoothstep(0.38, 0.62, fract(f))) / CelBands;
     float k = (stepped + 0.03) / (l + 0.03);
-    c *= mix(1.0, k, sky ? 0.25 : 0.6);
+    c *= mix(1.0, k, sky ? 0.25 : 0.8);
 
     // ---- colour grade: vivid, warm highlights, cool shadows ----
     float l2 = luma(c);
@@ -123,17 +137,15 @@ void main() {
     c *= mix(vec3(0.86, 0.92, 1.12), vec3(1.07, 1.02, 0.93), smoothstep(0.15, 0.75, l2));
     c = pow(max(c, vec3(0.0)), vec3(0.94));
 
-    // ---- bloom / glow: two rings of taps, bright parts only ----
+    // ---- bloom: one ring of taps, bright parts only ----
     vec3 g = vec3(0.0);
     for (int i = 0; i < 8; i++) {
         float a = float(i) * 0.785398;
-        vec2 dir = vec2(cos(a), sin(a));
-        g += max(texture(DiffuseSampler, uv + dir * px * 5.0 * res).rgb - 0.72, 0.0);
-        g += max(texture(DiffuseSampler, uv + dir * px * 11.0 * res).rgb - 0.72, 0.0);
+        g += max(texture(DiffuseSampler, uv + vec2(cos(a), sin(a)) * px * 7.0 * res).rgb - 0.75, 0.0);
     }
-    c += g * (Glow * 0.18);
+    c += g * (Glow * 0.3);
 
-    // ---- ink outlines from depth (second derivative: ignores flat slopes) ----
+    // ---- ink outlines: only real silhouettes (nearer surface in front of a farther one) ----
     if (Outline > 0.0) {
         float dC = linDepth(d0);
         vec2 o = px * res;
@@ -141,10 +153,12 @@ void main() {
         float dR = depthAt(uv + vec2(o.x, 0.0));
         float dU = depthAt(uv + vec2(0.0, o.y));
         float dD = depthAt(uv - vec2(0.0, o.y));
-        float lap = abs(dL + dR - 2.0 * dC) + abs(dU + dD - 2.0 * dC);
-        float edge = smoothstep(0.012, 0.05, lap / max(dC, 0.3));
-        edge *= 1.0 - smoothstep(Far * 0.25, Far * 0.6, dC);
-        c = mix(c, vec3(0.09, 0.05, 0.12), clamp(edge * Outline, 0.0, 1.0) * 0.92);
+        float scale = max(dC, 1.0);
+        float jump = (max(max(dL, dR), max(dU, dD)) - dC) / scale;
+        float lap = (abs(dL + dR - 2.0 * dC) + abs(dU + dD - 2.0 * dC)) / scale;
+        float edge = smoothstep(0.10, 0.28, min(jump, lap));
+        edge *= 1.0 - smoothstep(24.0, 70.0, dC);   // blocks: no ink on distant terrain
+        c = mix(c, vec3(0.13, 0.08, 0.14), clamp(edge * Outline, 0.0, 1.0) * 0.8);
     }
 
     // ---- wind overlays ----

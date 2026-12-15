@@ -94,6 +94,8 @@ public final class AnimeShaderRenderer {
             uniform("Glow", AnimeConfig.GLOW.get().floatValue());
             uniform("Streaks", AnimeConfig.STREAKS.get().floatValue());
             uniform("Petals", AnimeConfig.PETALS.get().floatValue());
+            uniform("Posterize", AnimeConfig.POSTERIZE.get().floatValue());
+            uniform("Paint", AnimeConfig.PAINT.get().floatValue());
             chain.process(partialTick);
             mc.getMainRenderTarget().bindWrite(false);
         } catch (Exception e) {
