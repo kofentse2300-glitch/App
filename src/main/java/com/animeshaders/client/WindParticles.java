@@ -209,7 +209,7 @@ public final class WindParticles {
         }
 
         private static void quadVertex(VertexConsumer vc, Vec3 p, float u, float v, float a) {
-            vc.vertex(p.x, p.y, p.z).uv(u, v).color(0.95f, 1f, 1f, a).uvLightmap(0xF000F0).endVertex();
+            vc.vertex(p.x, p.y, p.z).uv(u, v).color(0.95f, 1f, 1f, a).uv2(0xF000F0).endVertex();
         }
 
         @Override
