@@ -387,10 +387,7 @@ final class ClientTest {
             then(10, () -> spawn(type, 0.5, 5, true));
             then(15, () -> press(4));
             then(20, () -> press(5));
-            for (int k = 0; k < 4; k++)
-                then(2, () -> server(p -> all(p, Corpse.class).forEach(c -> LogManager.getLogger().info("CLIENTTEST corpse {} at {} v {} ground {} player {} yaw {}",
-                        c.tickCount, c.position(), c.getDeltaMovement(), c.onGround(), p.position(), p.getYRot()))));
-            then(8, () -> {
+            then(16, () -> {
                 check("X snaps the neck of a " + type, p -> !body(p).hosting() && all(p, Mob.class).isEmpty() && all(p, Corpse.class).size() == 1);
                 shot(number + "a-snapped-" + type);
             });

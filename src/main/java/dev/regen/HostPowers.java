@@ -188,7 +188,7 @@ public final class HostPowers {
             level.playSound(null, BlockPos.containing(at), SoundEvents.TURTLE_EGG_CRACK, SoundSource.PLAYERS, 3, 0.4f);
             level.playSound(null, BlockPos.containing(at), SoundEvents.SKELETON_HURT, SoundSource.PLAYERS, 2, 0.5f);
         }
-        Vec3 back = Vec3.directionFromRotation(0, yaw).scale(0.55);
+        Vec3 back = Vec3.directionFromRotation(0, yaw).scale(-0.35);
         p.setDeltaMovement(back.x, 0.35, back.z);
         p.hurtMarked = true;
     }
