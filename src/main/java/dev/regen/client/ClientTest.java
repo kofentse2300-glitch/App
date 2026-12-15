@@ -149,6 +149,8 @@ final class ClientTest {
         });
         then(5, () -> server(p -> p.gameMode.destroyBlock(new BlockPos(0, -60, 2))));
         then(3, () -> {
+            server(p -> LogManager.getLogger().info("CLIENTTEST mine block={} gone={}", p.level().getBlockState(new BlockPos(0, -60, 2)),
+                    java.util.Arrays.toString(body(p).gone)));
             check("cannot mine without main arm", p -> p.level().getBlockState(new BlockPos(0, -60, 2)).is(Blocks.DIRT));
             server(p -> p.serverLevel().setBlockAndUpdate(new BlockPos(0, -60, 2), Blocks.AIR.defaultBlockState()));
         });

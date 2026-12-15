@@ -52,7 +52,7 @@ public class Corpse extends Entity {
         Corpse c = make(level, kind, at, yaw);
         c.entityData.set(LOOK, look);
         c.entityData.set(SNAPPED, snapped);
-        Vec3 forward = Vec3.directionFromRotation(0, yaw).scale(0.3);
+        Vec3 forward = Vec3.directionFromRotation(0, yaw + 35).scale(0.25);
         c.setDeltaMovement(forward.x, 0.28, forward.z);
         level.addFreshEntity(c);
     }
