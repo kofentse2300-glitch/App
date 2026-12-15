@@ -1,38 +1,4 @@
-[08:53:39] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.2.0_mapped_official_1.20.1/forge-1.20.1-47.2.0_mapped_official_1.20.1.jar
-Creating SRG -> MCP TSRG
-/home/runner/work/App/App/tidalwave-surf-mod/src/main/java/com/tidalwave/surfmod/client/SurfboardGeoModel.java:7: error: cannot find symbol
-import software.bernie.geckolib.animatable.GeoAnimatable;
-                                          ^
-  symbol:   class GeoAnimatable
-  location: package software.bernie.geckolib.animatable
-/home/runner/work/App/App/tidalwave-surf-mod/src/main/java/com/tidalwave/surfmod/client/SurfboardGeoModel.java:10: error: cannot find symbol
-public class SurfboardGeoModel<T extends AbstractSurfboardEntity & GeoAnimatable> extends GeoModel<T> {
-                                                                   ^
-  symbol: class GeoAnimatable
-/home/runner/work/App/App/tidalwave-surf-mod/src/main/java/com/tidalwave/surfmod/client/SurfboardGeoRenderer.java:11: error: cannot find symbol
-import software.bernie.geckolib.animatable.GeoAnimatable;
-                                          ^
-  symbol:   class GeoAnimatable
-  location: package software.bernie.geckolib.animatable
-/home/runner/work/App/App/tidalwave-surf-mod/src/main/java/com/tidalwave/surfmod/client/SurfboardGeoRenderer.java:14: error: cannot find symbol
-public class SurfboardGeoRenderer<T extends AbstractSurfboardEntity & GeoAnimatable> extends GeoEntityRenderer<T> {
-                                                                      ^
-  symbol: class GeoAnimatable
-4 errors
+> Task :build
 
-> Task :compileJava FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
---
-* Get more help at https://help.gradle.org
-
-BUILD FAILED in 1m 12s
-1 actionable task: 1 executed
+BUILD SUCCESSFUL in 2m 40s
+7 actionable tasks: 7 executed
