@@ -400,6 +400,8 @@ final class ClientTest {
         then(2, () -> server(p -> p.connection.teleport(0.5, -60, -9, 0, 20)));
         then(20, () -> press(8));
         then(12, () -> {
+            server(p -> LogManager.getLogger().info("CLIENTTEST limbjump anchor={} gone={} pos={} corpses={} alive={}", body(p).anchor,
+                    java.util.Arrays.toString(body(p).gone), p.position(), all(p, Corpse.class).size(), p.isAlive()));
             check("H moves you into the limb", p -> body(p).anchor >= 0 && body(p).gone[Body.TORSO] && !body(p).gone[body(p).anchor]
                     && p.getZ() > -6 && all(p, Corpse.class).size() == 1);
             shot("45-grown-from-limb");
@@ -418,7 +420,10 @@ final class ClientTest {
             p.serverLevel().addFreshEntity(husk);
             p.connection.teleport(0.5, -60, -30, 0, 20);
         }));
-        then(100, () -> check("a monster swallows the limb", p -> body(p).eater != null));
+        then(100, () -> server(p -> LogManager.getLogger().info("CLIENTTEST eater={} limbs={} husks={}", body(p).eater,
+                all(p, SeveredPart.class).stream().map(s -> s.position() + " age " + s.tickCount).toList(),
+                all(p, Mob.class).stream().map(m -> m.position() + " target " + m.getTarget()).toList())));
+        then(0, () -> check("a monster swallows the limb", p -> body(p).eater != null));
         then(2, () -> press(8));
         then(60, () -> {
             check("H hijacks the eater", p -> wearing(p, "husk") && !body(p).anyGone() && all(p, Corpse.class).size() == 1);

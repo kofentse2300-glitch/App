@@ -39,6 +39,9 @@ public class SeveredPart extends Entity {
         super(type, level);
     }
 
+    /** Game time until which a monster is too busy with a limb to pick a target. */
+    public static final String LURE = "regenesisLure";
+
     public static void spawn(ServerPlayer p, int part, double y, boolean bait) {
         SeveredPart s = new SeveredPart(Regenesis.SEVERED.get(), p.level());
         s.entityData.set(PART, part);
@@ -122,10 +125,16 @@ public class SeveredPart extends Entity {
     /** A monster that reaches a severed part eats it and gets stronger. */
     private void feed(ServerLevel level) {
         for (Monster m : level.getEntitiesOfClass(Monster.class, getBoundingBox().inflate(bait ? 12 : 6, 3, bait ? 12 : 6))) {
+            if (bait) {
+                // a dropped limb is irresistible: it forgets whoever it was chasing
+                m.getPersistentData().putLong(LURE, level.getGameTime() + 15);
+                m.setTarget(null);
+            }
             if (m.distanceTo(this) > 1.6 + m.getBbWidth() / 2) {
                 if (bait || m.getTarget() == null) m.getNavigation().moveTo(this, 1.1);
                 continue;
             }
+            m.getNavigation().stop();
             Regen.blood(level, getX(), getY() + 0.3, getZ(), 12, 0.2, 0.08);
             level.playSound(null, blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 1, 0.6f);
             if (++chewing >= 4) {

@@ -447,6 +447,8 @@ public final class HostPowers {
 
     @SubscribeEvent
     public static void target(LivingChangeTargetEvent e) {
+        if (e.getNewTarget() != null && e.getEntity().getPersistentData().getLong(dev.regen.entity.SeveredPart.LURE) > e.getEntity().level().getGameTime())
+            e.setCanceled(true);
         if (e.getNewTarget() instanceof ServerPlayer p && hidden(p, e.getEntity())) e.setCanceled(true);
     }
 
