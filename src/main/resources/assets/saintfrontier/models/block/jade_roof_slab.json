@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "saintfrontier:block/jade_roof",
+  "top": "saintfrontier:block/jade_roof",
+  "side": "saintfrontier:block/jade_roof"
+ }
+}

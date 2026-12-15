@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "saintfrontier:block/dragon_scale_slab"
+  },
+  "type=top": {
+   "model": "saintfrontier:block/dragon_scale_slab_top"
+  },
+  "type=double": {
+   "model": "saintfrontier:block/dragon_scale"
+  }
+ }
+}

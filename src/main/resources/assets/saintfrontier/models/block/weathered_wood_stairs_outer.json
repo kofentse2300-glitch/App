@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "saintfrontier:block/weathered_wood",
+  "top": "saintfrontier:block/weathered_wood",
+  "side": "saintfrontier:block/weathered_wood"
+ }
+}

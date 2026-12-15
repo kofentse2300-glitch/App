@@ -1,0 +1,30 @@
+package dev.saint;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(SaintFrontier.ID)
+public class SaintFrontier {
+    public static final String ID = "saintfrontier";
+    public static final ResourceKey<Level> DIM = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(ID, "world"));
+
+    public static ResourceLocation rl(String path) {
+        return new ResourceLocation(ID, path);
+    }
+
+    public SaintFrontier() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        Reg.BLOCKS.register(bus);
+        Reg.ITEMS.register(bus);
+        Reg.TABS.register(bus);
+        Reg.GENERATORS.register(bus);
+        Reg.BIOME_SOURCES.register(bus);
+        MinecraftForge.EVENT_BUS.register(Start.class);
+    }
+}

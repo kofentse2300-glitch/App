@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "saintfrontier:block/blue_roof_slab"
+  },
+  "type=top": {
+   "model": "saintfrontier:block/blue_roof_slab_top"
+  },
+  "type=double": {
+   "model": "saintfrontier:block/blue_roof"
+  }
+ }
+}

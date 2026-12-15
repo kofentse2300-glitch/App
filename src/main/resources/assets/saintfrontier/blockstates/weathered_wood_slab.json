@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "saintfrontier:block/weathered_wood_slab"
+  },
+  "type=top": {
+   "model": "saintfrontier:block/weathered_wood_slab_top"
+  },
+  "type=double": {
+   "model": "saintfrontier:block/weathered_wood"
+  }
+ }
+}

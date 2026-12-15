@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "saintfrontier:block/charred_wood_slab"
+  },
+  "type=top": {
+   "model": "saintfrontier:block/charred_wood_slab_top"
+  },
+  "type=double": {
+   "model": "saintfrontier:block/charred_wood"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "saintfrontier:block/ancient_stone_slab"
+  },
+  "type=top": {
+   "model": "saintfrontier:block/ancient_stone_slab_top"
+  },
+  "type=double": {
+   "model": "saintfrontier:block/ancient_stone"
+  }
+ }
+}

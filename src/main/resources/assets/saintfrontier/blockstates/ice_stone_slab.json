@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "saintfrontier:block/ice_stone_slab"
+  },
+  "type=top": {
+   "model": "saintfrontier:block/ice_stone_slab_top"
+  },
+  "type=double": {
+   "model": "saintfrontier:block/ice_stone"
+  }
+ }
+}

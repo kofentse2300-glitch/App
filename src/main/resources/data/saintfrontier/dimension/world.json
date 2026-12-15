@@ -1,0 +1,15 @@
+{
+ "type": "saintfrontier:world",
+ "generator": {
+  "type": "saintfrontier:saint",
+  "biome_source": {
+   "type": "saintfrontier:regions",
+   "saint": "saintfrontier:saint_plains",
+   "docks": "saintfrontier:docks",
+   "peaks": "saintfrontier:peaks",
+   "forest": "saintfrontier:forest",
+   "hell": "saintfrontier:hell",
+   "ruins": "saintfrontier:ruins"
+  }
+ }
+}

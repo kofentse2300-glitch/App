@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab",
+ "textures": {
+  "bottom": "saintfrontier:block/ice_stone",
+  "top": "saintfrontier:block/ice_stone",
+  "side": "saintfrontier:block/ice_stone"
+ }
+}
