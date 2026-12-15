@@ -1,0 +1,121 @@
+
+Welcome to Gradle 8.1.1!
+
+Here are the highlights of this release:
+ - Stable configuration cache
+ - Experimental Kotlin DSL assignment syntax
+ - Building with Java 20
+
+For more details see https://docs.gradle.org/8.1.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. See https://docs.gradle.org/8.1.1/userguide/gradle_daemon.html#sec:disabling_the_daemon.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Neither the 'eclipse' nor the 'idea' plugins were found, but IDE resource copy has been enabled.
+
+> Task :compileJava
+Setting up MCP environment
+Initializing steps
+Executing steps
+ > Running 'downloadManifest'
+ > Running 'downloadJson'
+ > Running 'downloadClient'
+ > Running 'downloadServer'
+ > Running 'extractServer'
+ > Running 'downloadClientMappings'
+ > Running 'mergeMappings'
+ > Running 'stripClient'
+ > Running 'stripServer'
+ > Running 'merge'
+ > Running 'listLibraries'
+ > Running 'rename'
+Stopping at requested step: /home/runner/.gradle/caches/forge_gradle/mcp_repo/de/oceanlabs/mcp/mcp_config/1.20.1-20230612.114412/joined/rename/output.jar
+[10:01:10] [main/INFO]: Writing debug log file accesstransform.log
+[10:01:10] [main/INFO]: Access Transformer processor running version 8.2.14
+[10:01:10] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0/forge-1.20.1-47.3.0-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/App/App/build/_atJar_4/parent_at.cfg]
+[10:01:10] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0/forge-1.20.1-47.3.0-injected.jar
+[10:01:10] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar
+[10:01:10] [main/INFO]: Transformer file /home/runner/work/App/App/build/_atJar_4/parent_at.cfg
+[10:01:10] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar, overwriting
+[10:01:13] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:61: error: cannot find symbol
+            chain.setUniform("WindTime", (float) (WindController.seconds % 1024.0));
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:62: error: cannot find symbol
+            chain.setUniform("WindX", dir[0]);
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:63: error: cannot find symbol
+            chain.setUniform("WindY", dir[1]);
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:64: error: cannot find symbol
+            chain.setUniform("WindPower", power);
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:65: error: cannot find symbol
+            chain.setUniform("Far", Math.max(64f, mc.options.getEffectiveRenderDistance() * 16f * 4f));
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:66: error: cannot find symbol
+            chain.setUniform("Outline", AnimeConfig.OUTLINE.get().floatValue());
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:67: error: cannot find symbol
+            chain.setUniform("CelBands", AnimeConfig.CEL_BANDS.get().floatValue());
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:68: error: cannot find symbol
+            chain.setUniform("Saturation", AnimeConfig.SATURATION.get().floatValue());
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:69: error: cannot find symbol
+            chain.setUniform("Glow", AnimeConfig.GLOW.get().floatValue());
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:70: error: cannot find symbol
+            chain.setUniform("Streaks", AnimeConfig.STREAKS.get().floatValue());
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+/home/runner/work/App/App/src/main/java/com/animeshaders/client/AnimeShaderRenderer.java:71: error: cannot find symbol
+            chain.setUniform("Petals", AnimeConfig.PETALS.get().floatValue());
+                 ^
+  symbol:   method setUniform(String,float)
+  location: variable chain of type PostChain
+11 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1797328775988.json
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler error output for details.
+
+
+* Get more help at https://help.gradle.org
+
+BUILD FAILED in 1m 50s
+1 actionable task: 1 executed
