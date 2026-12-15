@@ -179,7 +179,7 @@ def block_assets():
         {"from": [0, 0, 0], "to": [16, 6, 16], "faces": {k: {"texture": "#b"} for k in ("north", "south", "east", "west", "up", "down")}},
         {"from": [3, 6, 3], "to": [13, 12, 13], "faces": faces()},
         {"from": [6, 12, 6], "to": [10, 15, 10], "rotation": {"origin": [8, 13, 8], "axis": "y", "angle": 45}, "faces": faces()}]})
-    for n in SPECIAL:
+    for n in ("paper_lantern",) + tuple(SPECIAL):
         w(f"{A}/blockstates/{n}.json", {"variants": {"": {"model": f"{ID}:block/{n}"}}})
         w(f"{A}/models/item/{n}.json", {"parent": f"{ID}:block/{n}"})
     # loot

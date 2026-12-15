@@ -79,6 +79,10 @@ final class ClientTest {
         then(5, () -> Minecraft.getInstance().options.hideGui = true);
         int D = 600;
         view("01-capital-front", 0, 100, 120, 0, 85, 0);
+        then(5, () -> ShaderLoader.select(0));
+        then(60, () -> LogManager.getLogger().info("CLIENTTEST check {} anime shader loaded", ShaderLoader.working() ? "PASS" : "FAIL"));
+        then(5, () -> shot("01b-anime-shader"));
+        then(5, () -> ShaderLoader.select(2));
         view("02-capital-town", 70, 125, 95, 0, 70, 20);
         view("03-throne-hall", 0, 76.5, 12, 0, 78, -18);
         view("04-docks-aerial", 0, 120, D - 140, 0, 66, D + 20);

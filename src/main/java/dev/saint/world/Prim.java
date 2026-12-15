@@ -42,7 +42,7 @@ final class Prim {
 
     static Style sSaint(int variant) {
         String[] roofs = {"blue_roof", "red_roof", "jade_roof"};
-        String r = roofs[variant % 3];
+        String r = roofs[Math.floorMod(variant, 3)];
         return new Style(S("plaster"), S("timber"), S("weathered_wood"), S("gold_trim"), B(r + "_stairs"), B(r + "_slab"), S(r), S("paper_lantern"), S("marble_pillar"));
     }
 
@@ -51,7 +51,7 @@ final class Prim {
     }
 
     static Style sDocks(int v) {
-        String r = v % 2 == 0 ? "blue_roof" : "weathered_wood";
+        String r = Math.floorMod(v, 2) == 0 ? "blue_roof" : "weathered_wood";
         return new Style(S("weathered_wood"), S("timber"), S("weathered_wood"), S("coral_stone"), B(r + "_stairs"), B(r + "_slab"), S(r), S("paper_lantern"), S("timber"));
     }
 
