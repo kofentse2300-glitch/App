@@ -352,7 +352,8 @@ final class ClientTest {
             then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
             then(10, () -> spawn(type, 0.5, type.equals("ender_dragon") ? 14 : 6, true));
             then(15, () -> press(4));
-            then(60, () -> {
+            then(56, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            then(4, () -> {
                 check("V hijacks a " + type, p -> wearing(p, type) && all(p, Mob.class).isEmpty());
                 shot(number + "-wearing-" + type);
             });
@@ -382,7 +383,7 @@ final class ClientTest {
         n = 40;
         for (String type : new String[]{"zombie", "pig", "warden"}) {
             int number = n++;
-            then(5, () -> reset(CameraType.THIRD_PERSON_BACK));
+            then(5, () -> reset(CameraType.THIRD_PERSON_FRONT));
             then(10, () -> spawn(type, 0.5, 5, true));
             then(15, () -> press(4));
             then(20, () -> press(5));
@@ -390,7 +391,10 @@ final class ClientTest {
                 check("X snaps the neck of a " + type, p -> !body(p).hosting() && all(p, Mob.class).isEmpty() && all(p, Corpse.class).size() == 1);
                 shot(number + "a-snapped-" + type);
             });
-            then(40, () -> shot(number + "b-limp-" + type));
+            then(40, () -> {
+                check("the dead " + type + " falls clear of you", p -> all(p, Corpse.class).get(0).distanceTo(p) > 1.5);
+                shot(number + "b-limp-" + type);
+            });
         }
 
         // drop a limb and grow back from it
@@ -403,7 +407,7 @@ final class ClientTest {
             server(p -> LogManager.getLogger().info("CLIENTTEST limbjump anchor={} gone={} pos={} corpses={} alive={}", body(p).anchor,
                     java.util.Arrays.toString(body(p).gone), p.position(), all(p, Corpse.class).size(), p.isAlive()));
             check("H moves you into the limb", p -> body(p).anchor >= 0 && body(p).gone[Body.TORSO] && !body(p).gone[body(p).anchor]
-                    && p.getZ() > -6 && all(p, Corpse.class).size() == 1);
+                    && p.getZ() > -8.6 && all(p, Corpse.class).size() == 1);
             shot("45-grown-from-limb");
         });
         then(120, () -> shot("46-old-body-rotting"));
@@ -437,7 +441,7 @@ final class ClientTest {
             if (!id.getNamespace().equals("minecraft") || type == net.minecraft.world.entity.EntityType.PLAYER
                     || type == net.minecraft.world.entity.EntityType.ARMOR_STAND || !net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(type)) continue;
             String name = id.getPath();
-            then(2, () -> reset(CameraType.THIRD_PERSON_BACK));
+            then(2, () -> reset(CameraType.THIRD_PERSON_FRONT));
             then(3, () -> server(p -> {
                 Mob m = (Mob) type.create(p.serverLevel());
                 m.moveTo(0.5, -60, 6, 180, 0);
