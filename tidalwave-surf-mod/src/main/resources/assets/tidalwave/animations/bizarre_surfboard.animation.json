@@ -1,0 +1,225 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.surfboard.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "board_root": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0.6,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          },
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -1.5
+            ],
+            "1.0": [
+              1.5,
+              0,
+              1.5
+            ],
+            "2.0": [
+              0,
+              0,
+              -1.5
+            ]
+          }
+        }
+      }
+    },
+    "animation.surfboard.carve": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "board_root": {
+          "rotation": {
+            "0.0": [
+              -4,
+              0,
+              0
+            ],
+            "0.4": [
+              -6,
+              0,
+              4
+            ],
+            "0.8": [
+              -4,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.surfboard.trick_360": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "board_root": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -14,
+              180,
+              0
+            ],
+            "0.9": [
+              0,
+              360,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              0,
+              6,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.surfboard.kickflip": {
+      "loop": false,
+      "animation_length": 0.85,
+      "bones": {
+        "board_root": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.42": [
+              -10,
+              0,
+              180
+            ],
+            "0.85": [
+              0,
+              0,
+              360
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.42": [
+              0,
+              7,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.surfboard.wipeout": {
+      "loop": false,
+      "animation_length": 1.4,
+      "bones": {
+        "board_root": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              42,
+              85,
+              130
+            ],
+            "0.8": [
+              -35,
+              220,
+              290
+            ],
+            "1.4": [
+              0,
+              360,
+              360
+            ]
+          }
+        }
+      }
+    },
+    "animation.bizarre_surfboard.pulse": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "wave_gyro_ring": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              1.2,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "prism_core": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              360,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

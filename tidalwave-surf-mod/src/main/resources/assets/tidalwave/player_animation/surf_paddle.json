@@ -1,0 +1,82 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "surf_paddle": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "torso": {
+          "rotation": [
+            78,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            -8,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -45,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              -155,
+              0,
+              12
+            ],
+            "0.6": [
+              -45,
+              0,
+              18
+            ],
+            "1.2": [
+              -155,
+              0,
+              12
+            ]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [
+              -45,
+              0,
+              -18
+            ],
+            "0.6": [
+              -155,
+              0,
+              -12
+            ],
+            "1.2": [
+              -45,
+              0,
+              -18
+            ]
+          }
+        },
+        "rightLeg": {
+          "rotation": [
+            12,
+            0,
+            4
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            16,
+            0,
+            -4
+          ]
+        }
+      }
+    }
+  }
+}

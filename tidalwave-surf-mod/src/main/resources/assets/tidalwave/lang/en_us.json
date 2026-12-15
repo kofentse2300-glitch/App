@@ -1,0 +1,15 @@
+{
+  "itemGroup.tidalwave.surf_tab": "TidalWave Surfing",
+  "item.tidalwave.surfboard": "Classic Longboard Surfboard",
+  "item.tidalwave.pro_shortboard": "Pro Barrel Shortboard",
+  "item.tidalwave.bizarre_surfboard": "Bizarre Block-Wave Surfboard",
+  "entity.tidalwave.surfboard": "Surfboard",
+  "entity.tidalwave.bizarre_surfboard": "Bizarre Surfboard",
+  "key.categories.tidalwave": "TidalWave Surfing",
+  "key.tidalwave.trick": "Perform Aerial Trick (360 / Kickflip)",
+  "key.tidalwave.barrel_tuck": "Barrel Crouch / Tuck",
+  "key.tidalwave.pump": "Pump & Carve Boost",
+  "hud.tidalwave.barrel": "IN THE BARREL",
+  "hud.tidalwave.wipeout": "WIPEOUT! Recovering...",
+  "hud.tidalwave.bizarre": "BLOCK-WAVE RESONANCE"
+}

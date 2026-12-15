@@ -1,0 +1,82 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "surf_bizarre_ride": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "torso": {
+          "rotation": [
+            14,
+            -50,
+            -5
+          ],
+          "position": [
+            0,
+            -2.5,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -4,
+            48,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              -30,
+              0,
+              78
+            ],
+            "0.5": [
+              -40,
+              0,
+              88
+            ],
+            "1.0": [
+              -30,
+              0,
+              78
+            ]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [
+              22,
+              0,
+              -72
+            ],
+            "0.5": [
+              30,
+              0,
+              -84
+            ],
+            "1.0": [
+              22,
+              0,
+              -72
+            ]
+          }
+        },
+        "rightLeg": {
+          "rotation": [
+            -32,
+            -40,
+            14
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            28,
+            -48,
+            -14
+          ]
+        }
+      }
+    }
+  }
+}

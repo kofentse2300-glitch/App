@@ -1,0 +1,58 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "surf_carve_right": {
+      "loop": true,
+      "animation_length": 0.9,
+      "bones": {
+        "torso": {
+          "rotation": [
+            18,
+            -28,
+            18
+          ],
+          "position": [
+            0,
+            -3.2,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -6,
+            28,
+            -10
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            18,
+            0,
+            48
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -40,
+            0,
+            -74
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -30,
+            -30,
+            12
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            34,
+            -35,
+            -12
+          ]
+        }
+      }
+    }
+  }
+}

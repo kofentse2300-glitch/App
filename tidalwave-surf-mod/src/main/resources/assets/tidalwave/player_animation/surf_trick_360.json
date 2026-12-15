@@ -1,0 +1,70 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "surf_trick_360": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              180,
+              0
+            ],
+            "0.9": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "torso": {
+          "rotation": [
+            24,
+            -45,
+            0
+          ],
+          "position": [
+            0,
+            -3.5,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": [
+            -65,
+            0,
+            82
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -65,
+            0,
+            -82
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -45,
+            -35,
+            10
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            -42,
+            -35,
+            -10
+          ]
+        }
+      }
+    }
+  }
+}

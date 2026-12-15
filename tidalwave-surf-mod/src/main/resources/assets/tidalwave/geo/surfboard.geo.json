@@ -1,0 +1,220 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.tidalwave.surfboard",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 1.5,
+        "visible_bounds_offset": [
+          0,
+          0.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "board_root",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                1,
+                -18
+              ],
+              "size": [
+                12,
+                2,
+                34
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                1.5,
+                -26
+              ],
+              "size": [
+                9,
+                1.8,
+                8
+              ],
+              "pivot": [
+                0,
+                2,
+                -18
+              ],
+              "rotation": [
+                -9,
+                0,
+                0
+              ],
+              "uv": [
+                0,
+                36
+              ]
+            },
+            {
+              "origin": [
+                -2.5,
+                2.5,
+                -30
+              ],
+              "size": [
+                5,
+                1.5,
+                4.5
+              ],
+              "pivot": [
+                0,
+                2.5,
+                -26
+              ],
+              "rotation": [
+                -14,
+                0,
+                0
+              ],
+              "uv": [
+                24,
+                36
+              ]
+            },
+            {
+              "origin": [
+                -5,
+                1,
+                16
+              ],
+              "size": [
+                10,
+                1.8,
+                6
+              ],
+              "uv": [
+                0,
+                46
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                3,
+                9
+              ],
+              "size": [
+                8,
+                0.5,
+                10
+              ],
+              "uv": [
+                26,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fins",
+          "parent": "board_root",
+          "pivot": [
+            0,
+            1,
+            17
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.4,
+                -3.2,
+                16
+              ],
+              "size": [
+                0.8,
+                4.2,
+                3.5
+              ],
+              "pivot": [
+                0,
+                1,
+                17
+              ],
+              "rotation": [
+                12,
+                0,
+                0
+              ],
+              "uv": [
+                42,
+                42
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                -2.5,
+                13
+              ],
+              "size": [
+                0.7,
+                3.5,
+                3
+              ],
+              "pivot": [
+                -4.2,
+                1,
+                14
+              ],
+              "rotation": [
+                10,
+                0,
+                -8
+              ],
+              "uv": [
+                42,
+                42
+              ]
+            },
+            {
+              "origin": [
+                3.8,
+                -2.5,
+                13
+              ],
+              "size": [
+                0.7,
+                3.5,
+                3
+              ],
+              "pivot": [
+                4.2,
+                1,
+                14
+              ],
+              "rotation": [
+                10,
+                0,
+                8
+              ],
+              "uv": [
+                42,
+                42
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
