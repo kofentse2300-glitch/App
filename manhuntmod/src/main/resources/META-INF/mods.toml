@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="manhuntprotocol"
+version="1.0.0"
+displayName="Manhunt Protocol"
+description='''Coordinated mob manhunt with tactical tracking compass, field crafting manual, 3D heavy machine gun with sub-voxel carving & cave roof collapse physics, 3D riot shield with 25-heart capacity and 10-block shockwave knockback, and challenge control button.'''
+
+[[dependencies.manhuntprotocol]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.manhuntprotocol]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

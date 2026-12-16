@@ -1,0 +1,128 @@
+{
+  "machine_gun_fire": {
+    "subtitle": "subtitles.manhuntprotocol.machine_gun_fire",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:machine_gun_fire",
+        "stream": false
+      }
+    ]
+  },
+  "gun_mag_out": {
+    "subtitle": "subtitles.manhuntprotocol.gun_mag_out",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:gun_mag_out",
+        "stream": false
+      }
+    ]
+  },
+  "gun_mag_in": {
+    "subtitle": "subtitles.manhuntprotocol.gun_mag_in",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:gun_mag_in",
+        "stream": false
+      }
+    ]
+  },
+  "gun_bolt_rack": {
+    "subtitle": "subtitles.manhuntprotocol.gun_bolt_rack",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:gun_bolt_rack",
+        "stream": false
+      }
+    ]
+  },
+  "bullet_impact_stone": {
+    "subtitle": "subtitles.manhuntprotocol.bullet_impact_stone",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:bullet_impact_stone",
+        "stream": false
+      }
+    ]
+  },
+  "bullet_explosion": {
+    "subtitle": "subtitles.manhuntprotocol.bullet_explosion",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:bullet_explosion",
+        "stream": false
+      }
+    ]
+  },
+  "roof_collapse": {
+    "subtitle": "subtitles.manhuntprotocol.roof_collapse",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:roof_collapse",
+        "stream": false
+      }
+    ]
+  },
+  "shield_block": {
+    "subtitle": "subtitles.manhuntprotocol.shield_block",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:shield_block",
+        "stream": false
+      }
+    ]
+  },
+  "shield_break": {
+    "subtitle": "subtitles.manhuntprotocol.shield_break",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:shield_break",
+        "stream": false
+      }
+    ]
+  },
+  "shield_recharge": {
+    "subtitle": "subtitles.manhuntprotocol.shield_recharge",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:shield_recharge",
+        "stream": false
+      }
+    ]
+  },
+  "shield_shockwave": {
+    "subtitle": "subtitles.manhuntprotocol.shield_shockwave",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:shield_shockwave",
+        "stream": false
+      }
+    ]
+  },
+  "manhunt_start": {
+    "subtitle": "subtitles.manhuntprotocol.manhunt_start",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:manhunt_start",
+        "stream": false
+      }
+    ]
+  },
+  "manhunt_pause": {
+    "subtitle": "subtitles.manhuntprotocol.manhunt_pause",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:manhunt_pause",
+        "stream": false
+      }
+    ]
+  },
+  "manhunt_end": {
+    "subtitle": "subtitles.manhuntprotocol.manhunt_end",
+    "sounds": [
+      {
+        "name": "manhuntprotocol:manhunt_end",
+        "stream": false
+      }
+    ]
+  }
+}
