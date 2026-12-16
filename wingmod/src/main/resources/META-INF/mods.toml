@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="wingmod"
+version="1.0.0"
+displayName="Wing Glider & Parkour"
+description='''
+Wing glider with flapping wings and realistic flight, plus wall climbing, ledge hanging, shimmying, mantling, vaulting and ledge leaps.
+Hold the Wing Glider and right click to take it out of your pocket. Jump while airborne to flap, Shift to air-brake. Hold X to grip walls.
+'''
+
+[[dependencies.wingmod]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.wingmod]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

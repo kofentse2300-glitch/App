@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["PFP", "TST", " L "],
+  "key": {
+    "P": { "item": "minecraft:phantom_membrane" },
+    "F": { "item": "minecraft:feather" },
+    "T": { "item": "minecraft:string" },
+    "S": { "item": "minecraft:stick" },
+    "L": { "item": "minecraft:leather" }
+  },
+  "result": { "item": "wingmod:wing_glider" }
+}

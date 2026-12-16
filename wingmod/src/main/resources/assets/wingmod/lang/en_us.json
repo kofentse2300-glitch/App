@@ -1,0 +1,8 @@
+{
+  "item.wingmod.wing_glider": "Wing Glider",
+  "itemGroup.wingmod": "Wing Glider",
+  "key.categories.wingmod": "Wing Glider & Parkour",
+  "key.wingmod.grip": "Grip wall / ledge (hold)",
+  "message.wingmod.unfold": "Wings unfolded",
+  "message.wingmod.stow": "Wings stowed"
+}
