@@ -1,0 +1,19 @@
+{
+  "item.spatialmanipulation.spatial_gauntlet": "Spatial Gauntlet",
+  "itemGroup.spatialmanipulation": "Spatial Manipulation",
+  "entity.spatialmanipulation.severed_chunk": "Severed Chunk",
+  "key.categories.spatialmanipulation": "Spatial Manipulation",
+  "key.spatialmanipulation.rift": "Rift Step",
+  "key.spatialmanipulation.singularity": "Singularity",
+  "key.spatialmanipulation.prison": "Dimensional Prison",
+  "key.spatialmanipulation.shatter": "Space Shatter",
+  "message.spatialmanipulation.need_gauntlet": "Hold the Spatial Gauntlet to manipulate space",
+  "message.spatialmanipulation.cooldown": "Space is still recovering (%s s)",
+  "message.spatialmanipulation.blocked": "No room to tear space there",
+  "message.spatialmanipulation.nothing_to_cut": "Nothing to cut there",
+  "ability.spatialmanipulation.cut": "Spatial Cutter",
+  "ability.spatialmanipulation.rift": "Rift Step",
+  "ability.spatialmanipulation.singularity": "Singularity",
+  "ability.spatialmanipulation.prison": "Dim. Prison",
+  "ability.spatialmanipulation.shatter": "Space Shatter"
+}
