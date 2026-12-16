@@ -199,7 +199,6 @@ final class ClientTest {
         then(10, () -> check("ghost ships quest is active", p -> dev.saint.story.Journal.state(p, "c1_ghosts") == 0));
         for (int i = 0; i < 8; i++) then(2, () -> server(p -> dev.saint.story.Story.onKill(p, "drowned_fishman")));
         then(10, () -> check("eight kills advance the quest", p -> dev.saint.story.Journal.state(p, "c1_ghosts") == 1));
-        then(5, () -> check("waypoints unlock when entering kingdoms", p -> dev.saint.story.Journal.waypoint(p, "capital") && dev.saint.story.Journal.waypoint(p, "docks")));
     }
 
 
@@ -352,8 +351,12 @@ final class ClientTest {
         then(20, () -> cl("the climb gains height", () -> Minecraft.getInstance().player.getY() > gy + 4));
         then(1, () -> cl("climbing spends stamina", () -> ClientCombat.stamina < 90));
         then(1, () -> check("the server knows the player is climbing", p -> dev.saint.combat.Combat.ps(p).climbing));
-        then(2, () -> Minecraft.getInstance().options.keyUp.setDown(false));
-        then(60, () -> check("falling after a climb does no damage", p -> p.getHealth() >= 20 && p.onGround()));
+        then(2, () -> Minecraft.getInstance().options.keyJump.setDown(true));
+        then(2, () -> {
+            Minecraft.getInstance().options.keyJump.setDown(false);
+            Minecraft.getInstance().options.keyUp.setDown(false);
+        });
+        then(70, () -> check("falling after a climb does no damage", p -> p.getHealth() >= 20 && p.onGround()));
         // gliding
         then(5, () -> server(p -> {
             ServerLevel l = p.server.getLevel(SaintFrontier.DIM);

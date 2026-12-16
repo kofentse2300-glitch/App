@@ -114,7 +114,7 @@ public class FormLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         pm.body.translateAndRotate(ps);
         boolean gl = Anims.gliding(p.getId()) || p.getAbilities().flying;
         float flap = gl ? Mth.sin(age * 0.35f) * 0.35f : Mth.sin(age * 0.08f) * 0.06f;
-        float open = gl ? 0.05f : 0.85f;
+        float open = gl ? 0.05f : 0.55f;
         root.getChild("wing_r").yRot = open + flap;
         root.getChild("wing_l").yRot = -(open + flap);
         root.getChild("wing_r").zRot = -flap * 0.4f;

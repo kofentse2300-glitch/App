@@ -107,6 +107,13 @@ public final class ClientCombat {
         jump = in.jumping;
         // sneak never crouches and never slows you down; pressing it dashes instead
         in.shiftKeyDown = false;
+        // the dash is pushed in right before the player moves, every tick, so it cannot be eaten by friction
+        if (dashTicks > 0 && e.getEntity() == Minecraft.getInstance().player) {
+            dashTicks--;
+            Vec3 v = e.getEntity().getDeltaMovement();
+            e.getEntity().setDeltaMovement(dashDir.x * 0.875, e.getEntity().onGround() ? 0.0 : Math.max(v.y, -0.2), dashDir.z * 0.875);
+            if (dashTicks == 0) org.apache.logging.log4j.LogManager.getLogger().info("CLIENTTEST dash last push at {} {}", e.getEntity().getX(), e.getEntity().getZ());
+        }
     }
 
     @SubscribeEvent
@@ -147,11 +154,6 @@ public final class ClientCombat {
             while (mc.options.keyShift.consumeClick()) {
             }
         }
-        if (dashTicks > 0) {
-            dashTicks--;
-            Vec3 v = p.getDeltaMovement();
-            p.setDeltaMovement(dashDir.x * 0.875, p.onGround() ? 0.0 : Math.max(v.y, -0.2), dashDir.z * 0.875);
-        }
         climbTick(p);
         glideTick(p, mc);
         if (!climbing && p.onGround()) stamina = Math.min(100f, stamina + 1.6f);
@@ -176,6 +178,7 @@ public final class ClientCombat {
         dashDir = d.normalize();
         dashTicks = 4;
         fovKick = 1f;
+        org.apache.logging.log4j.LogManager.getLogger().info("CLIENTTEST dash start at {} {} dir {} fwd {} strafe {}", p.getX(), p.getZ(), dashDir, fwd, strafe);
         send(Combat.A_DASH);
     }
 

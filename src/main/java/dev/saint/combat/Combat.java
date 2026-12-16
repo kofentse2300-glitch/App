@@ -469,7 +469,7 @@ public final class Combat {
         anim(p, N_FORM, f);
         sound(p, f == NONE ? SoundEvents.BEACON_DEACTIVATE : SoundEvents.WITHER_SPAWN, 0.7f, f == DRAGON ? 1.2f : 0.8f);
         ServerLevel l = (ServerLevel) p.level();
-        var col = new DustParticleOptions(Slash.color(f), 2f);
+        var col = new DustParticleOptions(Slash.color(f), 1.0f);
         for (int k = 0; k < 12; k++) {
             final int kk = k;
             later(k, () -> {
