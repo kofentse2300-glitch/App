@@ -1,35 +1,46 @@
-[09:31:20] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST dimension saintfrontier:world at BlockPos{x=-134, y=64, z=122}
-[09:31:26] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS arrived in the Saint Frontier
-[09:31:27] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 00-arrival
-[09:31:37] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 01-capital-front
-[09:31:41] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS anime shader loaded
-[09:31:41] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 01b-anime-shader
-[09:31:51] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 02-capital-town
-[09:32:02] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 03-throne-hall
-[09:32:12] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 04-docks-aerial
-[09:32:22] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 05-docks-island
-[09:32:32] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 06-lake-ships
-[09:32:43] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 07-peaks
-[09:32:53] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 08-peaks-summit
-[09:33:03] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 09-forest
-[09:33:13] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 10-world-tree
-[09:33:24] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 11-hell
-[09:33:34] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 12-old-hell
-[09:33:44] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 13-crater
-[09:33:54] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 14-ancient-city
-[09:34:05] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 15-kraken-domain
-[09:34:15] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 16-observatory
-[09:34:25] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 17-abyss
-[09:34:35] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 18-road
-[09:34:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 20-races
-[09:34:57] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 21-monsters-a
-[09:35:08] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 22-monsters-b
-[09:35:12] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS first quest started automatically
-[09:35:12] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar gives Star Steel
-[09:35:13] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar step moves the quest on
-[09:35:13] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking to the capital completes the GO step
-exit 124
-[09:31:03] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+[09:59:44] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST dimension saintfrontier:world at BlockPos{x=-134, y=64, z=122}
+[09:59:50] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS arrived in the Saint Frontier
+[09:59:50] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 00-arrival
+[10:00:01] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 01-capital-front
+[10:00:04] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS anime shader loaded
+[10:00:04] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 01b-anime-shader
+[10:00:15] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 02-capital-town
+[10:00:25] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 03-throne-hall
+[10:00:35] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 04-docks-aerial
+[10:00:45] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 05-docks-island
+[10:00:56] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 06-lake-ships
+[10:01:06] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 07-peaks
+[10:01:16] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 08-peaks-summit
+[10:01:26] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 09-forest
+[10:01:37] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 10-world-tree
+[10:01:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 11-hell
+[10:01:57] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 12-old-hell
+[10:02:07] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 13-crater
+[10:02:18] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 14-ancient-city
+[10:02:28] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 15-kraken-domain
+[10:02:38] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 16-observatory
+[10:02:48] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 17-abyss
+[10:02:59] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 18-road
+[10:03:10] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 20-races
+[10:03:21] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 21-monsters-a
+[10:03:31] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 22-monsters-b
+[10:03:35] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS first quest started automatically
+[10:03:36] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar gives Star Steel
+[10:03:36] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar step moves the quest on
+[10:03:37] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking to the capital completes the GO step
+[10:03:39] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS dialogue screen opens
+[10:03:40] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 23-dialogue
+[10:03:43] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS finishing Maren's talk completes the quest
+[10:03:43] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS quest reward gold arrives
+[10:03:44] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS next quest starts by itself
+[10:03:48] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 24-hud-tracker
+[10:03:58] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS tide puzzle can be solved by repeating the pattern
+[10:03:58] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS ghost ships quest is active
+[10:04:00] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS eight kills advance the quest
+[10:04:00] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS waypoints unlock when entering kingdoms
+[10:04:00] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST done
+exit 0
+[09:59:22] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?] {}
 	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?] {}
@@ -58,7 +69,7 @@ com.mojang.text2speech.Narrator$InitializeException: Failed to load library flit
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
 --
-[09:31:07] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[09:59:27] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:283) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
 	at com.mojang.blaze3d.audio.Library.init(Library.java:153) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
@@ -73,16 +84,16 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:156) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B}
 	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading}
 --
-[09:31:07] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
-[09:31:11] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[09:31:11] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[09:31:12] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
-[09:31:12] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/sftest/serverconfig/forge-server.toml is not correct. Correcting
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
-[09:31:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[09:59:28] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[09:59:32] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[09:59:33] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[09:59:33] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
+[09:59:33] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/sftest/serverconfig/forge-server.toml is not correct. Correcting
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[09:59:33] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
