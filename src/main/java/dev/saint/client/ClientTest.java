@@ -309,7 +309,8 @@ final class ClientTest {
         // sneak never crouches, and dashes 3.5 blocks
         then(10, () -> server(p -> {
             ServerLevel l = p.server.getLevel(SaintFrontier.DIM);
-            p.teleportTo(l, gx, gy, gz + 4, 180, 5);
+            // the middle of the road is clear of trees
+            p.teleportTo(l, 0.5, dev.saint.world.Sites.height(0, (int) gz) + 1, gz + 4, 180, 5);
             p.setDeltaMovement(0, 0, 0);
         }));
         then(30, () -> {
