@@ -1,0 +1,38 @@
+{
+  "engine_loop": {
+    "subtitle": "subtitles.apexsupercars.engine_loop",
+    "sounds": [{ "name": "apexsupercars:engine_loop", "stream": false }]
+  },
+  "engine_start": {
+    "subtitle": "subtitles.apexsupercars.engine_start",
+    "sounds": [{ "name": "apexsupercars:engine_start", "stream": false }]
+  },
+  "gear_shift": {
+    "subtitle": "subtitles.apexsupercars.gear_shift",
+    "sounds": [{ "name": "apexsupercars:gear_shift", "stream": false }]
+  },
+  "horn": {
+    "subtitle": "subtitles.apexsupercars.horn",
+    "sounds": [{ "name": "apexsupercars:horn", "stream": false }]
+  },
+  "tire_screech": {
+    "subtitle": "subtitles.apexsupercars.tire_screech",
+    "sounds": [{ "name": "apexsupercars:tire_screech", "stream": false }]
+  },
+  "mob_flatten": {
+    "subtitle": "subtitles.apexsupercars.mob_flatten",
+    "sounds": [{ "name": "apexsupercars:mob_flatten", "stream": false }]
+  },
+  "crash_thud": {
+    "subtitle": "subtitles.apexsupercars.crash_thud",
+    "sounds": [{ "name": "apexsupercars:crash_thud", "stream": false }]
+  },
+  "repair_kit": {
+    "subtitle": "subtitles.apexsupercars.repair_kit",
+    "sounds": [{ "name": "apexsupercars:repair_kit", "stream": false }]
+  },
+  "refuel": {
+    "subtitle": "subtitles.apexsupercars.refuel",
+    "sounds": [{ "name": "apexsupercars:refuel", "stream": false }]
+  }
+}

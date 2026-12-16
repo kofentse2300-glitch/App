@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "DND",
+    "O O"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_block" },
+    "G": { "item": "minecraft:gold_block" },
+    "D": { "item": "minecraft:diamond" },
+    "N": { "item": "minecraft:netherite_ingot" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "item": "apexsupercars:supercar_obsidian", "count": 1 }
+}

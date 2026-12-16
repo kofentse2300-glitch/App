@@ -1,0 +1,235 @@
+package com.apexsupercars.client;
+
+import com.apexsupercars.ApexSupercarsMod;
+import com.apexsupercars.ModConfig;
+import com.apexsupercars.entity.SupercarEntity;
+import com.apexsupercars.network.CarInputPacket;
+import com.apexsupercars.network.ModNetwork;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.HashSet;
+import java.util.Set;
+
+@Mod.EventBusSubscriber(modid = ApexSupercarsMod.MODID, value = Dist.CLIENT)
+public final class ClientForgeEvents {
+    private static final Set<Integer> FLATTENED_PUSHED = new HashSet<>();
+    private static Vec3 chaseCamPos = null;
+    private static float chaseCamYaw = 0f;
+    private static boolean chaseInit = false;
+
+    private static Method cameraSetPosVec3 = null;
+    private static Field cameraPosField = null;
+    private static boolean cameraReflectionChecked = false;
+
+    private ClientForgeEvents() {}
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+
+        FlattenedMobTracker.tick();
+        SupercarSoundManager.tick(mc);
+
+        while (ClientModEvents.KEY_WIND_TOGGLE.consumeClick()) {
+            boolean next = !ModConfig.CLIENT.windEffectEnabled.get();
+            ModConfig.CLIENT.windEffectEnabled.set(next);
+            if (mc.player != null) {
+                mc.player.displayClientMessage(Component.literal("Corner Wind FX: " + (next ? "ON" : "OFF")), true);
+            }
+        }
+
+        while (ClientModEvents.KEY_CHEAT_MENU.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                mc.setScreen(new SupercarCheatScreen());
+            }
+        }
+
+        if (mc.player != null && mc.player.getVehicle() instanceof SupercarEntity car && car.getControllingPassenger() == mc.player) {
+            float throttle = 0f;
+            if (mc.options.keyUp.isDown()) throttle += 1f;
+            if (mc.options.keyDown.isDown()) throttle -= 1f;
+
+            float steer = 0f;
+            if (mc.options.keyLeft.isDown()) steer += 1f;
+            if (mc.options.keyRight.isDown()) steer -= 1f;
+
+            boolean boost = mc.options.keySprint.isDown() || ClientModEvents.KEY_BOOST.isDown();
+            boolean climb = mc.options.keyJump.isDown();
+            boolean brake = throttle < 0f && car.getSpeed() > 0.25f;
+            boolean horn = ClientModEvents.KEY_HORN.isDown();
+
+            ModNetwork.CHANNEL.sendToServer(new CarInputPacket(throttle, steer, brake, boost, climb, horn));
+        } else {
+            chaseInit = false;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        FlattenedMobTracker.clear();
+        SupercarSoundManager.stop();
+        FLATTENED_PUSHED.clear();
+        chaseInit = false;
+    }
+
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getVehicle() instanceof SupercarEntity
+                && ModConfig.CLIENT.hideHandInCockpit.get()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onComputeFov(ComputeFovModifierEvent event) {
+        if (event.getPlayer().getVehicle() instanceof SupercarEntity car) {
+            float absSpd = Math.abs(car.getSpeed());
+            float boostFov = 1.0f + Mth.clamp(absSpd - 0.5f, 0f, 3.0f) * 0.065f;
+            event.setNewFovModifier(event.getNewFovModifier() * boostFov);
+        }
+    }
+
+    /**
+     * Third-person catch-up chase camera with velocity lag, speed pull-back, and wall collision clip.
+     */
+    @SubscribeEvent
+    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        if (!(mc.player.getVehicle() instanceof SupercarEntity car)) {
+            chaseInit = false;
+            return;
+        }
+
+        Camera cam = event.getCamera();
+        float pt = (float) event.getPartialTick();
+
+        if (!cam.isDetached()) {
+            // First-person cockpit: subtle engine/speed camera feel & car roll alignment
+            event.setRoll(car.getCarRoll() * 0.25f);
+            chaseInit = false;
+            return;
+        }
+
+        if (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) {
+            return;
+        }
+
+        Vec3 carPos = car.getPosition(pt);
+        float carYaw = Mth.rotLerp(pt, car.yRotO, car.getYRot());
+        float absSpd = Math.abs(car.getSpeed());
+
+        if (!chaseInit || chaseCamPos == null) {
+            chaseCamYaw = carYaw;
+            double rad = Math.toRadians(chaseCamYaw);
+            double dist = ModConfig.CLIENT.cameraChaseDistance.get();
+            chaseCamPos = carPos.add(Math.sin(rad) * dist, 2.2, -Math.cos(rad) * dist);
+            chaseInit = true;
+        }
+
+        // Smoothly catch up camera yaw & position behind the accelerating supercar
+        float lag = ModConfig.CLIENT.cameraChaseLag.get().floatValue();
+        float yawDiff = Mth.wrapDegrees(carYaw - chaseCamYaw);
+        chaseCamYaw = Mth.wrapDegrees(chaseCamYaw + yawDiff * Math.min(0.45f, lag * 0.75f));
+
+        double dynamicDist = ModConfig.CLIENT.cameraChaseDistance.get() + Math.min(2.6, absSpd * 0.72);
+        double pitchDeg = Mth.clamp(event.getPitch(), -20f, 55f);
+        double yawRad = Math.toRadians(chaseCamYaw);
+        double pitchRad = Math.toRadians(pitchDeg);
+
+        // Look direction of camera: (-sin(yaw)*cos(pitch), -sin(pitch), cos(yaw)*cos(pitch))
+        double dirX = -Math.sin(yawRad) * Math.cos(pitchRad);
+        double dirY = -Math.sin(pitchRad);
+        double dirZ = Math.cos(yawRad) * Math.cos(pitchRad);
+
+        Vec3 anchor = carPos.add(0.0, 1.45, 0.0);
+        Vec3 desiredPos = anchor.subtract(dirX * dynamicDist, dirY * dynamicDist - 0.35, dirZ * dynamicDist);
+
+        // Catch-up spring lerp
+        double catchRate = Mth.clamp(lag + absSpd * 0.04, 0.08, 0.42);
+        chaseCamPos = chaseCamPos.lerp(desiredPos, catchRate);
+
+        // Prevent clipping inside blocks
+        HitResult hit = mc.level.clip(new ClipContext(anchor, chaseCamPos, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, car));
+        Vec3 finalPos = hit.getType() == HitResult.Type.MISS ? chaseCamPos : hit.getLocation().lerp(anchor, 0.15);
+
+        applyCameraPosition(cam, finalPos);
+        event.setYaw(chaseCamYaw);
+        event.setRoll(car.getCarRoll() * 0.22f);
+    }
+
+    private static void applyCameraPosition(Camera cam, Vec3 pos) {
+        if (!cameraReflectionChecked) {
+            cameraReflectionChecked = true;
+            for (Method m : Camera.class.getDeclaredMethods()) {
+                Class<?>[] params = m.getParameterTypes();
+                if (m.getReturnType() == void.class && params.length == 1 && params[0] == Vec3.class) {
+                    m.setAccessible(true);
+                    cameraSetPosVec3 = m;
+                    break;
+                }
+            }
+            for (Field f : Camera.class.getDeclaredFields()) {
+                if (f.getType() == Vec3.class) {
+                    f.setAccessible(true);
+                    cameraPosField = f;
+                    break;
+                }
+            }
+        }
+        try {
+            if (cameraSetPosVec3 != null) {
+                cameraSetPosVec3.invoke(cam, pos);
+            } else if (cameraPosField != null) {
+                cameraPosField.set(cam, pos);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Renders mobs run over by the supercar flattened on the ground!
+     */
+    @SubscribeEvent
+    public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
+        int id = event.getEntity().getId();
+        float amt = FlattenedMobTracker.getFlattenAmount(id);
+        if (amt > 0.01f) {
+            PoseStack ps = event.getPoseStack();
+            ps.pushPose();
+            float sxz = Mth.lerp(amt, 1.0f, 1.65f);
+            float sy = Mth.lerp(amt, 1.0f, 0.14f);
+            ps.scale(sxz, sy, sxz);
+            FLATTENED_PUSHED.add(id);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
+        int id = event.getEntity().getId();
+        if (FLATTENED_PUSHED.remove(id)) {
+            event.getPoseStack().popPose();
+        }
+    }
+}

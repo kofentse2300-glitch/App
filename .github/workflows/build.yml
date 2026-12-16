@@ -2,7 +2,7 @@ name: build-arcane-relics
 on:
   push:
     branches: [arcane-relics]
-    paths-ignore: [ 'tidalwave-surf-mod/**', '.github/workflows/build-tidalwave.yml', 'spatialmod/**', '.github/workflows/build-spatialmod.yml', 'manhuntmod/**', '.github/workflows/build-manhuntmod.yml', 'ninjagomod/**', '.github/workflows/build-ninjagomod.yml', 'wingmod/**', '.github/workflows/build-wingmod.yml' ]
+    paths-ignore: [ 'tidalwave-surf-mod/**', '.github/workflows/build-tidalwave.yml', 'spatialmod/**', '.github/workflows/build-spatialmod.yml', 'manhuntmod/**', '.github/workflows/build-manhuntmod.yml', 'ninjagomod/**', '.github/workflows/build-ninjagomod.yml', 'wingmod/**', '.github/workflows/build-wingmod.yml', 'apexsupercars/**', '.github/workflows/build-apexsupercars.yml' ]
 permissions:
   contents: write
 jobs:

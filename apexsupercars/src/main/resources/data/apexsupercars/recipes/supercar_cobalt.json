@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ILI",
+    "DND",
+    "O O"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_block" },
+    "L": { "item": "minecraft:lapis_block" },
+    "D": { "item": "minecraft:diamond" },
+    "N": { "item": "minecraft:netherite_ingot" },
+    "O": { "item": "minecraft:obsidian" }
+  },
+  "result": { "item": "apexsupercars:supercar_cobalt", "count": 1 }
+}

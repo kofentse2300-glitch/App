@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IRI",
+    "OAO",
+    "III"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" },
+    "O": { "item": "minecraft:obsidian" },
+    "A": { "item": "minecraft:anvil" }
+  },
+  "result": { "item": "apexsupercars:repair_kit", "count": 1 }
+}
