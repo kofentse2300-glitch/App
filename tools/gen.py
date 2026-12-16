@@ -292,8 +292,8 @@ def item_assets():
         "fixed": {"rotation": [0, 90, 45], "translation": [0, 0, 0], "scale": [0.6, 0.6, 0.6]},
         "thirdperson_righthand": {"rotation": [75, 0, 0], "translation": [0, 3, 1], "scale": [0.8, 0.8, 0.8]},
         "thirdperson_lefthand": {"rotation": [75, 0, 0], "translation": [0, 3, 1], "scale": [0.8, 0.8, 0.8]},
-        "firstperson_righthand": {"rotation": [20, -40, 20], "translation": [2, 1, 0], "scale": [0.7, 0.7, 0.7]},
-        "firstperson_lefthand": {"rotation": [20, 40, -20], "translation": [2, 1, 0], "scale": [0.7, 0.7, 0.7]},
+        "firstperson_righthand": {"rotation": [45, 0, 0], "translation": [0, 4, 0], "scale": [0.7, 0.7, 0.7]},
+        "firstperson_lefthand": {"rotation": [45, 0, 0], "translation": [0, 4, 0], "scale": [0.7, 0.7, 0.7]},
     }
     w(f"{A}/models/item/star_steel.json", {"textures": {"blade": f"{ID}:item/star_steel_tex", "gold": f"{ID}:item/star_steel_gold", "gem": f"{ID}:item/star_steel_gem", "particle": f"{ID}:item/star_steel_tex"}, "elements": els, "display": disp})
     # creative tab icon helper (uses star steel) -- nothing else needed
