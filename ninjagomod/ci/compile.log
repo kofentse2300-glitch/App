@@ -1,0 +1,36 @@
+[20:17:30] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.2.0_mapped_official_1.20.1/forge-1.20.1-47.2.0_mapped_official_1.20.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/App/App/ninjagomod/src/main/java/com/ninjagomod/entity/LordGarmadonEntity.java:55: error: cannot find symbol
+            BossEvent.BossBarStyle.PROGRESS
+                     ^
+  symbol:   variable BossBarStyle
+  location: class BossEvent
+/home/runner/work/App/App/ninjagomod/src/main/java/com/ninjagomod/item/NinjagoArmorItem.java:48: warning: [removal] onArmorTick(ItemStack,Level,Player) in IForgeItem has been deprecated and marked for removal
+    public void onArmorTick(ItemStack stack, Level level, Player player) {
+                ^
+/home/runner/work/App/App/ninjagomod/src/main/java/com/ninjagomod/client/ClientModEvents.java:48: error: cannot find symbol
+                PlayerRenderer renderer = event.getPlayerRenderer(skin);
+                                               ^
+  symbol:   method getPlayerRenderer(String)
+  location: variable event of type AddLayers
+Note: /home/runner/work/App/App/ninjagomod/src/main/java/com/ninjagomod/world/LandmarkBuilder.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+--
+1 warning
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+--
+* Get more help at https://help.gradle.org
+
+BUILD FAILED in 1m 38s
+1 actionable task: 1 executed
