@@ -1,15 +1,2 @@
-> Task :compileJava FAILED
-/home/runner/work/App/App/src/main/java/dev/saint/client/ClientTest.java:223: error: illegal start of expression
-    static void tick() {
-    ^
-1 error
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/compile-1797413138123.json
---
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
---
-BUILD FAILED in 19s
-1 actionable task: 1 executed
+BUILD SUCCESSFUL in 19s
+7 actionable tasks: 7 executed
