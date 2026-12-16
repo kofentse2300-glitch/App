@@ -45,8 +45,7 @@ public final class ClientModEvents {
         @SubscribeEvent
         public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
             for (String skin : event.getSkins()) {
-                PlayerRenderer renderer = event.getPlayerRenderer(skin);
-                if (renderer != null) {
+                if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                     renderer.addLayer(new FourArmsLayer(renderer));
                 }
             }

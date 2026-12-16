@@ -44,8 +44,7 @@ public class NinjagoArmorItem extends ArmorItem implements GeoItem {
         return element;
     }
 
-    @Override
-    public void onArmorTick(ItemStack stack, Level level, Player player) {
+    public void applySetBonus(Level level, Player player) {
         if (level.isClientSide || this.type != Type.CHESTPLATE) return;
         if (player.tickCount % 20 != 0) return;
 

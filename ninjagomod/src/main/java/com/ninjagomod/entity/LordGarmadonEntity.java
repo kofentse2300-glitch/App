@@ -52,7 +52,7 @@ public class LordGarmadonEntity extends Monster implements GeoEntity {
     private final ServerBossEvent bossBar = new ServerBossEvent(
             Component.literal("Lord Garmadon — Wielder of the Dark Mega-Weapon").withStyle(ChatFormatting.DARK_PURPLE),
             BossEvent.BossBarColor.PURPLE,
-            BossEvent.BossBarStyle.PROGRESS
+            BossEvent.BossBarOverlay.PROGRESS
     );
 
     private BlockPos homePos = BlockPos.ZERO;

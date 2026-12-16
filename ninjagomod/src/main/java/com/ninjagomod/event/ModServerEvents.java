@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import com.ninjagomod.item.NinjagoArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
@@ -76,6 +78,9 @@ public final class ModServerEvents {
             PlayerNinjagoData data = NinjagoCapability.get(sp);
             boolean wasSpinning = data.getSpinjitzuTicks() > 0;
             data.tickTimers();
+            if (sp.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof NinjagoArmorItem gi) {
+                gi.applySetBonus(sp.level(), sp);
+            }
             if (sp.tickCount % 10 == 0 || (wasSpinning && data.getSpinjitzuTicks() == 0)) {
                 ModNetwork.syncPlayerData(sp);
             }
