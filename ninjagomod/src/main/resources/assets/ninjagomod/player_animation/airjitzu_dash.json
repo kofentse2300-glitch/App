@@ -1,0 +1,44 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "airjitzu_dash": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              15,
+              0,
+              0
+            ],
+            "0.3": [
+              25,
+              180,
+              0
+            ],
+            "0.6": [
+              0,
+              360,
+              0
+            ]
+          }
+        },
+        "rightArm": {
+          "rotation": [
+            -50,
+            0,
+            65
+          ]
+        },
+        "leftArm": {
+          "rotation": [
+            -50,
+            0,
+            -65
+          ]
+        }
+      }
+    }
+  }
+}

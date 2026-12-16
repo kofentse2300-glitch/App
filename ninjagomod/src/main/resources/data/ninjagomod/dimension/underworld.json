@@ -1,0 +1,25 @@
+{
+  "type": "ninjagomod:underworld",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "ninjagomod:underworld_biome",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:netherrack",
+          "height": 64
+        },
+        {
+          "block": "minecraft:blackstone",
+          "height": 7
+        }
+      ]
+    }
+  }
+}

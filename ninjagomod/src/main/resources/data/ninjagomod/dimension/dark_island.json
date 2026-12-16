@@ -1,0 +1,25 @@
+{
+  "type": "ninjagomod:dark_island",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "ninjagomod:dark_island_biome",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:obsidian",
+          "height": 64
+        },
+        {
+          "block": "minecraft:crying_obsidian",
+          "height": 7
+        }
+      ]
+    }
+  }
+}
