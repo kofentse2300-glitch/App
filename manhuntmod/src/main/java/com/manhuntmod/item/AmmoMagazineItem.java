@@ -17,7 +17,7 @@ public class AmmoMagazineItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tips, TooltipFlag flag) {
-        tips.add(Component.literal("45 AP-Explosive Rounds for the Valkyrie-M16").withStyle(ChatFormatting.GRAY));
-        tips.add(Component.literal("Press [R] while holding Machine Gun to reload.").withStyle(ChatFormatting.GOLD));
+        tips.add(Component.literal("300 AP-Explosive Rounds for the Valkyrie-M16").withStyle(ChatFormatting.GRAY));
+        tips.add(Component.literal("Stacks up to 64. Press [R] while holding Machine Gun to reload.").withStyle(ChatFormatting.GOLD));
     }
 }

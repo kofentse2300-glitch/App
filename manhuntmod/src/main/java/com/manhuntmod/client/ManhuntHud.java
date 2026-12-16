@@ -14,7 +14,6 @@ public class ManhuntHud {
         Player p = mc.player;
         if (p == null || mc.options.hideGui) return;
 
-        // Top-left Manhunt Status Badge (when Active or Paused)
         if (ClientManhuntState.stateOrdinal != 0) {
             long sec = ClientManhuntState.elapsedTicks / 20;
             String time = String.format("%02d:%02d", sec / 60, sec % 60);
@@ -28,7 +27,6 @@ public class ManhuntHud {
             g.drawString(mc.font, "Hunters: " + ClientManhuntState.hunterCount, 16, 37, 0xFFFCA5A5, false);
         }
 
-        // Compass readout when holding Hunter Compass
         boolean holdingCompass = p.getMainHandItem().getItem() instanceof HunterCompassItem
                 || p.getOffhandItem().getItem() instanceof HunterCompassItem;
         if (holdingCompass) {
@@ -40,46 +38,48 @@ public class ManhuntHud {
             g.drawCenteredString(mc.font, msg, w / 2, 12, col);
         }
 
-        // Bottom-right Weapon & Shield Tactical Panel
         ItemStack main = p.getMainHandItem();
         ItemStack off = p.getOffhandItem();
         ItemStack gun = main.getItem() instanceof MachineGunItem ? main : (off.getItem() instanceof MachineGunItem ? off : ItemStack.EMPTY);
-        ItemStack shield = main.getItem() instanceof RiotShieldItem ? main : (off.getItem() instanceof RiotShieldItem ? off : ItemStack.EMPTY);
+        ItemStack shield = off.getItem() instanceof RiotShieldItem ? off : (main.getItem() instanceof RiotShieldItem ? main : ItemStack.EMPTY);
 
         int y = h - 42;
         if (!gun.isEmpty()) {
             int ammo = MachineGunItem.getAmmo(gun);
             int rel = MachineGunItem.getReloadTicks(gun);
             int mags = MachineGunItem.countMagazines(p);
-            g.fill(w - 156, y, w - 8, y + 32, 0xAA0F172A);
+            g.fill(w - 170, y, w - 8, y + 32, 0xAA0F172A);
             if (rel > 0) {
                 int pct = Math.round(100F * (MachineGunItem.RELOAD_DURATION - rel) / MachineGunItem.RELOAD_DURATION);
-                g.drawString(mc.font, "RELOADING... " + pct + "%", w - 148, y + 6, 0xFF38BDF8, true);
-                g.fill(w - 148, y + 20, w - 16, y + 25, 0xFF1E293B);
-                g.fill(w - 148, y + 20, w - 148 + Math.round(132F * pct / 100F), y + 25, 0xFF38BDF8);
+                g.drawString(mc.font, "RELOADING... " + pct + "%", w - 162, y + 6, 0xFF38BDF8, true);
+                g.fill(w - 162, y + 20, w - 16, y + 25, 0xFF1E293B);
+                g.fill(w - 162, y + 20, w - 162 + Math.round(146F * pct / 100F), y + 25, 0xFF38BDF8);
             } else {
-                g.drawString(mc.font, "VALKYRIE-M16  " + ammo + "/45", w - 148, y + 6, ammo > 8 ? 0xFFFBBF24 : 0xFFEF4444, true);
-                g.drawString(mc.font, "Mags: " + mags + "  [R] Reload", w - 148, y + 18, 0xFFCBD5E1, false);
+                g.drawString(mc.font, "VALKYRIE-M16  " + ammo + "/300", w - 162, y + 6, ammo > 40 ? 0xFFFBBF24 : 0xFFEF4444, true);
+                g.drawString(mc.font, "Mags: " + mags + "  [R] Reload", w - 162, y + 18, 0xFFCBD5E1, false);
             }
-            y -= 36;
+            y -= 38;
         }
 
         if (!shield.isEmpty()) {
             boolean over = RiotShieldItem.isOverloaded(shield);
+            boolean active = RiotShieldItem.isGuardActive(shield) || (p.isUsingItem() && p.getUseItem() == shield);
             float hp = RiotShieldItem.getShieldHp(shield);
             int hearts = Math.round(hp / 2.0F);
-            g.fill(w - 156, y, w - 8, y + 32, 0xAA0F172A);
+            g.fill(w - 170, y, w - 8, y + 34, 0xAA0F172A);
             if (over) {
                 float sec = RiotShieldItem.getOverloadTicks(shield) / 20.0F;
-                g.drawString(mc.font, String.format("SHIELD DOWN (%.1fs)", sec), w - 148, y + 6, 0xFFEF4444, true);
-                g.fill(w - 148, y + 20, w - 16, y + 25, 0xFF1E293B);
-                int fillW = Math.round(132F * (1.0F - RiotShieldItem.getOverloadTicks(shield) / (float) RiotShieldItem.OVERLOAD_TICKS));
-                g.fill(w - 148, y + 20, w - 148 + fillW, y + 25, 0xFFEF4444);
+                g.drawString(mc.font, String.format("SHIELD DOWN (%.1fs)", sec), w - 162, y + 6, 0xFFEF4444, true);
+                g.fill(w - 162, y + 20, w - 16, y + 25, 0xFF1E293B);
+                int fillW = Math.round(146F * (1.0F - RiotShieldItem.getOverloadTicks(shield) / (float) RiotShieldItem.OVERLOAD_TICKS));
+                g.fill(w - 162, y + 20, w - 162 + fillW, y + 25, 0xFFEF4444);
             } else {
-                g.drawString(mc.font, "RIOT SHIELD  " + hearts + "/25 H", w - 148, y + 6, 0xFF22D3EE, true);
-                g.fill(w - 148, y + 20, w - 16, y + 24, 0xFF1E293B);
-                g.fill(w - 148, y + 20, w - 148 + Math.round(132F * (hp / RiotShieldItem.MAX_SHIELD_HP)), y + 24, 0xFF22D3EE);
-                g.drawString(mc.font, "[R] 10-Blk Knockback", w - 148, y + 25, 0xFF94A3B8, false);
+                String guardTxt = active ? "GUARD ON" : "GUARD OFF";
+                int col = active ? 0xFF22D3EE : 0xFF94A3B8;
+                g.drawString(mc.font, "SHIELD " + hearts + "/25H [" + guardTxt + "]", w - 162, y + 5, col, true);
+                g.fill(w - 162, y + 16, w - 16, y + 20, 0xFF1E293B);
+                g.fill(w - 162, y + 16, w - 162 + Math.round(146F * (hp / RiotShieldItem.MAX_SHIELD_HP)), y + 20, col);
+                g.drawString(mc.font, "[G] Guard  [Z] Knockback", w - 162, y + 23, 0xFFCBD5E1, false);
             }
         }
     }

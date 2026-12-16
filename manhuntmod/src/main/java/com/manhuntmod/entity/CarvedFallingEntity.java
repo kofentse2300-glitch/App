@@ -149,29 +149,41 @@ public class CarvedFallingEntity extends Entity {
             rotZ += spinZ;
         }
 
-        if (!this.level().isClientSide) {
+        if (this.level().isClientSide) {
+            if (!this.onGround() && age % 2 == 0) {
+                this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, getOriginalState()),
+                        getX(), getY() + 0.4, getZ(), 0, -0.05, 0);
+            }
+        } else {
             ServerLevel sl = (ServerLevel) this.level();
             // Crush hunters/mobs underneath while falling
-            if (vel.y < -0.15) {
-                List<LivingEntity> hits = sl.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.15));
+            if (vel.y < -0.12) {
+                List<LivingEntity> hits = sl.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.2));
                 for (LivingEntity le : hits) {
-                    float dmg = (float) Math.min(14.0, Math.max(5.0, Math.abs(vel.y) * 14.0));
+                    float dmg = (float) Math.min(15.0, Math.max(6.0, Math.abs(vel.y) * 16.0));
                     le.hurt(this.damageSources().fallingBlock(this), dmg);
-                    le.push(0, -0.2, 0);
+                    le.push(0, -0.25, 0);
                 }
             }
 
-            if (this.onGround() || age > 120) {
+            if (this.onGround() || age > 140) {
                 sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getOriginalState()),
-                        getX(), getY() + 0.35, getZ(), 14, 0.35, 0.25, 0.35, 0.12);
-                sl.sendParticles(ModParticles.DEBRIS_CHIP.get(), getX(), getY() + 0.3, getZ(), 8, 0.3, 0.2, 0.3, 0.08);
-                sl.playSound(null, blockPosition(), SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.8F, 0.85F);
+                        getX(), getY() + 0.35, getZ(), 16, 0.38, 0.25, 0.38, 0.12);
+                sl.sendParticles(ModParticles.DEBRIS_CHIP.get(), getX(), getY() + 0.3, getZ(), 10, 0.3, 0.2, 0.3, 0.08);
+                sl.playSound(null, blockPosition(), SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.85F, 0.85F);
 
-                // If nearly full block and space is replaceable, settle; otherwise shatter into drop/dust
                 BlockPos land = blockPosition();
-                if (isMostlyIntact() && sl.getBlockState(land).canBeReplaced() && sl.random.nextFloat() < 0.45F) {
+                if (!sl.getBlockState(land).canBeReplaced() && sl.getBlockState(land.above()).canBeReplaced()) {
+                    land = land.above();
+                }
+                if (isMostlyIntact() && sl.getBlockState(land).canBeReplaced()) {
                     sl.setBlock(land, getOriginalState(), Block.UPDATE_ALL);
-                } else if (sl.random.nextFloat() < 0.35F) {
+                } else if (sl.getBlockState(land).canBeReplaced() && countBits() >= 600) {
+                    sl.setBlock(land, com.manhuntmod.ModBlocks.CARVED_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
+                    if (sl.getBlockEntity(land) instanceof com.manhuntmod.block.CarvedBlockEntity cbe) {
+                        cbe.initWithMask(getOriginalState(), cachedMask);
+                    }
+                } else {
                     Block.dropResources(getOriginalState(), sl, land);
                 }
                 discard();
@@ -179,11 +191,15 @@ public class CarvedFallingEntity extends Entity {
         }
     }
 
-    private boolean isMostlyIntact() {
-        if (cachedMask == null || cachedMask.length < 64) return true;
+    private int countBits() {
+        if (cachedMask == null || cachedMask.length < 64) return 4096;
         int c = 0;
         for (long l : cachedMask) c += Long.bitCount(l);
-        return c >= 3200;
+        return c;
+    }
+
+    private boolean isMostlyIntact() {
+        return countBits() >= 3400;
     }
 
     @Override

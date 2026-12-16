@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class MachineGunItem extends Item {
-    public static final int MAX_AMMO = 45;
+    public static final int MAX_AMMO = 300;
     public static final int RELOAD_DURATION = 40; // 2.0 seconds
 
     public MachineGunItem(Properties props) {
@@ -56,15 +56,6 @@ public class MachineGunItem extends Item {
 
     public static void setReloadTicks(ItemStack stack, int ticks) {
         stack.getOrCreateTag().putInt("ReloadTicks", Math.max(0, ticks));
-    }
-
-    public static int getFireCooldown(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag != null ? tag.getInt("FireCd") : 0;
-    }
-
-    public static void setFireCooldown(ItemStack stack, int ticks) {
-        stack.getOrCreateTag().putInt("FireCd", Math.max(0, ticks));
     }
 
     @Override
@@ -99,8 +90,6 @@ public class MachineGunItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide) return;
-        int cd = getFireCooldown(stack);
-        if (cd > 0) setFireCooldown(stack, cd - 1);
 
         int rel = getReloadTicks(stack);
         if (rel > 0) {
@@ -114,7 +103,7 @@ public class MachineGunItem extends Item {
                 } else if (next == 0) {
                     if (sp.isCreative() || consumeMagazine(sp)) {
                         setAmmo(stack, MAX_AMMO);
-                        sp.displayClientMessage(Component.literal("Reloaded [45 / 45]").withStyle(ChatFormatting.GREEN), true);
+                        sp.displayClientMessage(Component.literal("Reloaded [300 / 300]").withStyle(ChatFormatting.GREEN), true);
                     } else {
                         sp.displayClientMessage(Component.literal("Out of Ammo Magazines!").withStyle(ChatFormatting.RED), true);
                     }
@@ -126,7 +115,7 @@ public class MachineGunItem extends Item {
     public static void tryFireServer(ServerPlayer sp, boolean mainHand) {
         ItemStack stack = mainHand ? sp.getMainHandItem() : sp.getOffhandItem();
         if (!(stack.getItem() instanceof MachineGunItem)) return;
-        if (getReloadTicks(stack) > 0 || getFireCooldown(stack) > 0) return;
+        if (getReloadTicks(stack) > 0) return;
 
         int ammo = getAmmo(stack);
         if (ammo <= 0) {
@@ -134,8 +123,8 @@ public class MachineGunItem extends Item {
             return;
         }
 
+        // High fire-rate heavy machine gun: fires every tick (20 rounds/sec)
         setAmmo(stack, ammo - 1);
-        setFireCooldown(stack, 2); // 10 rounds/sec rapid auto fire
 
         ServerLevel sl = sp.serverLevel();
         Vec3 look = sp.getLookAngle();
@@ -147,17 +136,17 @@ public class MachineGunItem extends Item {
 
         BulletEntity bullet = new BulletEntity(sl, sp);
         bullet.setPos(muzzle.x, muzzle.y, muzzle.z);
-        double spread = 0.016;
+        double spread = 0.018;
         Vec3 shotDir = look.add(
                 (sl.random.nextDouble() - 0.5) * spread,
                 (sl.random.nextDouble() - 0.5) * spread,
                 (sl.random.nextDouble() - 0.5) * spread).normalize();
-        bullet.setDeltaMovement(shotDir.scale(3.35));
+        bullet.setDeltaMovement(shotDir.scale(3.45));
         sl.addFreshEntity(bullet);
 
         sl.playSound(null, sp.getX(), sp.getY(), sp.getZ(),
                 ModSounds.MACHINE_GUN_FIRE.get(), SoundSource.PLAYERS,
-                0.95F, 0.92F + sl.random.nextFloat() * 0.16F);
+                0.78F, 0.94F + sl.random.nextFloat() * 0.16F);
         ModNetwork.sendNear(sl, new FxPacket(FxPacket.GUN_RECOIL, sp.getId(), muzzle.x, muzzle.y, muzzle.z, look.x, look.y, look.z),
                 sp.getX(), sp.getY(), sp.getZ(), 48);
     }
@@ -168,13 +157,13 @@ public class MachineGunItem extends Item {
         if (getReloadTicks(stack) > 0 || getAmmo(stack) >= MAX_AMMO) return;
 
         if (!sp.isCreative() && countMagazines(sp) <= 0) {
-            sp.displayClientMessage(Component.literal("No 45-Round Magazines in inventory!").withStyle(ChatFormatting.RED), true);
+            sp.displayClientMessage(Component.literal("No 300-Round Magazines in inventory!").withStyle(ChatFormatting.RED), true);
             return;
         }
 
         setReloadTicks(stack, RELOAD_DURATION);
         sp.level().playSound(null, sp.blockPosition(), ModSounds.GUN_MAG_OUT.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
-        sp.displayClientMessage(Component.literal("Reloading...").withStyle(ChatFormatting.AQUA), true);
+        sp.displayClientMessage(Component.literal("Reloading (300-Rd Mag)...").withStyle(ChatFormatting.AQUA), true);
     }
 
     public static int countMagazines(Player p) {
@@ -197,9 +186,9 @@ public class MachineGunItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tips, TooltipFlag flag) {
-        tips.add(Component.literal("Ammo: " + getAmmo(stack) + " / " + MAX_AMMO).withStyle(ChatFormatting.GOLD));
-        tips.add(Component.literal("Hold Right-Click to fire AP-Explosive rounds").withStyle(ChatFormatting.GRAY));
-        tips.add(Component.literal("Carves thin-line holes & triggers cave roof collapse!").withStyle(ChatFormatting.AQUA));
+        tips.add(Component.literal("Ammo: " + getAmmo(stack) + " / " + MAX_AMMO + " (1200 RPM)").withStyle(ChatFormatting.GOLD));
+        tips.add(Component.literal("Hold Right-Click: Rapid-fire AP-Explosive rounds").withStyle(ChatFormatting.GRAY));
+        tips.add(Component.literal("Carves thin lines & collapses blocks and cave roofs!").withStyle(ChatFormatting.AQUA));
         tips.add(Component.literal("Press [R] to reload").withStyle(ChatFormatting.YELLOW));
     }
 

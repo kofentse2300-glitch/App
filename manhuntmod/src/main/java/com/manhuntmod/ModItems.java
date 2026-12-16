@@ -24,7 +24,7 @@ public class ModItems {
             () -> new MachineGunItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
 
     public static final RegistryObject<Item> AMMO_MAGAZINE = ITEMS.register("ammo_magazine",
-            () -> new AmmoMagazineItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+            () -> new AmmoMagazineItem(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
 
     public static final RegistryObject<Item> RIOT_SHIELD = ITEMS.register("riot_shield",
             () -> new RiotShieldItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant()));

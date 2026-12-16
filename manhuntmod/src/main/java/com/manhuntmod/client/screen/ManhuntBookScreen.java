@@ -73,13 +73,13 @@ public class ManhuntBookScreen extends Screen {
             g.drawString(font, "WEAPONS, SHIELD & DESTRUCTION PHYSICS", cx - 142, cy - 62, 0xFF38BDF8, true);
             g.drawString(font, "Valkyrie-M16 Machine Gun:", cx - 142, cy - 42, 0xFFFBBF24, false);
             g.drawString(font, "  Hold Right-Click: Rapid-fire AP-Explosive bullets.", cx - 142, cy - 30, 0xFFE2E8F0, false);
-            g.drawString(font, "  Press [R]: Custom animated reload (45 rounds/mag).", cx - 142, cy - 18, 0xFFE2E8F0, false);
+            g.drawString(font, "  Press [R]: Custom animated reload (300 rounds/mag (stacks to 64)).", cx - 142, cy - 18, 0xFFE2E8F0, false);
             g.drawString(font, "  Sub-Voxel Carving: Shots saw exact thin lines & holes", cx - 142, cy - 6, 0xFFE2E8F0, false);
             g.drawString(font, "  through blocks; unsupported pieces & cave roofs fall!", cx - 142, cy + 6, 0xFFE2E8F0, false);
             g.drawString(font, "Aegis 3D Riot Shield:", cx - 142, cy + 24, 0xFF22D3EE, false);
-            g.drawString(font, "  Hold Right-Click: Absorbs up to 25 Hearts (50 HP).", cx - 142, cy + 36, 0xFFE2E8F0, false);
+            g.drawString(font, "  Offhand [G]: Toggle Protectiveness ON/OFF (25 Hearts).", cx - 142, cy + 36, 0xFFE2E8F0, false);
             g.drawString(font, "  Overload drops shield for 5s before auto-restore.", cx - 142, cy + 48, 0xFFE2E8F0, false);
-            g.drawString(font, "  Press [R]: Shockwave blasts mobs 10 blocks away!", cx - 142, cy + 60, 0xFFFDE047, false);
+            g.drawString(font, "  Press [Z]: Shockwave blasts mobs 10 blocks away!", cx - 142, cy + 60, 0xFFFDE047, false);
         }
 
         super.render(g, mx, my, pt);
@@ -100,7 +100,7 @@ public class ManhuntBookScreen extends Screen {
                 grid[7] = new ItemStack(Items.IRON_INGOT); grid[8] = new ItemStack(Items.IRON_INGOT);
             }
             case 1 -> {
-                title = "45-Round AP-Explosive Magazine x4 (2/6)";
+                title = "300-Round AP-Explosive Magazine x4 (2/6)";
                 out = new ItemStack(ModItems.AMMO_MAGAZINE.get(), 4);
                 grid[1] = new ItemStack(Items.GUNPOWDER);
                 grid[3] = new ItemStack(Items.IRON_INGOT); grid[4] = new ItemStack(Items.GUNPOWDER); grid[5] = new ItemStack(Items.IRON_INGOT);

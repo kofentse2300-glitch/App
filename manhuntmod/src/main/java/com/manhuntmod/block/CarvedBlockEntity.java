@@ -165,7 +165,7 @@ public class CarvedBlockEntity extends BlockEntity {
             for (int z = 0; z < 16; z++) {
                 for (int x = 0; x < 16; x++) {
                     if (!getBit(x, y, z)) continue;
-                    boolean anchored = (y == 0 && solidDown) || (y == 15 && solidUp)
+                    boolean anchored = (y == 0 && solidDown)
                             || (x == 0 && solidWest) || (x == 15 && solidEast)
                             || (z == 0 && solidNorth) || (z == 15 && solidSouth);
                     if (anchored) {

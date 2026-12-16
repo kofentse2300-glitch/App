@@ -20,6 +20,7 @@ public class ModNetwork {
         CHANNEL.registerMessage(id++, GunFirePacket.class, GunFirePacket::encode, GunFirePacket::decode, GunFirePacket::handle);
         CHANNEL.registerMessage(id++, GunReloadPacket.class, GunReloadPacket::encode, GunReloadPacket::decode, GunReloadPacket::handle);
         CHANNEL.registerMessage(id++, ShieldBashPacket.class, ShieldBashPacket::encode, ShieldBashPacket::decode, ShieldBashPacket::handle);
+        CHANNEL.registerMessage(id++, ShieldTogglePacket.class, ShieldTogglePacket::encode, ShieldTogglePacket::decode, ShieldTogglePacket::handle);
         CHANNEL.registerMessage(id++, FxPacket.class, FxPacket::encode, FxPacket::decode, FxPacket::handle);
     }
 

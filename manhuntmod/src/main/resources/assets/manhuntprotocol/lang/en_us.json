@@ -1,7 +1,7 @@
 {
   "itemGroup.manhuntprotocol": "Manhunt Protocol",
   "item.manhuntprotocol.machine_gun": "Valkyrie-M16 Heavy Machine Gun",
-  "item.manhuntprotocol.ammo_magazine": "45-Round AP-Explosive Magazine",
+  "item.manhuntprotocol.ammo_magazine": "300-Round AP-Explosive Magazine",
   "item.manhuntprotocol.riot_shield": "Aegis Ballistic Riot Shield",
   "item.manhuntprotocol.hunter_compass": "Hunter Tracker Compass",
   "item.manhuntprotocol.tactical_manual": "Manhunt Tactical Crafting Book",
@@ -10,8 +10,6 @@
   "entity.manhuntprotocol.bullet": "AP-Explosive Bullet",
   "entity.manhuntprotocol.carved_falling": "Collapsing Debris",
   "key.categories.manhuntprotocol": "Manhunt Protocol",
-  "key.manhuntprotocol.tactical_action": "Reload Gun / Riot Shield Shockwave (10 Blocks)",
-  "key.manhuntprotocol.reload_alt": "Reload Machine Gun (Dedicated)",
   "subtitles.manhuntprotocol.machine_gun_fire": "Machine gun fires",
   "subtitles.manhuntprotocol.gun_mag_out": "Magazine ejected",
   "subtitles.manhuntprotocol.gun_mag_in": "Magazine loaded",
@@ -25,5 +23,8 @@
   "subtitles.manhuntprotocol.shield_shockwave": "Riot shield shockwave blast",
   "subtitles.manhuntprotocol.manhunt_start": "Manhunt initiated",
   "subtitles.manhuntprotocol.manhunt_pause": "Manhunt paused",
-  "subtitles.manhuntprotocol.manhunt_end": "Manhunt terminated"
+  "subtitles.manhuntprotocol.manhunt_end": "Manhunt terminated",
+  "key.manhuntprotocol.reload": "Reload Machine Gun",
+  "key.manhuntprotocol.shield_toggle": "Toggle Riot Shield Protectiveness (Offhand)",
+  "key.manhuntprotocol.shield_knockback": "Riot Shield Shockwave Knockback (10 Blocks)"
 }

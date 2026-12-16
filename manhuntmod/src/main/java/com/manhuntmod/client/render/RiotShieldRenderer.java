@@ -34,7 +34,7 @@ public class RiotShieldRenderer extends BlockEntityWithoutLevelRenderer {
 
         Minecraft mc = Minecraft.getInstance();
         Player p = mc.player;
-        boolean blocking = p != null && p.isUsingItem() && p.getUseItem() == stack;
+        boolean blocking = (p != null && p.isUsingItem() && p.getUseItem() == stack) || RiotShieldItem.isGuardActive(stack);
         boolean overloaded = RiotShieldItem.isOverloaded(stack);
         float hpRatio = RiotShieldItem.getShieldHp(stack) / RiotShieldItem.MAX_SHIELD_HP;
 
@@ -51,8 +51,8 @@ public class RiotShieldRenderer extends BlockEntityWithoutLevelRenderer {
             }
         } else if (ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
             if (blocking) {
-                ps.translate(0.26, 0.08, -0.05);
-                ps.mulPose(new Quaternionf().rotationXYZ(0.05F, (float) Math.toRadians(-14), (float) Math.toRadians(6)));
+                ps.translate(0.16, 0.02, -0.06);
+                ps.mulPose(new Quaternionf().rotationXYZ(0.04F, (float) Math.toRadians(-16), (float) Math.toRadians(5)));
             } else if (overloaded) {
                 ps.translate(-0.05, -0.35, 0.05);
                 ps.mulPose(new Quaternionf().rotationX((float) Math.toRadians(45)));

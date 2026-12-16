@@ -34,7 +34,7 @@ import java.util.function.Consumer;
 public class RiotShieldItem extends Item {
     public static final float MAX_SHIELD_HP = 50.0F; // 25 hearts!
     public static final int OVERLOAD_TICKS = 100;    // 5 seconds fall/recovery
-    public static final int BASH_COOLDOWN = 40;      // 2 seconds between R shockwaves
+    public static final int BASH_COOLDOWN = 40;      // 2 seconds between Z shockwaves
 
     public RiotShieldItem(Properties props) {
         super(props);
@@ -61,6 +61,15 @@ public class RiotShieldItem extends Item {
 
     public static boolean isOverloaded(ItemStack stack) {
         return getOverloadTicks(stack) > 0;
+    }
+
+    public static boolean isGuardActive(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.getBoolean("GuardActive");
+    }
+
+    public static void setGuardActive(ItemStack stack, boolean active) {
+        stack.getOrCreateTag().putBoolean("GuardActive", active);
     }
 
     public static int getBashCooldown(ItemStack stack) {
@@ -127,6 +136,7 @@ public class RiotShieldItem extends Item {
 
         int over = getOverloadTicks(stack);
         if (over > 0) {
+            if (isGuardActive(stack)) setGuardActive(stack, false);
             int next = over - 1;
             setOverloadTicks(stack, next);
             if (next == 0) {
@@ -139,10 +149,32 @@ public class RiotShieldItem extends Item {
         }
     }
 
+    public static void toggleGuard(ServerPlayer sp) {
+        ItemStack stack = findHeldShield(sp);
+        if (stack.isEmpty()) return;
+        if (isOverloaded(stack)) {
+            int sec = (getOverloadTicks(stack) + 19) / 20;
+            sp.displayClientMessage(Component.literal("Shield Overloaded (" + sec + "s)!").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        boolean next = !isGuardActive(stack);
+        setGuardActive(stack, next);
+        sp.level().playSound(null, sp.blockPosition(), ModSounds.SHIELD_BLOCK.get(), SoundSource.PLAYERS, 0.7F, next ? 1.25F : 0.85F);
+        sp.displayClientMessage(Component.literal(next ? "Riot Shield Protectiveness: ON" : "Riot Shield Protectiveness: OFF")
+                .withStyle(next ? ChatFormatting.AQUA : ChatFormatting.GRAY, ChatFormatting.BOLD), true);
+    }
+
+    public static ItemStack findHeldShield(Player p) {
+        if (p.getOffhandItem().getItem() instanceof RiotShieldItem) return p.getOffhandItem();
+        if (p.getMainHandItem().getItem() instanceof RiotShieldItem) return p.getMainHandItem();
+        return ItemStack.EMPTY;
+    }
+
     public static void absorbDamage(Player player, ItemStack stack, float amount) {
         float hp = getShieldHp(stack) - amount;
         if (hp <= 0.0F) {
             setShieldHp(stack, 0.0F);
+            setGuardActive(stack, false);
             setOverloadTicks(stack, OVERLOAD_TICKS); // Falls for 5 seconds!
             player.stopUsingItem();
             player.getCooldowns().addCooldown(stack.getItem(), OVERLOAD_TICKS);
@@ -157,11 +189,11 @@ public class RiotShieldItem extends Item {
     }
 
     /**
-     * Triggered when pressing [R]: blasts all nearby mobs ~10 blocks away!
+     * Triggered when pressing [Z]: blasts all nearby mobs ~10 blocks away!
      */
     public static void triggerShockwaveKnockback(ServerPlayer sp, boolean mainHand) {
-        ItemStack stack = mainHand ? sp.getMainHandItem() : sp.getOffhandItem();
-        if (!(stack.getItem() instanceof RiotShieldItem)) return;
+        ItemStack stack = findHeldShield(sp);
+        if (stack.isEmpty()) return;
 
         if (isOverloaded(stack)) {
             sp.displayClientMessage(Component.literal("Shield Overloaded! Wait for 5s recovery.").withStyle(ChatFormatting.RED), true);
@@ -174,7 +206,7 @@ public class RiotShieldItem extends Item {
         setBashCooldown(stack, BASH_COOLDOWN);
         ServerLevel sl = sp.serverLevel();
         Vec3 center = sp.position().add(0, 1.0, 0);
-        double radius = 6.8;
+        double radius = 7.2;
         List<LivingEntity> targets = sl.getEntitiesOfClass(LivingEntity.class,
                 new AABB(center.x - radius, center.y - 2.5, center.z - radius,
                         center.x + radius, center.y + 3.0, center.z + radius));
@@ -190,8 +222,7 @@ public class RiotShieldItem extends Item {
             if (awayHoriz.lengthSqr() < 1e-4) awayHoriz = lookHoriz;
             else awayHoriz = awayHoriz.normalize();
 
-            // Strong horizontal impulse (~1.85 blocks/tick) + lift (~0.48) => travels ~10+ blocks away!
-            target.setDeltaMovement(awayHoriz.x * 1.85, 0.48, awayHoriz.z * 1.85);
+            target.setDeltaMovement(awayHoriz.x * 1.9, 0.48, awayHoriz.z * 1.9);
             target.hurtMarked = true;
             target.hurt(sl.damageSources().playerAttack(sp), 4.0F);
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
@@ -212,9 +243,9 @@ public class RiotShieldItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tips, TooltipFlag flag) {
         int hearts = Math.round(getShieldHp(stack) / 2.0F);
-        tips.add(Component.literal("Shield Capacity: " + hearts + " / 25 Hearts").withStyle(ChatFormatting.AQUA));
-        tips.add(Component.literal("Hold Right-Click to block (falls 5s on overload)").withStyle(ChatFormatting.GRAY));
-        tips.add(Component.literal("Press [R] to launch mobs 10 blocks away!").withStyle(ChatFormatting.YELLOW));
+        tips.add(Component.literal("Shield Capacity: " + hearts + " / 25 Hearts (" + (isGuardActive(stack) ? "GUARD ON" : "GUARD OFF") + ")").withStyle(ChatFormatting.AQUA));
+        tips.add(Component.literal("Offhand [G]: Toggle Protectiveness ON/OFF").withStyle(ChatFormatting.GREEN));
+        tips.add(Component.literal("Press [Z]: Blast mobs 10 blocks away!").withStyle(ChatFormatting.YELLOW));
     }
 
     @Override

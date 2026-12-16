@@ -26,17 +26,28 @@ public class ManhuntServerEvents {
     }
 
     /**
-     * Intercepts frontal / explosive attacks when player is blocking with the 3D Riot Shield.
-     * Withstands 25 hearts (50.0F HP) before overloading and falling for 5 seconds (100 ticks).
+     * Intercepts attacks when player has Riot Shield Protectiveness toggled ON (G key in offhand/mainhand)
+     * or is actively blocking with Right-Click. Withstands 25 hearts (50 HP) before overloading for 5 seconds.
      */
     @SubscribeEvent
     public static void onLivingAttack(LivingAttackEvent e) {
         if (!(e.getEntity() instanceof Player player) || player.level().isClientSide) return;
         if (e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
 
-        ItemStack active = player.getUseItem();
-        if (!(active.getItem() instanceof RiotShieldItem) || !player.isUsingItem()) return;
-        if (RiotShieldItem.isOverloaded(active)) return;
+        ItemStack shield = ItemStack.EMPTY;
+        if (player.isUsingItem() && player.getUseItem().getItem() instanceof RiotShieldItem) {
+            shield = player.getUseItem();
+        } else {
+            ItemStack off = player.getOffhandItem();
+            ItemStack main = player.getMainHandItem();
+            if (off.getItem() instanceof RiotShieldItem && RiotShieldItem.isGuardActive(off)) {
+                shield = off;
+            } else if (main.getItem() instanceof RiotShieldItem && RiotShieldItem.isGuardActive(main)) {
+                shield = main;
+            }
+        }
+
+        if (shield.isEmpty() || RiotShieldItem.isOverloaded(shield)) return;
 
         Vec3 srcPos = e.getSource().getSourcePosition();
         if (srcPos != null) {
@@ -46,13 +57,12 @@ public class ManhuntServerEvents {
             Vec3 lookHoriz = new Vec3(look.x, 0, look.z);
             if (horiz.lengthSqr() > 1e-4 && lookHoriz.lengthSqr() > 1e-4) {
                 double dot = horiz.normalize().dot(lookHoriz.normalize());
-                // Wide 150-degree frontal riot shield arc
-                if (dot < -0.25) return;
+                // Wide 210-degree riot guard arc while protectiveness is active
+                if (dot < -0.35) return;
             }
         }
 
-        // Block the damage & apply to the 25-heart Riot Shield pool
         e.setCanceled(true);
-        RiotShieldItem.absorbDamage(player, active, e.getAmount());
+        RiotShieldItem.absorbDamage(player, shield, e.getAmount());
     }
 }

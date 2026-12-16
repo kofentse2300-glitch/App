@@ -31,18 +31,25 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = ManhuntMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ClientModEvents {
     public static final String CATEGORY = "key.categories.manhuntprotocol";
-    public static final KeyMapping KEY_TACTICAL_R = new KeyMapping(
-            "key.manhuntprotocol.tactical_action",
+    public static final KeyMapping KEY_RELOAD = new KeyMapping(
+            "key.manhuntprotocol.reload",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_R,
             CATEGORY);
 
-    public static final KeyMapping KEY_RELOAD_ALT = new KeyMapping(
-            "key.manhuntprotocol.reload_alt",
+    public static final KeyMapping KEY_SHIELD_TOGGLE = new KeyMapping(
+            "key.manhuntprotocol.shield_toggle",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_X,
+            GLFW.GLFW_KEY_G,
+            CATEGORY);
+
+    public static final KeyMapping KEY_SHIELD_KNOCKBACK = new KeyMapping(
+            "key.manhuntprotocol.shield_knockback",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_Z,
             CATEGORY);
 
     @SubscribeEvent
@@ -68,8 +75,9 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent e) {
-        e.register(KEY_TACTICAL_R);
-        e.register(KEY_RELOAD_ALT);
+        e.register(KEY_RELOAD);
+        e.register(KEY_SHIELD_TOGGLE);
+        e.register(KEY_SHIELD_KNOCKBACK);
     }
 
     @SubscribeEvent
