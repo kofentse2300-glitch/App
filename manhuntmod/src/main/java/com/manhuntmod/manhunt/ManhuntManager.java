@@ -160,13 +160,13 @@ public final class ManhuntManager {
             data.wave = 1 + (int) (data.elapsedTicks / (20 * 45)); // Wave escalates every 45s
 
             // Clean up dead hunters
-            if (data.elapsedTicks % 20 == 0) {
+            if (data.elapsedTicks % 30 == 0) {
                 pruneDeadHunters(server, data);
                 coordinateHunters(server, data);
             }
 
             // Spawn reinforcements to keep pack pressure alive
-            int desiredCap = Math.min(20, 5 + data.wave * 2 + data.difficulty * 3);
+            int desiredCap = Math.min(14, 4 + data.wave + data.difficulty * 2);
             if (data.elapsedTicks % 100 == 0 && data.hunterIds.size() < desiredCap) {
                 List<ServerPlayer> targets = alivePlayers(server);
                 if (!targets.isEmpty()) {
@@ -177,7 +177,7 @@ public final class ManhuntManager {
             }
         }
 
-        if (server.getTickCount() % 10 == 0) {
+        if (server.getTickCount() % 20 == 0) {
             syncAll(server);
         }
     }
@@ -210,7 +210,7 @@ public final class ManhuntManager {
             // Recruit nearby hostile mobs into coordinated hunter pack
             List<Monster> nearbyMonsters = sl.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(48.0));
             for (Monster m : nearbyMonsters) {
-                if (!m.getPersistentData().getBoolean(TAG_HUNTER) && data.hunterIds.size() < 26) {
+                if (!m.getPersistentData().getBoolean(TAG_HUNTER) && data.hunterIds.size() < 14) {
                     recruitMob(m, data, assignRole(m));
                 }
             }

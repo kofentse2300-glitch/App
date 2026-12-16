@@ -23,7 +23,7 @@ import org.joml.Matrix4f;
 
 import java.util.List;
 
-/** Renders sub-voxel carved blocks using greedy-merged 16x16x16 quads textured from the original block! */
+/** High-FPS BER with cached block sprites & tints so phones in Zalith/Pojav render carved blocks smoothly. */
 public class CarvedBlockEntityRenderer implements BlockEntityRenderer<CarvedBlockEntity> {
     public CarvedBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {}
 
@@ -37,33 +37,48 @@ public class CarvedBlockEntityRenderer implements BlockEntityRenderer<CarvedBloc
         int blockLight = level != null ? LevelRenderer.getLightColor(level, pos) : light;
         BlockState orig = be.getOriginalState();
 
-        renderQuads(ps, buf, orig, level, pos, quads, blockLight, overlay);
+        if (be.clientSprites == null || be.clientTints == null) {
+            TextureAtlasSprite[] sprites = new TextureAtlasSprite[6];
+            float[] tints = new float[18];
+            Minecraft mc = Minecraft.getInstance();
+            BakedModel model = mc.getBlockRenderer().getBlockModel(orig);
+            TextureAtlasSprite fallback = model.getParticleIcon();
+            RandomSource rng = RandomSource.create(42);
+            for (Direction dir : Direction.values()) {
+                int idx = dir.get3DDataValue();
+                List<BakedQuad> faceQuads = model.getQuads(orig, dir, rng);
+                sprites[idx] = faceQuads.isEmpty() ? fallback : faceQuads.get(0).getSprite();
+                float r = 1.0F, g = 1.0F, b = 1.0F;
+                if (!faceQuads.isEmpty() && faceQuads.get(0).isTinted() && level != null) {
+                    int col = mc.getBlockColors().getColor(orig, level, pos, faceQuads.get(0).getTintIndex());
+                    r = ((col >> 16) & 0xFF) / 255.0F;
+                    g = ((col >> 8) & 0xFF) / 255.0F;
+                    b = (col & 0xFF) / 255.0F;
+                }
+                tints[idx * 3] = r;
+                tints[idx * 3 + 1] = g;
+                tints[idx * 3 + 2] = b;
+            }
+            be.clientSprites = sprites;
+            be.clientTints = tints;
+        }
+
+        TextureAtlasSprite[] sprites = (TextureAtlasSprite[]) be.clientSprites;
+        renderQuadsFast(ps, buf, quads, sprites, be.clientTints, blockLight, overlay);
     }
 
-    public static void renderQuads(PoseStack ps, MultiBufferSource buf, BlockState orig, Level level, BlockPos pos,
-                                   List<CarvedBlockEntity.RenderQuad> quads, int light, int overlay) {
-        Minecraft mc = Minecraft.getInstance();
-        BakedModel model = mc.getBlockRenderer().getBlockModel(orig);
-        TextureAtlasSprite fallback = model.getParticleIcon();
+    public static void renderQuadsFast(PoseStack ps, MultiBufferSource buf, List<CarvedBlockEntity.RenderQuad> quads,
+                                       TextureAtlasSprite[] sprites, float[] tints, int light, int overlay) {
         VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
-
         PoseStack.Pose pose = ps.last();
         Matrix4f m = pose.pose();
         Matrix3f n = pose.normal();
-        RandomSource rng = RandomSource.create(42);
 
-        for (CarvedBlockEntity.RenderQuad q : quads) {
+        for (int i = 0, sz = quads.size(); i < sz; i++) {
+            CarvedBlockEntity.RenderQuad q = quads.get(i);
             Direction dir = q.dir();
-            List<BakedQuad> faceQuads = model.getQuads(orig, dir, rng);
-            TextureAtlasSprite sprite = faceQuads.isEmpty() ? fallback : faceQuads.get(0).getSprite();
-
-            float r = 1.0F, g = 1.0F, b = 1.0F;
-            if (!faceQuads.isEmpty() && faceQuads.get(0).isTinted() && level != null && pos != null) {
-                int col = mc.getBlockColors().getColor(orig, level, pos, faceQuads.get(0).getTintIndex());
-                r = ((col >> 16) & 0xFF) / 255.0F;
-                g = ((col >> 8) & 0xFF) / 255.0F;
-                b = (col & 0xFF) / 255.0F;
-            }
+            int idx = dir.get3DDataValue();
+            TextureAtlasSprite sprite = sprites[idx];
 
             float shade = switch (dir) {
                 case UP -> 1.0F;
@@ -71,16 +86,17 @@ public class CarvedBlockEntityRenderer implements BlockEntityRenderer<CarvedBloc
                 case NORTH, SOUTH -> 0.82F;
                 case WEST, EAST -> 0.68F;
             };
-            if (q.interior()) shade *= 0.80F; // AO darkening inside bullet tunnels!
-            r *= shade; g *= shade; b *= shade;
+            if (q.interior()) shade *= 0.80F;
 
+            float r = tints[idx * 3] * shade;
+            float g = tints[idx * 3 + 1] * shade;
+            float b = tints[idx * 3 + 2] * shade;
             float nx = dir.getStepX(), ny = dir.getStepY(), nz = dir.getStepZ();
-            float u0, u1, v0, v1;
 
             switch (dir) {
                 case DOWN, UP -> {
-                    u0 = sprite.getU(q.x0() * 16.0F); u1 = sprite.getU(q.x1() * 16.0F);
-                    v0 = sprite.getV(q.z0() * 16.0F); v1 = sprite.getV(q.z1() * 16.0F);
+                    float u0 = sprite.getU(q.x0() * 16.0F), u1 = sprite.getU(q.x1() * 16.0F);
+                    float v0 = sprite.getV(q.z0() * 16.0F), v1 = sprite.getV(q.z1() * 16.0F);
                     emit(vc, m, n, light, overlay, r, g, b, nx, ny, nz,
                             q.x0(), q.y0(), q.z0(), u0, v0,
                             q.x0(), q.y0(), q.z1(), u0, v1,
@@ -88,8 +104,8 @@ public class CarvedBlockEntityRenderer implements BlockEntityRenderer<CarvedBloc
                             q.x1(), q.y0(), q.z0(), u1, v0);
                 }
                 case NORTH, SOUTH -> {
-                    u0 = sprite.getU(q.x0() * 16.0F); u1 = sprite.getU(q.x1() * 16.0F);
-                    v0 = sprite.getV((1.0F - q.y1()) * 16.0F); v1 = sprite.getV((1.0F - q.y0()) * 16.0F);
+                    float u0 = sprite.getU(q.x0() * 16.0F), u1 = sprite.getU(q.x1() * 16.0F);
+                    float v0 = sprite.getV((1.0F - q.y1()) * 16.0F), v1 = sprite.getV((1.0F - q.y0()) * 16.0F);
                     emit(vc, m, n, light, overlay, r, g, b, nx, ny, nz,
                             q.x0(), q.y0(), q.z0(), u0, v1,
                             q.x0(), q.y1(), q.z0(), u0, v0,
@@ -97,8 +113,8 @@ public class CarvedBlockEntityRenderer implements BlockEntityRenderer<CarvedBloc
                             q.x1(), q.y0(), q.z0(), u1, v1);
                 }
                 case WEST, EAST -> {
-                    u0 = sprite.getU(q.z0() * 16.0F); u1 = sprite.getU(q.z1() * 16.0F);
-                    v0 = sprite.getV((1.0F - q.y1()) * 16.0F); v1 = sprite.getV((1.0F - q.y0()) * 16.0F);
+                    float u0 = sprite.getU(q.z0() * 16.0F), u1 = sprite.getU(q.z1() * 16.0F);
+                    float v0 = sprite.getV((1.0F - q.y1()) * 16.0F), v1 = sprite.getV((1.0F - q.y0()) * 16.0F);
                     emit(vc, m, n, light, overlay, r, g, b, nx, ny, nz,
                             q.x0(), q.y0(), q.z0(), u0, v1,
                             q.x0(), q.y1(), q.z0(), u0, v0,
@@ -107,6 +123,22 @@ public class CarvedBlockEntityRenderer implements BlockEntityRenderer<CarvedBloc
                 }
             }
         }
+    }
+
+    public static void renderQuads(PoseStack ps, MultiBufferSource buf, BlockState orig, Level level, BlockPos pos,
+                                   List<CarvedBlockEntity.RenderQuad> quads, int light, int overlay) {
+        Minecraft mc = Minecraft.getInstance();
+        BakedModel model = mc.getBlockRenderer().getBlockModel(orig);
+        TextureAtlasSprite fallback = model.getParticleIcon();
+        TextureAtlasSprite[] sprites = new TextureAtlasSprite[6];
+        float[] tints = new float[18];
+        for (int i = 0; i < 6; i++) {
+            sprites[i] = fallback;
+            tints[i * 3] = 1.0F;
+            tints[i * 3 + 1] = 1.0F;
+            tints[i * 3 + 2] = 1.0F;
+        }
+        renderQuadsFast(ps, buf, quads, sprites, tints, light, overlay);
     }
 
     private static void emit(VertexConsumer vc, Matrix4f m, Matrix3f n, int light, int overlay,

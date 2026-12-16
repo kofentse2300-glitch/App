@@ -39,33 +39,47 @@ public class RiotShieldRenderer extends BlockEntityWithoutLevelRenderer {
         float hpRatio = RiotShieldItem.getShieldHp(stack) / RiotShieldItem.MAX_SHIELD_HP;
 
         if (ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
-            if (blocking) {
-                ps.translate(-0.26, 0.08, -0.05);
-                ps.mulPose(new Quaternionf().rotationXYZ(0.05F, (float) Math.toRadians(14), (float) Math.toRadians(-6)));
-            } else if (overloaded) {
-                ps.translate(0.05, -0.35, 0.05);
-                ps.mulPose(new Quaternionf().rotationX((float) Math.toRadians(45)));
+            ps.scale(0.74F, 0.74F, 0.74F);
+            if (overloaded) {
+                ps.translate(0.10, -0.45, 0.12);
+                ps.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(35), (float) Math.toRadians(-18), 0F));
+            } else if (blocking) {
+                ps.translate(-0.18, -0.05, -0.10);
+                ps.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(4), (float) Math.toRadians(12), (float) Math.toRadians(-3)));
             } else {
-                ps.translate(0.08, -0.10, 0.05);
-                ps.mulPose(new Quaternionf().rotationY((float) Math.toRadians(-18)));
+                ps.translate(0.14, -0.30, 0.12);
+                ps.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(8), (float) Math.toRadians(-26), (float) Math.toRadians(6)));
             }
         } else if (ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND) {
-            if (blocking) {
-                ps.translate(0.16, 0.02, -0.06);
-                ps.mulPose(new Quaternionf().rotationXYZ(0.04F, (float) Math.toRadians(-16), (float) Math.toRadians(5)));
-            } else if (overloaded) {
-                ps.translate(-0.05, -0.35, 0.05);
-                ps.mulPose(new Quaternionf().rotationX((float) Math.toRadians(45)));
+            ps.scale(0.74F, 0.74F, 0.74F);
+            if (overloaded) {
+                ps.translate(-0.10, -0.45, 0.12);
+                ps.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(35), (float) Math.toRadians(18), 0F));
+            } else if (blocking) {
+                // Raised neatly to guard left-center while keeping crosshair & right-hand gun clear!
+                ps.translate(0.18, -0.05, -0.10);
+                ps.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(4), (float) Math.toRadians(-12), (float) Math.toRadians(3)));
             } else {
-                ps.translate(-0.08, -0.10, 0.05);
-                ps.mulPose(new Quaternionf().rotationY((float) Math.toRadians(18)));
+                // Rested low & compact on left side when Guard is OFF
+                ps.translate(-0.14, -0.30, 0.12);
+                ps.mulPose(new Quaternionf().rotationXYZ((float) Math.toRadians(8), (float) Math.toRadians(26), (float) Math.toRadians(-6)));
             }
-        } else if (ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+        } else if (ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) {
+            ps.scale(0.76F, 0.76F, 0.76F);
             if (blocking) {
-                ps.translate(0.0, 0.0, -0.25);
-                ps.mulPose(new Quaternionf().rotationY((float) Math.toRadians(75)));
+                ps.translate(-0.08, -0.02, -0.22);
+                ps.mulPose(new Quaternionf().rotationXYZ(0F, (float) Math.toRadians(18), 0F));
             } else {
-                ps.translate(0.0, -0.05, 0.0);
+                ps.translate(0.06, -0.08, 0.02);
+                ps.mulPose(new Quaternionf().rotationY((float) Math.toRadians(-90)));
+            }
+        } else if (ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+            ps.scale(0.76F, 0.76F, 0.76F);
+            if (blocking) {
+                ps.translate(0.08, -0.02, -0.22);
+                ps.mulPose(new Quaternionf().rotationXYZ(0F, (float) Math.toRadians(-18), 0F));
+            } else {
+                ps.translate(-0.06, -0.08, 0.02);
                 ps.mulPose(new Quaternionf().rotationY((float) Math.toRadians(90)));
             }
         }
@@ -79,7 +93,7 @@ public class RiotShieldRenderer extends BlockEntityWithoutLevelRenderer {
         BoxMeshHelper.drawBox(ps, vc, light, overlay, -6.5F, 2.5F, -1.0F, -4.4F, 8.2F, 1.0F, 0, 0, 12, 32, 1, 1, 1, 1);
         BoxMeshHelper.drawBox(ps, vc, light, overlay, 4.4F, 2.5F, -1.0F, 6.5F, 8.2F, 1.0F, 20, 0, 32, 32, 1, 1, 1, 1);
 
-        // Angled side wings (3D depth!)
+        // Angled side wings
         ps.pushPose();
         ps.translate(-6.5 / 16.0, 0, 0);
         ps.mulPose(new Quaternionf().rotationY((float) Math.toRadians(-28)));
@@ -96,14 +110,14 @@ public class RiotShieldRenderer extends BlockEntityWithoutLevelRenderer {
         BoxMeshHelper.drawBox(ps, vc, light, overlay, -1.0F, -3.5F, 1.0F, 1.0F, 3.5F, 2.8F, 32, 32, 64, 64, 1, 1, 1, 1);
         BoxMeshHelper.drawBox(ps, vc, light, overlay, -4.2F, -1.5F, 0.9F, -2.8F, 2.2F, 2.5F, 32, 32, 64, 64, 1, 1, 1, 1);
 
-        // Glowing integrity LED strip on top brow (Cyan >50%, Amber <=50%, Red=Overloaded)
+        // Glowing integrity LED strip on top brow
         float ledU0 = overloaded ? 24 : (hpRatio > 0.5F ? 0 : 16);
         float ledU1 = overloaded ? 32 : (hpRatio > 0.5F ? 16 : 24);
         BoxMeshHelper.drawBox(ps, vc, 0xF000F0, overlay, -4.5F, 9.0F, -1.25F, 4.5F, 9.7F, 1.25F, ledU0, 32, ledU1, 48, 1, 1, 1, 1);
 
         // Semi-transparent polycarbonate ballistic glass viewport
         VertexConsumer tvc = buf.getBuffer(RenderType.entityTranslucent(TEX));
-        BoxMeshHelper.drawBox(ps, tvc, light, overlay, -4.4F, 2.5F, -0.55F, 4.4F, 8.2F, 0.55F, 32, 0, 64, 32, 1, 1, 1, 0.68F);
+        BoxMeshHelper.drawBox(ps, tvc, light, overlay, -4.4F, 2.5F, -0.55F, 4.4F, 8.2F, 0.55F, 32, 0, 64, 32, 1, 1, 1, 0.62F);
 
         ps.popPose();
     }

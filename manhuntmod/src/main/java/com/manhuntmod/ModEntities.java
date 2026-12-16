@@ -20,7 +20,7 @@ public class ModEntities {
 
     public static final RegistryObject<EntityType<CarvedFallingEntity>> CARVED_FALLING = ENTITIES.register("carved_falling",
             () -> EntityType.Builder.<CarvedFallingEntity>of(CarvedFallingEntity::new, MobCategory.MISC)
-                    .sized(0.98F, 0.98F)
+                    .sized(0.68F, 0.68F)
                     .clientTrackingRange(48)
                     .updateInterval(1)
                     .build("carved_falling"));

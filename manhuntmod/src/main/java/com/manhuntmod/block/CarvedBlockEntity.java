@@ -30,6 +30,8 @@ public class CarvedBlockEntity extends BlockEntity {
     private VoxelShape cachedShape;
     private List<RenderQuad> cachedQuads;
     private boolean renderDirty = true;
+    public Object[] clientSprites;
+    public float[] clientTints;
 
     public record RenderQuad(Direction dir, float x0, float y0, float z0, float x1, float y1, float z1, boolean interior) {}
 
@@ -61,6 +63,8 @@ public class CarvedBlockEntity extends BlockEntity {
     public void invalidateCache() {
         this.cachedShape = null;
         this.cachedQuads = null;
+        this.clientSprites = null;
+        this.clientTints = null;
         this.renderDirty = true;
     }
 

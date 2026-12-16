@@ -144,9 +144,11 @@ public class MachineGunItem extends Item {
         bullet.setDeltaMovement(shotDir.scale(3.45));
         sl.addFreshEntity(bullet);
 
-        sl.playSound(null, sp.getX(), sp.getY(), sp.getZ(),
-                ModSounds.MACHINE_GUN_FIRE.get(), SoundSource.PLAYERS,
-                0.78F, 0.94F + sl.random.nextFloat() * 0.16F);
+        if (sl.getGameTime() % 2L == 0L) {
+            sl.playSound(null, sp.getX(), sp.getY(), sp.getZ(),
+                    ModSounds.MACHINE_GUN_FIRE.get(), SoundSource.PLAYERS,
+                    0.75F, 0.94F + sl.random.nextFloat() * 0.16F);
+        }
         ModNetwork.sendNear(sl, new FxPacket(FxPacket.GUN_RECOIL, sp.getId(), muzzle.x, muzzle.y, muzzle.z, look.x, look.y, look.z),
                 sp.getX(), sp.getY(), sp.getZ(), 48);
     }

@@ -32,8 +32,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Custom falling physics block/fragment entity that preserves exact sub-voxel carved geometry,
- * tumbles while falling, and crushes hunters below on impact!
+ * Custom falling physics block/fragment entity with clean 0.68x0.68 clearance
+ * so blocks fall straight down without snagging on neighboring edges.
  */
 public class CarvedFallingEntity extends Entity {
     private static final EntityDataAccessor<CompoundTag> DATA_PAYLOAD =
@@ -45,13 +45,14 @@ public class CarvedFallingEntity extends Entity {
 
     public float rotX, rotZ, prevRotX, prevRotZ;
     private float spinX, spinZ;
+    private double startY = 0;
     private int age = 0;
 
     public CarvedFallingEntity(EntityType<?> type, Level level) {
         super(type, level);
-        this.blocksBuilding = true;
-        this.spinX = (level.random.nextFloat() - 0.5F) * 6.5F;
-        this.spinZ = (level.random.nextFloat() - 0.5F) * 6.5F;
+        this.blocksBuilding = false;
+        this.spinX = (level.random.nextFloat() - 0.5F) * 7.0F;
+        this.spinZ = (level.random.nextFloat() - 0.5F) * 7.0F;
     }
 
     public static void spawnFull(ServerLevel level, BlockPos pos, BlockState state) {
@@ -62,13 +63,10 @@ public class CarvedFallingEntity extends Entity {
 
     public static void spawnFragment(ServerLevel level, BlockPos pos, BlockState orig, long[] mask) {
         CarvedFallingEntity e = new CarvedFallingEntity(ModEntities.CARVED_FALLING.get(), level);
-        e.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        e.setPos(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5);
+        e.startY = pos.getY();
         e.setPayload(orig, mask);
-        e.setDeltaMovement(
-                (level.random.nextDouble() - 0.5) * 0.08,
-                -0.12 - level.random.nextDouble() * 0.1,
-                (level.random.nextDouble() - 0.5) * 0.08
-        );
+        e.setDeltaMovement(0, -0.18, 0);
         level.addFreshEntity(e);
     }
 
@@ -135,12 +133,12 @@ public class CarvedFallingEntity extends Entity {
         prevRotX = rotX;
         prevRotZ = rotZ;
 
-        if (age > 240) {
+        if (age > 180) {
             discard();
             return;
         }
 
-        Vec3 vel = this.getDeltaMovement().add(0, -0.048, 0).scale(0.98);
+        Vec3 vel = this.getDeltaMovement().add(0, -0.055, 0).scale(0.985);
         this.setDeltaMovement(vel);
         this.move(MoverType.SELF, vel);
 
@@ -149,41 +147,32 @@ public class CarvedFallingEntity extends Entity {
             rotZ += spinZ;
         }
 
-        if (this.level().isClientSide) {
-            if (!this.onGround() && age % 2 == 0) {
-                this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, getOriginalState()),
-                        getX(), getY() + 0.4, getZ(), 0, -0.05, 0);
-            }
-        } else {
+        if (!this.level().isClientSide) {
             ServerLevel sl = (ServerLevel) this.level();
-            // Crush hunters/mobs underneath while falling
-            if (vel.y < -0.12) {
+            if (vel.y < -0.14) {
                 List<LivingEntity> hits = sl.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.2));
                 for (LivingEntity le : hits) {
-                    float dmg = (float) Math.min(15.0, Math.max(6.0, Math.abs(vel.y) * 16.0));
+                    float dmg = (float) Math.min(14.0, Math.max(6.0, Math.abs(vel.y) * 15.0));
                     le.hurt(this.damageSources().fallingBlock(this), dmg);
                     le.push(0, -0.25, 0);
                 }
             }
 
-            if (this.onGround() || age > 140) {
+            // Require at least 3 ticks and actual solid ground beneath before shattering/landing!
+            BlockPos below = blockPosition().below();
+            boolean hitFloor = this.onGround() && age >= 3 && !sl.getBlockState(below).canBeReplaced();
+            if (hitFloor || age > 100) {
                 sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getOriginalState()),
-                        getX(), getY() + 0.35, getZ(), 16, 0.38, 0.25, 0.38, 0.12);
-                sl.sendParticles(ModParticles.DEBRIS_CHIP.get(), getX(), getY() + 0.3, getZ(), 10, 0.3, 0.2, 0.3, 0.08);
-                sl.playSound(null, blockPosition(), SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.85F, 0.85F);
+                        getX(), getY() + 0.25, getZ(), 6, 0.3, 0.15, 0.3, 0.1);
+                sl.sendParticles(ModParticles.DEBRIS_CHIP.get(), getX(), getY() + 0.25, getZ(), 4, 0.25, 0.15, 0.25, 0.06);
+                sl.playSound(null, blockPosition(), SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.75F, 0.85F);
 
+                double fellDist = startY - getY();
                 BlockPos land = blockPosition();
-                if (!sl.getBlockState(land).canBeReplaced() && sl.getBlockState(land.above()).canBeReplaced()) {
-                    land = land.above();
-                }
-                if (isMostlyIntact() && sl.getBlockState(land).canBeReplaced()) {
+                // Only settle as a block if it ACTUALLY fell >= 1.5 blocks onto open floor; otherwise shatter cleanly!
+                if (fellDist >= 1.5 && isMostlyIntact() && sl.getBlockState(land).canBeReplaced() && sl.random.nextFloat() < 0.35F) {
                     sl.setBlock(land, getOriginalState(), Block.UPDATE_ALL);
-                } else if (sl.getBlockState(land).canBeReplaced() && countBits() >= 600) {
-                    sl.setBlock(land, com.manhuntmod.ModBlocks.CARVED_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
-                    if (sl.getBlockEntity(land) instanceof com.manhuntmod.block.CarvedBlockEntity cbe) {
-                        cbe.initWithMask(getOriginalState(), cachedMask);
-                    }
-                } else {
+                } else if (sl.random.nextFloat() < 0.35F) {
                     Block.dropResources(getOriginalState(), sl, land);
                 }
                 discard();
@@ -199,7 +188,7 @@ public class CarvedFallingEntity extends Entity {
     }
 
     private boolean isMostlyIntact() {
-        return countBits() >= 3400;
+        return countBits() >= 3500;
     }
 
     @Override
@@ -208,12 +197,14 @@ public class CarvedFallingEntity extends Entity {
             this.entityData.set(DATA_PAYLOAD, tag.getCompound("Payload"));
             syncFromData();
         }
+        startY = tag.getDouble("StartY");
         age = tag.getInt("Age");
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.put("Payload", this.entityData.get(DATA_PAYLOAD));
+        tag.putDouble("StartY", startY);
         tag.putInt("Age", age);
     }
 }

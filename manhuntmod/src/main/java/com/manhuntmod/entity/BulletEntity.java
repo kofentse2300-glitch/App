@@ -53,7 +53,7 @@ public class BulletEntity extends Projectile {
     public void tick() {
         super.tick();
         life++;
-        if (life > 80) {
+        if (life > 36) {
             discard();
             return;
         }
@@ -90,11 +90,8 @@ public class BulletEntity extends Projectile {
         Vec3 nextVel = vel.scale(0.992).add(0, -0.026, 0);
         this.setDeltaMovement(nextVel);
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide && life % 3 == 0) {
             this.level().addParticle(ModParticles.BULLET_SPARK.get(), pos.x, pos.y, pos.z, 0, 0, 0);
-            if (life % 2 == 0) {
-                this.level().addParticle(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 0, 0.01, 0);
-            }
         }
     }
 
@@ -142,8 +139,10 @@ public class BulletEntity extends Projectile {
                 le.push(push.x * 0.4, 0.2, push.z * 0.4);
             }
         }
-        sl.playSound(null, loc.x, loc.y, loc.z, ModSounds.BULLET_EXPLOSION.get(), SoundSource.NEUTRAL, 0.55F, 1.15F + sl.random.nextFloat() * 0.2F);
-        ModNetwork.sendNear(sl, new FxPacket(FxPacket.BULLET_BLAST, 0, loc.x, loc.y, loc.z, 0, 0, 0), loc.x, loc.y, loc.z, 64);
+        if (directHit != null || sl.getGameTime() % 3L == 0L) {
+            sl.playSound(null, loc.x, loc.y, loc.z, ModSounds.BULLET_EXPLOSION.get(), SoundSource.NEUTRAL, 0.48F, 1.15F + sl.random.nextFloat() * 0.2F);
+            ModNetwork.sendNear(sl, new FxPacket(FxPacket.BULLET_BLAST, 0, loc.x, loc.y, loc.z, 0, 0, 0), loc.x, loc.y, loc.z, 48);
+        }
     }
 
     @Override

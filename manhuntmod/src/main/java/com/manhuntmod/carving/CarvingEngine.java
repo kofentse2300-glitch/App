@@ -9,11 +9,14 @@ import com.manhuntmod.network.FxPacket;
 import com.manhuntmod.network.ModNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayDeque;
@@ -23,32 +26,30 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Handles sub-voxel thin-line bullet carving, explosive spalling,
- * whole/fractured block detachment, and cave-roof / wall collapse physics.
+ * Mobile-friendly sub-voxel carving & real falling collapse physics.
+ * Caps active falling entities & throttles AoE spall so Zalith/Pojav mobile stays fast.
  */
 public final class CarvingEngine {
+    private static final int MAX_ACTIVE_FALLING = 14;
+
     private CarvingEngine() {}
 
     public static void onBulletImpact(ServerLevel level, Vec3 hitPos, Vec3 motion, boolean explosiveFinish) {
         Vec3 dir = motion.lengthSqr() > 1e-6 ? motion.normalize() : new Vec3(0, -1, 0);
-        float penetrationBudget = 1.95F;
+        float penetrationBudget = 1.65F;
         Set<BlockPos> touched = new HashSet<>();
 
-        double step = 0.07;
+        double step = 0.09;
         Vec3 prevPt = hitPos.subtract(dir.scale(0.04));
-        for (double dist = 0.0; dist <= 1.95 && penetrationBudget > 0; dist += step) {
+        for (double dist = 0.0; dist <= 1.65 && penetrationBudget > 0; dist += step) {
             Vec3 curPt = hitPos.add(dir.scale(dist));
             BlockPos bp = BlockPos.containing(curPt);
             BlockState state = level.getBlockState(bp);
 
             if (!state.isAir() && state.getFluidState().isEmpty()) {
-                if (!isCarvable(level, bp, state)) {
-                    break;
-                }
+                if (!isCarvable(level, bp, state)) break;
                 float hard = Math.max(0.25F, getOriginalHardness(level, bp, state));
-                if (!touched.contains(bp) && hard > 12.0F) {
-                    break;
-                }
+                if (!touched.contains(bp) && hard > 12.0F) break;
 
                 CarvedBlockEntity cbe = ensureCarved(level, bp, state);
                 if (cbe != null) {
@@ -56,9 +57,9 @@ public final class CarvingEngine {
                     Vec3 localB = new Vec3(curPt.x - bp.getX(), curPt.y - bp.getY(), curPt.z - bp.getZ());
                     int cut = cbe.carveLine(localA, localB, 1.25);
                     if (!touched.contains(bp)) {
-                        cut += cbe.carveSphere(localB, 1.8);
+                        cut += cbe.carveSphere(localB, 1.75);
                         touched.add(bp.immutable());
-                        penetrationBudget -= (0.30F + hard * 0.22F);
+                        penetrationBudget -= (0.35F + hard * 0.25F);
                     }
                     if (cut > 0) {
                         syncOrRemoveCarved(level, bp, cbe);
@@ -68,11 +69,13 @@ public final class CarvingEngine {
             prevPt = curPt;
         }
 
-        if (explosiveFinish) {
-            BlockPos center = BlockPos.containing(hitPos.add(dir.scale(0.15)));
+        // Throttle 3x3x3 explosive spall to every 3rd tick for mobile CPU performance
+        if (explosiveFinish && (level.getGameTime() % 3L == 0L)) {
+            BlockPos center = BlockPos.containing(hitPos.add(dir.scale(0.12)));
             for (int dy = -1; dy <= 1; dy++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     for (int dx = -1; dx <= 1; dx++) {
+                        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 2) continue;
                         BlockPos bp = center.offset(dx, dy, dz);
                         BlockState st = level.getBlockState(bp);
                         if (!isCarvable(level, bp, st)) continue;
@@ -80,7 +83,7 @@ public final class CarvingEngine {
                         CarvedBlockEntity cbe = ensureCarved(level, bp, st);
                         if (cbe != null) {
                             Vec3 local = new Vec3(hitPos.x - bp.getX(), hitPos.y - bp.getY(), hitPos.z - bp.getZ());
-                            if (cbe.carveSphere(local, 2.85) > 0) {
+                            if (cbe.carveSphere(local, 2.55) > 0) {
                                 touched.add(bp.immutable());
                                 syncOrRemoveCarved(level, bp, cbe);
                             }
@@ -92,39 +95,52 @@ public final class CarvingEngine {
 
         if (!touched.isEmpty()) {
             ModNetwork.sendNear(level, new FxPacket(FxPacket.BLOCK_CARVE, 0, hitPos.x, hitPos.y, hitPos.z, dir.x, dir.y, dir.z),
-                    hitPos.x, hitPos.y, hitPos.z, 64);
-            level.playSound(null, hitPos.x, hitPos.y, hitPos.z, ModSounds.BULLET_IMPACT_STONE.get(), SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.25F);
-        }
-
-        Set<BlockPos> weakenedOrRemoved = new HashSet<>();
-
-        // 1. Intra-block split & whole carved-block collapse if structural integrity drops below 58%
-        for (BlockPos bp : touched) {
-            if (level.getBlockEntity(bp) instanceof CarvedBlockEntity cbe) {
-                List<long[]> frags = cbe.extractDisconnectedFragments();
-                for (long[] mask : frags) {
-                    CarvedFallingEntity.spawnFragment(level, bp, cbe.getOriginalState(), mask);
-                }
-                if (cbe.isEmpty() || cbe.getSolidRatio() < 0.58F) {
-                    // Whole remaining carved block loses structural grip and falls as a physics block!
-                    BlockState orig = cbe.getOriginalState();
-                    long[] mask = cbe.getVoxelsCopy();
-                    level.removeBlock(bp, false);
-                    if (!cbe.isEmpty()) {
-                        CarvedFallingEntity.spawnFragment(level, bp, orig, mask);
-                    }
-                    weakenedOrRemoved.add(bp);
-                } else if (!frags.isEmpty()) {
-                    syncOrRemoveCarved(level, bp, cbe);
-                    weakenedOrRemoved.add(bp);
-                }
-            } else if (level.getBlockState(bp).isAir()) {
-                weakenedOrRemoved.add(bp);
+                    hitPos.x, hitPos.y, hitPos.z, 48);
+            if (level.getGameTime() % 2L == 0L) {
+                level.playSound(null, hitPos.x, hitPos.y, hitPos.z, ModSounds.BULLET_IMPACT_STONE.get(), SoundSource.BLOCKS, 0.6F, 0.9F + level.random.nextFloat() * 0.2F);
             }
         }
 
-        // 2. Cascade collapse: unsupported blocks above, overhangs, and cave roofs!
-        checkStructuralAndRoofCollapse(level, touched, weakenedOrRemoved);
+        int activeFalling = level.getEntitiesOfClass(CarvedFallingEntity.class,
+                new AABB(hitPos.x - 32, hitPos.y - 32, hitPos.z - 32, hitPos.x + 32, hitPos.y + 32, hitPos.z + 32)).size();
+        int spawnBudget = Math.max(0, MAX_ACTIVE_FALLING - activeFalling);
+
+        Set<BlockPos> removedOrWeak = new HashSet<>();
+
+        for (BlockPos bp : touched) {
+            if (level.getBlockEntity(bp) instanceof CarvedBlockEntity cbe) {
+                boolean canFallDown = level.getBlockState(bp.below()).canBeReplaced();
+                List<long[]> frags = cbe.extractDisconnectedFragments();
+                for (long[] mask : frags) {
+                    if (canFallDown && spawnBudget > 0) {
+                        CarvedFallingEntity.spawnFragment(level, bp, cbe.getOriginalState(), mask);
+                        spawnBudget--;
+                    }
+                }
+                if (cbe.isEmpty() || cbe.getSolidRatio() < 0.56F) {
+                    BlockState orig = cbe.getOriginalState();
+                    long[] mask = cbe.getVoxelsCopy();
+                    level.removeBlock(bp, false);
+                    removedOrWeak.add(bp);
+                    if (!cbe.isEmpty() && canFallDown && spawnBudget > 0) {
+                        CarvedFallingEntity.spawnFragment(level, bp, orig, mask);
+                        spawnBudget--;
+                    } else if (!cbe.isEmpty()) {
+                        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, orig),
+                                bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5, 5, 0.25, 0.25, 0.25, 0.08);
+                    }
+                } else if (!frags.isEmpty()) {
+                    syncOrRemoveCarved(level, bp, cbe);
+                    removedOrWeak.add(bp);
+                }
+            } else if (level.getBlockState(bp).isAir()) {
+                removedOrWeak.add(bp);
+            }
+        }
+
+        if (spawnBudget > 0) {
+            checkStructuralAndRoofCollapse(level, touched, removedOrWeak, spawnBudget);
+        }
     }
 
     private static boolean isCarvable(ServerLevel level, BlockPos pos, BlockState state) {
@@ -165,17 +181,17 @@ public final class CarvingEngine {
         }
     }
 
-    private static void checkStructuralAndRoofCollapse(ServerLevel level, Set<BlockPos> touched, Set<BlockPos> weakenedOrRemoved) {
+    private static void checkStructuralAndRoofCollapse(ServerLevel level, Set<BlockPos> touched, Set<BlockPos> removedOrWeak, int spawnBudget) {
         Set<BlockPos> fallenAll = new HashSet<>();
 
-        // A) Any undermined blocks directly above damaged/removed spots lose footing and fall as whole blocks!
-        for (BlockPos base : weakenedOrRemoved) {
-            for (int dy = 1; dy <= 5; dy++) {
+        // A) Blocks above any removed hole whose support underneath is now air drop straight down!
+        for (BlockPos base : removedOrWeak) {
+            for (int dy = 1; dy <= 5 && fallenAll.size() < spawnBudget; dy++) {
                 BlockPos above = base.above(dy);
-                if (fallenAll.contains(above) || !isCollapsableSolid(level, above)) continue;
-                int sideSupport = countSolidSides(level, above);
-                boolean unsupportedBelow = !isCollapsableSolid(level, above.below());
-                if (unsupportedBelow && (sideSupport <= 2 || dy <= 2)) {
+                if (fallenAll.contains(above) || !isCollapsableSolid(level, above)) break;
+                if (!level.getBlockState(above.below()).canBeReplaced() && !fallenAll.contains(above.below())) break;
+                int sides = countSolidSides(level, above);
+                if (sides <= 2 || dy <= 2) {
                     if (fallenAll.add(above)) {
                         collapseSingleBlock(level, above);
                     }
@@ -185,31 +201,15 @@ public final class CarvingEngine {
             }
         }
 
-        // B) Detached local clusters around any touched block
+        // B) Cave roof & overhang collapse
         for (BlockPos center : touched) {
-            for (Direction d : Direction.values()) {
-                if (d == Direction.DOWN) continue;
-                BlockPos start = center.relative(d);
-                if (fallenAll.contains(start) || !isCollapsableSolid(level, start)) continue;
-                List<BlockPos> detached = findDetachedCluster(level, start, 64);
-                if (detached != null && !detached.isEmpty()) {
-                    for (BlockPos fp : detached) {
-                        if (fallenAll.add(fp)) {
-                            collapseSingleBlock(level, fp);
-                        }
-                    }
-                }
-            }
-
-            // C) Cave Roof / Overhang Fracture: shooting any ceiling or overhang drops a jagged cluster!
+            if (fallenAll.size() >= spawnBudget) break;
             BlockPos roofSeed = findRoofSeed(level, center);
-            if (roofSeed != null && !fallenAll.contains(roofSeed)) {
-                if (shouldCaveRoofCollapse(level, roofSeed)) {
-                    List<BlockPos> roofCluster = gatherRoofCollapseCluster(level, roofSeed, 18);
-                    for (BlockPos fp : roofCluster) {
-                        if (fallenAll.add(fp)) {
-                            collapseSingleBlock(level, fp);
-                        }
+            if (roofSeed != null && !fallenAll.contains(roofSeed) && shouldCaveRoofCollapse(level, roofSeed)) {
+                List<BlockPos> roofCluster = gatherRoofCollapseCluster(level, roofSeed, Math.min(10, spawnBudget - fallenAll.size()));
+                for (BlockPos fp : roofCluster) {
+                    if (fallenAll.add(fp)) {
+                        collapseSingleBlock(level, fp);
                     }
                 }
             }
@@ -217,9 +217,9 @@ public final class CarvingEngine {
 
         if (!fallenAll.isEmpty()) {
             BlockPos first = fallenAll.iterator().next();
-            level.playSound(null, first, ModSounds.ROOF_COLLAPSE.get(), SoundSource.BLOCKS, 1.3F, 0.85F + level.random.nextFloat() * 0.25F);
+            level.playSound(null, first, ModSounds.ROOF_COLLAPSE.get(), SoundSource.BLOCKS, 1.15F, 0.85F + level.random.nextFloat() * 0.2F);
             ModNetwork.sendNear(level, new FxPacket(FxPacket.ROOF_COLLAPSE, 0, first.getX() + 0.5, first.getY(), first.getZ() + 0.5, fallenAll.size(), 0, 0),
-                    first.getX(), first.getY(), first.getZ(), 64);
+                    first.getX(), first.getY(), first.getZ(), 48);
         }
     }
 
@@ -242,37 +242,10 @@ public final class CarvingEngine {
         return !s.hasBlockEntity() && s.isSolid();
     }
 
-    private static List<BlockPos> findDetachedCluster(ServerLevel level, BlockPos start, int maxBlocks) {
-        List<BlockPos> cluster = new ArrayList<>();
-        Set<BlockPos> visited = new HashSet<>();
-        ArrayDeque<BlockPos> q = new ArrayDeque<>();
-        visited.add(start);
-        q.add(start);
-
-        while (!q.isEmpty()) {
-            BlockPos cur = q.poll();
-            cluster.add(cur);
-            if (cluster.size() > maxBlocks) return null;
-            if (cur.getY() <= level.getMinBuildHeight() + 2) return null;
-
-            for (Direction d : Direction.values()) {
-                BlockPos nb = cur.relative(d);
-                if (visited.contains(nb)) continue;
-                if (!isCollapsableSolid(level, nb)) continue;
-                if (level.getBlockEntity(nb) instanceof CarvedBlockEntity cbe && cbe.getSolidRatio() < 0.62F) {
-                    continue;
-                }
-                visited.add(nb);
-                q.add(nb);
-            }
-        }
-        return cluster;
-    }
-
     private static BlockPos findRoofSeed(ServerLevel level, BlockPos center) {
         for (int dy = 0; dy <= 2; dy++) {
             BlockPos p = center.above(dy);
-            if (isCollapsableSolid(level, p) && (level.getBlockState(p.below()).isAir() || level.getBlockState(p.below(2)).isAir())) {
+            if (isCollapsableSolid(level, p) && level.getBlockState(p.below()).canBeReplaced()) {
                 return p;
             }
         }
@@ -282,15 +255,13 @@ public final class CarvingEngine {
     private static boolean shouldCaveRoofCollapse(ServerLevel level, BlockPos roof) {
         int fractured = 0;
         int airBelow = 0;
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
                 BlockPos check = roof.offset(dx, 0, dz);
-                BlockState st = level.getBlockState(check);
-                if (st.getBlock() instanceof CarvedBlock) fractured++;
-                if (level.getBlockState(check.below()).isAir()) airBelow++;
+                if (level.getBlockState(check).getBlock() instanceof CarvedBlock) fractured++;
+                if (level.getBlockState(check.below()).canBeReplaced()) airBelow++;
             }
         }
-        // Any shot overhang/ceiling with >= 3 air blocks below and any carved fracture collapses!
         return airBelow >= 3 && fractured >= 1;
     }
 
@@ -304,14 +275,18 @@ public final class CarvingEngine {
         while (!q.isEmpty() && result.size() < maxBlocks) {
             BlockPos cur = q.poll();
             if (!isCollapsableSolid(level, cur)) continue;
+            // Only drop blocks that actually have open air below them (or rest directly on a dropped roof block!)
+            boolean airBelow = level.getBlockState(cur.below()).canBeReplaced() || result.contains(cur.below());
+            if (!airBelow) continue;
+
             if (Math.abs(cur.getX() - seed.getX()) > 2 || Math.abs(cur.getZ() - seed.getZ()) > 2) continue;
-            if (cur.getY() < seed.getY() - 1 || cur.getY() > seed.getY() + 2) continue;
+            if (cur.getY() < seed.getY() || cur.getY() > seed.getY() + 2) continue;
 
             result.add(cur);
             for (Direction d : Direction.values()) {
+                if (d == Direction.DOWN) continue;
                 BlockPos nb = cur.relative(d);
                 if (!visited.contains(nb) && isCollapsableSolid(level, nb)) {
-                    if (d == Direction.DOWN && isCollapsableSolid(level, nb.below(2))) continue;
                     visited.add(nb);
                     q.add(nb);
                 }
