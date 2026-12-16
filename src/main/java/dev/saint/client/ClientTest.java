@@ -219,6 +219,7 @@ final class ClientTest {
         for (int i = 0; i < 8; i++) then(2, () -> server(p -> dev.saint.story.Story.onKill(p, "drowned_fishman")));
         then(10, () -> check("eight kills advance the quest", p -> dev.saint.story.Journal.state(p, "c1_ghosts") == 1));
         then(5, () -> check("waypoints unlock when entering kingdoms", p -> dev.saint.story.Journal.waypoint(p, "capital") && dev.saint.story.Journal.waypoint(p, "docks")));
+    }
 
     static void tick() {
         if (!ON) return;
