@@ -310,6 +310,7 @@ class ObjBuilder:
         def idx(si, pi):
             return base_v + si * n_pts + (pi % n_pts)
 
+        face_start = len(self.faces)
         limit = n_pts if closed_ring else n_pts - 1
         for si in range(n_sec - 1):
             for pi in range(limit):
@@ -335,6 +336,30 @@ class ObjBuilder:
                         self.faces.append(((c_idx, c_idx), (b, b), (a, a)))
                     else:
                         self.faces.append(((c_idx, c_idx), (a, a), (b, b)))
+
+        # Ensure outward winding relative to this loft's centroid via signed flux
+        sub_verts = self.verts[base_v - 1:]
+        cx = sum(v[0] for v in sub_verts) / len(sub_verts)
+        cy = sum(v[1] for v in sub_verts) / len(sub_verts)
+        cz = sum(v[2] for v in sub_verts) / len(sub_verts)
+        flux = 0.0
+        for (v0, _), (v1, _), (v2, _) in self.faces[face_start:]:
+            p0 = self.verts[v0 - 1]
+            p1 = self.verts[v1 - 1]
+            p2 = self.verts[v2 - 1]
+            ux, uy, uz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+            vx, vy, vz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+            nx = uy * vz - uz * vy
+            ny = uz * vx - ux * vz
+            nz = ux * vy - uy * vx
+            fcx = (p0[0] + p1[0] + p2[0]) / 3.0 - cx
+            fcy = (p0[1] + p1[1] + p2[1]) / 3.0 - cy
+            fcz = (p0[2] + p1[2] + p2[2]) / 3.0 - cz
+            flux += fcx * nx + fcy * ny + fcz * nz
+        if flux < 0.0:
+            for fi in range(face_start, len(self.faces)):
+                f0, f1, f2 = self.faces[fi]
+                self.faces[fi] = (f0, f2, f1)
 
     def compute_smooth_normals(self):
         # Weld coincident vertices by rounded position for silky-smooth Gouraud shading across curved panels
