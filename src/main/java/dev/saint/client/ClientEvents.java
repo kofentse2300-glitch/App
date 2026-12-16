@@ -31,6 +31,7 @@ public final class ClientEvents {
     public static final KeyMapping SHADER = new KeyMapping("key.saintfrontier.shader", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.saintfrontier");
     public static final KeyMapping JOURNAL = new KeyMapping("key.saintfrontier.journal", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.saintfrontier");
 
+    public static final ModelLayerLocation FORM_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "form"), "main");
     public static final ModelLayerLocation NPC_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "npc"), "main");
     public static final ModelLayerLocation BIPED_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "biped"), "main");
     public static final ModelLayerLocation QUAD_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "quad"), "main");
@@ -42,11 +43,16 @@ public final class ClientEvents {
         public static void keys(RegisterKeyMappingsEvent e) {
             e.register(SHADER);
             e.register(JOURNAL);
+            e.register(ClientCombat.RUSH);
+            e.register(ClientCombat.STARFALL);
+            e.register(ClientCombat.VOLLEY);
+            e.register(ClientCombat.FORM);
         }
 
         @SubscribeEvent
         public static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
             e.registerLayerDefinition(NPC_LAYER, NpcModel::create);
+            e.registerLayerDefinition(FORM_LAYER, FormLayer::create);
             e.registerLayerDefinition(BIPED_LAYER, MonsterModels.Biped::create);
             e.registerLayerDefinition(QUAD_LAYER, MonsterModels.Quad::create);
             e.registerLayerDefinition(FLOAT_LAYER, MonsterModels.Floater::create);
@@ -55,7 +61,20 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
             e.registerEntityRenderer(Ents.NPC.get(), NpcRenderer::new);
+            e.registerEntityRenderer(Ents.SPIRE.get(), SpireRenderer::new);
             for (Kind k : Kind.values()) e.registerEntityRenderer(Ents.MON.get(k).get(), ctx -> new MonsterRenderer(ctx, k));
+        }
+
+        @SubscribeEvent
+        public static void addLayers(EntityRenderersEvent.AddLayers e) {
+            for (String skin : e.getSkins()) {
+                var r = e.getSkin(skin);
+                if (!(r instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer pr)) continue;
+                boolean slim = skin.equals("slim");
+                var model = new AnimPlayerModel(e.getEntityModels().bakeLayer(slim ? net.minecraft.client.model.geom.ModelLayers.PLAYER_SLIM : net.minecraft.client.model.geom.ModelLayers.PLAYER), slim);
+                swapModel(pr, model);
+                pr.addLayer(new FormLayer(pr, e.getEntityModels()));
+            }
         }
 
         @SubscribeEvent
@@ -96,6 +115,21 @@ public final class ClientEvents {
             Vec3 look = focus.add(0, 0.05, 0).subtract(at);
             e.setYaw((float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90);
             e.setPitch((float) -(Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
+        }
+    }
+
+    /** The renderer keeps its model in a protected field; swap in ours so poses can be laid over the vanilla animation. */
+    static void swapModel(net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> r, Object model) {
+        try {
+            for (var f : net.minecraft.client.renderer.entity.LivingEntityRenderer.class.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                if (!net.minecraft.client.model.EntityModel.class.isAssignableFrom(f.getType())) continue;
+                f.setAccessible(true);
+                f.set(r, model);
+                return;
+            }
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException(ex);
         }
     }
 

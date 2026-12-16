@@ -30,6 +30,8 @@ import java.util.function.Supplier;
 public final class Reg {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, SaintFrontier.ID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, SaintFrontier.ID);
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, SaintFrontier.ID);
+    public static final RegistryObject<net.minecraft.world.effect.MobEffect> BLEED = EFFECTS.register("bleeding", dev.saint.combat.Bleed::new);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SaintFrontier.ID);
     public static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraft.world.level.chunk.ChunkGenerator>> GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, SaintFrontier.ID);

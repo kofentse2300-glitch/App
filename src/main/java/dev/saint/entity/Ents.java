@@ -16,6 +16,9 @@ public final class Ents {
     public static final RegistryObject<EntityType<SfNpc>> NPC = TYPES.register("npc",
             () -> EntityType.Builder.<SfNpc>of(SfNpc::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10).build("npc"));
 
+    public static final RegistryObject<EntityType<SpireEntity>> SPIRE = TYPES.register("spire",
+            () -> EntityType.Builder.<SpireEntity>of(SpireEntity::new, MobCategory.MISC).sized(1.2f, 4f).clientTrackingRange(12).updateInterval(20).noSummon().fireImmune().build("spire"));
+
     public static final Map<Kind, RegistryObject<EntityType<SfMonster>>> MON = new EnumMap<>(Kind.class);
 
     static {

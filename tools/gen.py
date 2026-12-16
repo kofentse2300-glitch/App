@@ -475,12 +475,48 @@ def lang(allb):
             out[f"block.{ID}.{n}_slab"] = nice(n) + " Slab"
     out[f"item.{ID}.star_steel"] = "Star Steel"
     out["key.saintfrontier.journal"] = "Journal"
+    out["key.saintfrontier.rush"] = "Comet Rush"
+    out["key.saintfrontier.starfall"] = "Starfall Burst"
+    out["key.saintfrontier.volley"] = "Crescent Volley"
+    out["key.saintfrontier.form"] = "Transform"
+    out[f"effect.{ID}.bleeding"] = "Bleeding"
+    out[f"entity.{ID}.spire"] = "Diamond Spire"
     out[f"entity.{ID}.npc"] = "Villager"
     for m in ("drowned_fishman", "deep_husk", "frost_wolf", "snow_wyrmling", "stone_golem", "thorn_sprite", "rotwood_stalker", "ember_imp", "bone_oni", "haunt", "eldritch_eye", "void_crawler"):
         out[f"entity.{ID}.{m}"] = nice(m)
     for n in ITEM_ICONS:
         out[f"item.{ID}.{n}"] = nice(n)
     w(f"{A}/lang/en_us.json", out)
+
+
+def combat_textures():
+    import random
+    from PIL import Image, ImageDraw
+    ent = f"{A}/textures/entity"
+    os.makedirs(ent, exist_ok=True)
+    Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(f"{ent}/white.png")
+    rnd = random.Random(7)
+    pal = {"oni": ((120, 14, 18), (190, 40, 30), (240, 200, 160)),
+           "sea": ((14, 90, 120), (40, 190, 200), (200, 245, 250)),
+           "dragon": ((150, 80, 16), (232, 170, 40), (255, 236, 150))}
+    for name, (dark, mid, light) in pal.items():
+        im = Image.new("RGBA", (64, 64), mid + (255,))
+        d = ImageDraw.Draw(im)
+        for y in range(64):
+            k = y / 63
+            c = tuple(int(dark[i] + (mid[i] - dark[i]) * (1 - abs(k - 0.5) * 2)) for i in range(3))
+            d.line([(0, y), (63, y)], fill=c + (255,))
+        for _ in range(180):
+            x, y = rnd.randrange(64), rnd.randrange(64)
+            d.point((x, y), fill=(light if rnd.random() < 0.3 else dark) + (255,))
+        im.save(f"{ent}/form_{name}.png")
+    # bleeding icon (18x18)
+    ic = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ic)
+    d.polygon([(9, 2), (14, 10), (13, 14), (9, 16), (5, 14), (4, 10)], fill=(168, 8, 14, 255), outline=(70, 0, 4, 255))
+    d.ellipse([6, 8, 8, 11], fill=(255, 150, 150, 255))
+    os.makedirs(f"{A}/textures/mob_effect", exist_ok=True)
+    ic.save(f"{A}/textures/mob_effect/bleeding.png")
 
 
 if __name__ == "__main__":
@@ -492,4 +528,5 @@ if __name__ == "__main__":
     lang(allb)
     import entities
     entities.all_entities()
+    combat_textures()
     print("ok")

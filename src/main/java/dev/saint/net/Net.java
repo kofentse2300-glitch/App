@@ -35,8 +35,19 @@ public final class Net {
     public record Toast(String title, String sub, int kind) {
     }
 
+    /** client to server: one thing the player wants to do (see Combat.A_*) */
+    public record Act(int kind) {
+    }
+
+    /** server to client: something happened to a player (see Combat.N_*) */
+    public record Anim(int entity, int kind, int arg) {
+    }
+
+    public record HudSync(int[] cd, int form, int formLeft, int formCd, int chain, int unlocked, int combo, boolean blade) {
+    }
+
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(SaintFrontier.ID, "main"), () -> "2", "2"::equals, "2"::equals);
+            new ResourceLocation(SaintFrontier.ID, "main"), () -> "3", "3"::equals, "3"::equals);
 
     public static void register() {
         CHANNEL.messageBuilder(Dialogue.class, 0, NetworkDirection.PLAY_TO_CLIENT)
@@ -106,6 +117,41 @@ public final class Net {
                 })
                 .decoder(b -> new Toast(b.readUtf(), b.readUtf(), b.readVarInt()))
                 .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.ClientState.toast(m)))
+                .add();
+        CHANNEL.messageBuilder(Act.class, 5, NetworkDirection.PLAY_TO_SERVER)
+                .encoder((m, b) -> b.writeVarInt(m.kind()))
+                .decoder(b -> new Act(b.readVarInt()))
+                .consumerMainThread((m, ctx) -> {
+                    ServerPlayer p = ctx.get().getSender();
+                    if (p != null) dev.saint.combat.Combat.act(p, m.kind());
+                })
+                .add();
+        CHANNEL.messageBuilder(Anim.class, 6, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> {
+                    b.writeVarInt(m.entity());
+                    b.writeVarInt(m.kind());
+                    b.writeVarInt(m.arg());
+                })
+                .decoder(b -> new Anim(b.readVarInt(), b.readVarInt(), b.readVarInt()))
+                .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.Anims.on(m)))
+                .add();
+        CHANNEL.messageBuilder(HudSync.class, 7, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> {
+                    for (int i = 0; i < 5; i++) b.writeVarInt(m.cd()[i]);
+                    b.writeVarInt(m.form());
+                    b.writeVarInt(m.formLeft());
+                    b.writeVarInt(m.formCd());
+                    b.writeVarInt(m.chain());
+                    b.writeVarInt(m.unlocked());
+                    b.writeVarInt(m.combo());
+                    b.writeBoolean(m.blade());
+                })
+                .decoder(b -> {
+                    int[] cd = new int[5];
+                    for (int i = 0; i < 5; i++) cd[i] = b.readVarInt();
+                    return new HudSync(cd, b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean());
+                })
+                .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.ClientCombat.hudSync(m)))
                 .add();
     }
 

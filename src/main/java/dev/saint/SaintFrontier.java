@@ -24,6 +24,7 @@ public class SaintFrontier {
         Reg.BLOCKS.register(bus);
         Reg.ITEMS.register(bus);
         Reg.TABS.register(bus);
+        Reg.EFFECTS.register(bus);
         Reg.GENERATORS.register(bus);
         Reg.BIOME_SOURCES.register(bus);
         Ents.TYPES.register(bus);
@@ -32,5 +33,6 @@ public class SaintFrontier {
         MinecraftForge.EVENT_BUS.register(Director.class);
         MinecraftForge.EVENT_BUS.register(SfCommands.class);
         MinecraftForge.EVENT_BUS.register(SelfTest.class);
+        MinecraftForge.EVENT_BUS.register(dev.saint.combat.Combat.class);
     }
 }

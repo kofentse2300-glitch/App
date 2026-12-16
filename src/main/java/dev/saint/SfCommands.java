@@ -86,6 +86,11 @@ public final class SfCommands {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     Shop.give(p, "saintfrontier:gold_coin", com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "n"));
                     return 1;
-                }))));
+                })))
+                .then(Commands.literal("forms").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    for (String f : new String[]{"form_oni_fury", "form_sea_beast", "form_dragon_born", "got_gauntlet"}) dev.saint.story.Journal.setFlag(p, f);
+                    return say(c.getSource(), "All three transformations unlocked. Press C.");
+                })));
     }
 }
