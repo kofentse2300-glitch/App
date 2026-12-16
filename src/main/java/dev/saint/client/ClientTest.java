@@ -329,7 +329,7 @@ final class ClientTest {
             var pl = Minecraft.getInstance().player;
             double d = Math.hypot(pl.getX() - mark[0], pl.getZ() - mark[1]);
             LogManager.getLogger().info("CLIENTTEST dash distance {}", d);
-            return d > 2.8 && d < 5.2;
+            return d > 2.8 && d < 4.2;
         }));
         then(1, () -> Minecraft.getInstance().options.keyShift.setDown(false));
         // wall climbing

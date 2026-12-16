@@ -113,9 +113,9 @@ public final class ClientCombat {
             var pl = e.getEntity();
             Vec3 before = pl.position();
             Vec3 v = pl.getDeltaMovement();
-            pl.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(dashDir.x * 0.875, 0, dashDir.z * 0.875));
-            pl.setDeltaMovement(dashDir.x * 0.2, pl.onGround() ? 0.0 : Math.max(v.y, -0.2), dashDir.z * 0.2);
-            org.apache.logging.log4j.LogManager.getLogger().info("CLIENTTEST dash push {} -> {} collided {} effects {}", before, pl.position(), pl.horizontalCollision, pl.getActiveEffects());
+            pl.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(dashDir.x * 0.8, 0, dashDir.z * 0.8));
+            double rest = dashTicks == 0 ? 0.15 : 0.0;
+            pl.setDeltaMovement(dashDir.x * rest, pl.onGround() ? 0.0 : Math.max(v.y, -0.2), dashDir.z * rest);
         }
     }
 
