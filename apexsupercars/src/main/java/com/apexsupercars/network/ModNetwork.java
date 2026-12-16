@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ApexSupercarsMod.MODID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -18,6 +18,7 @@ public final class ModNetwork {
         CHANNEL.registerMessage(id++, CarInputPacket.class, CarInputPacket::encode, CarInputPacket::decode, CarInputPacket::handle);
         CHANNEL.registerMessage(id++, MobFlattenPacket.class, MobFlattenPacket::encode, MobFlattenPacket::decode, MobFlattenPacket::handle);
         CHANNEL.registerMessage(id++, CheatActionPacket.class, CheatActionPacket::encode, CheatActionPacket::decode, CheatActionPacket::handle);
+        CHANNEL.registerMessage(id++, DismountCarPacket.class, DismountCarPacket::encode, DismountCarPacket::decode, DismountCarPacket::handle);
     }
 
     public static void sendFlatten(ServerLevel level, int entityId, int durationTicks, double x, double y, double z) {

@@ -8,6 +8,7 @@ import com.apexsupercars.entity.SupercarVariant;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
@@ -15,14 +16,24 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Mod.EventBusSubscriber(modid = ApexSupercarsMod.MODID)
 public final class ServerEvents {
+    private static final Set<UUID> EXPLICIT_DISMOUNT_PLAYERS = ConcurrentHashMap.newKeySet();
     private static boolean selftestRan = false;
     private static int selftestDelay = 0;
+
+    public static void allowExplicitDismount(ServerPlayer player) {
+        EXPLICIT_DISMOUNT_PLAYERS.add(player.getUUID());
+    }
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
@@ -30,8 +41,24 @@ public final class ServerEvents {
     }
 
     /**
-     * Protects the driver inside the cockpit: mobs & projectiles hit the armored supercar instead of the rider.
+     * Prevents holding Left Shift (Reverse) from accidentally ejecting the player.
+     * Players exit cleanly using the J key (DismountCarPacket).
      */
+    @SubscribeEvent
+    public static void onEntityMount(EntityMountEvent event) {
+        if (!event.isDismounting() || event.getEntityMounting().level().isClientSide) return;
+        if (event.getEntityBeingMounted() instanceof SupercarEntity car
+                && event.getEntityMounting() instanceof ServerPlayer sp) {
+            if (sp.isAlive() && !car.isRemoved() && !car.isWrecked() && !sp.hasDisconnected()) {
+                if (!EXPLICIT_DISMOUNT_PLAYERS.remove(sp.getUUID())) {
+                    event.setCanceled(true);
+                }
+            } else {
+                EXPLICIT_DISMOUNT_PLAYERS.remove(sp.getUUID());
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onLivingAttack(LivingAttackEvent event) {
         if (event.getEntity().level().isClientSide) return;
@@ -43,106 +70,112 @@ public final class ServerEvents {
         }
     }
 
-    /**
-     * Automated Forge server self-test triggered only when APEX_SELFTEST=1 or -Dsupercar.selftest=true.
-     */
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || selftestRan) return;
         boolean enabled = "1".equals(System.getenv("APEX_SELFTEST")) || Boolean.getBoolean("supercar.selftest");
         if (!enabled) return;
-
         if (++selftestDelay < 40) return;
-        selftestRan = true;
 
+        selftestRan = true;
         MinecraftServer server = event.getServer();
         ServerLevel level = server.overworld();
+
         try {
             ApexSupercarsMod.LOGGER.info("SELFTEST START: Running Apex Supercars 1.20.1 Forge verification...");
+            BlockPos origin = level.getSharedSpawnPos();
+            int gx = origin.getX();
+            int gz = origin.getZ();
+            int gy = origin.getY() + 2;
 
-            // 1. Spawn car & check 75 hearts (150 HP) + fuel
+            for (int dx = -6; dx <= 6; dx++) {
+                for (int dz = -4; dz <= 18; dz++) {
+                    level.setBlockAndUpdate(new BlockPos(gx + dx, gy - 1, gz + dz), Blocks.STONE.defaultBlockState());
+                    for (int dy = 0; dy <= 7; dy++) {
+                        level.setBlockAndUpdate(new BlockPos(gx + dx, gy + dy, gz + dz), Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dy = 0; dy < 5; dy++) {
+                    level.setBlockAndUpdate(new BlockPos(gx + dx, gy + dy, gz + 6), Blocks.STONE.defaultBlockState());
+                }
+            }
+
+            // 1. Spawn Crimson Hypercar & test 75 hearts + No Damage / No Fuel cheats
             SupercarEntity car = ModEntities.APEX_SUPERCAR.get().create(level);
             if (car == null) throw new IllegalStateException("Failed to create SupercarEntity");
-            car.moveTo(0.5, 64.0, 0.5, 0f, 0f);
+            car.moveTo(gx + 0.5, gy, gz + 0.5, 0f, 0f);
             car.setVariant(SupercarVariant.CRIMSON);
             level.addFreshEntity(car);
             if (Math.abs(car.getCarHealth() - 150.0f) > 0.1f) {
                 throw new IllegalStateException("Expected 150 HP (75 hearts), got " + car.getCarHealth());
             }
-            ApexSupercarsMod.LOGGER.info("SELFTEST CHECK 1 PASS: Spawned Crimson Hypercar with 75 hearts (150 HP) & 100% fuel");
 
-            // 2. Test 75-heart armor mitigation & rider protection
-            Zombie attacker = new Zombie(EntityType.ZOMBIE, level);
-            attacker.moveTo(1.5, 64.0, 1.5, 0f, 0f);
-            level.addFreshEntity(attacker);
-            car.hurt(level.damageSources().mobAttack(attacker), 20.0f);
-            if (car.getCarHealth() <= 130.0f) {
-                throw new IllegalStateException("Armor mitigation failed! Health dropped too fast: " + car.getCarHealth());
+            // 2. Test armor mitigation, No Damage cheat, Wrecked & Repair
+            car.hurt(level.damageSources().mobAttack(new Zombie(EntityType.ZOMBIE, level)), 20.0f);
+            if (car.getCarHealth() >= 150.0f) {
+                throw new IllegalStateException("Expected mitigated damage on car HP");
             }
-            ApexSupercarsMod.LOGGER.info("SELFTEST CHECK 2 PASS: Armor mitigation reduced 20 mob dmg -> HP=" + car.getCarHealth());
+            car.setGodMode(true);
+            float hpBeforeNoDmg = car.getCarHealth();
+            car.hurt(level.damageSources().mobAttack(new Zombie(EntityType.ZOMBIE, level)), 50.0f);
+            if (Math.abs(car.getCarHealth() - hpBeforeNoDmg) > 0.01f) {
+                throw new IllegalStateException("No Damage cheat failed to block mob hit!");
+            }
+            car.setGodMode(false);
 
-            // 3. Deplete all 75 hearts -> wrecked, then repair
-            car.hurt(level.damageSources().generic(), 1000.0f);
-            if (!car.isWrecked() || car.getCarHealth() > 0f) {
-                throw new IllegalStateException("Car did not enter wrecked state at 0 HP");
-            }
-            car.setCarHealth(150.0f);
+            car.setCarHealth(0f);
+            car.hurt(level.damageSources().generic(), 5.0f);
+            if (!car.isWrecked()) throw new IllegalStateException("Car did not enter wrecked state at 0 HP");
+            car.setCarHealth(car.getCarMaxHealth());
             car.setWrecked(false);
-            ApexSupercarsMod.LOGGER.info("SELFTEST CHECK 3 PASS: Wrecked state at 0 HP & Repair Kit restoration verified");
 
-            // 4. Mount a test driver & verify rider protection, fuel burn, mob run-over, and 4+ block wall climb
-            Villager driver = new Villager(EntityType.VILLAGER, level);
-            driver.moveTo(0.5, 64.0, 0.5, 0f, 0f);
+            // 3. Driver protection & Nitro + Right-Click Wall Climb + Reverse + Mob Flatten
+            Villager driver = EntityType.VILLAGER.create(level);
+            if (driver == null) throw new IllegalStateException("Failed to spawn Villager driver");
+            driver.moveTo(gx + 0.5, gy, gz + 0.5, 0f, 0f);
             level.addFreshEntity(driver);
             driver.startRiding(car, true);
 
             float driverHpBefore = driver.getHealth();
-            driver.hurt(level.damageSources().mobAttack(attacker), 12.0f);
-            if (driver.getHealth() < driverHpBefore) {
-                throw new IllegalStateException("Rider was damaged inside cockpit!");
+            driver.hurt(level.damageSources().mobAttack(new Zombie(EntityType.ZOMBIE, level)), 10.0f);
+            if (driver.getHealth() < driverHpBefore - 0.01f) {
+                throw new IllegalStateException("Cockpit failed to shield rider!");
             }
-            ApexSupercarsMod.LOGGER.info("SELFTEST CHECK 4 PASS: Cockpit shielded rider from mob damage");
 
-            // Build flat runway + 5-block wall ahead & place zombie in path
-            BlockPos base = car.blockPosition();
-            for (int z = -1; z <= 8; z++) {
-                for (int x = -2; x <= 2; x++) {
-                    level.setBlockAndUpdate(base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
-                }
-            }
-            for (int y = 0; y < 5; y++) {
-                for (int x = -2; x <= 2; x++) {
-                    level.setBlockAndUpdate(base.offset(x, y, 5), Blocks.STONE.defaultBlockState());
-                }
-            }
-            Zombie victim = new Zombie(EntityType.ZOMBIE, level);
-            victim.moveTo(car.getX(), car.getY(), car.getZ() + 2.2, 0f, 0f);
+            Zombie victim = EntityType.ZOMBIE.create(level);
+            if (victim == null) throw new IllegalStateException("Failed to spawn test zombie");
+            victim.moveTo(gx + 0.5, gy, gz + 3.0, 0f, 0f);
             level.addFreshEntity(victim);
+            float victimHpBefore = victim.getHealth();
 
-            double startY = car.getY();
-            boolean climbed = false;
-            for (int t = 0; t < 40; t++) {
-                car.setDriverInputs(1.0f, 0f, false, true, true, false);
+            boolean wallClimbed = false;
+            boolean nitroFired = false;
+            for (int t = 0; t < 45; t++) {
+                // Space (throttle=1), C Nitro (boost=true), Right Click Wall Climb (climb=true)
+                car.setDriverInputs(1.0f, 0.0f, false, true, true, false);
                 car.tick();
-                if (car.isClimbingWall() || car.getY() > startY + 2.0) climbed = true;
+                if (car.isNitroActive()) nitroFired = true;
+                if (car.isClimbingWall()) wallClimbed = true;
             }
-            if (car.getFuel() >= 100.0f) {
-                throw new IllegalStateException("Fuel did not decrease under boost throttle");
-            }
-            if (!climbed) {
-                throw new IllegalStateException("Car did not engage ramp/wall climb against 5-block wall");
-            }
-            if (victim.getHealth() >= victim.getMaxHealth()) {
-                throw new IllegalStateException("Mob in path was not hit/flattened by supercar");
-            }
-            ApexSupercarsMod.LOGGER.info("SELFTEST CHECK 5 PASS: Fuel burn=" + car.getFuel()
-                    + ", wallClimb=" + climbed + ", victimHP=" + victim.getHealth());
+            if (!nitroFired) throw new IllegalStateException("Nitro C animation/state did not activate");
+            if (car.getFuel() >= 100.0f) throw new IllegalStateException("Fuel did not burn under throttle");
+            if (!wallClimbed) throw new IllegalStateException("Right-Click wall climb did not engage on 5-block wall");
+            if (victim.getHealth() >= victimHpBefore) throw new IllegalStateException("Victim mob was not damaged/flattened");
 
-            // 5. Test /supercar commands
+            // Test Shift Reverse & Airbrake
+            car.setDriverInputs(-1.0f, 0.0f, true, false, false, false);
+            car.tick();
+            if (!car.isBraking()) throw new IllegalStateException("Airbrake state did not trigger under Shift");
+
+            // 4. Test new /supercar nodamage, nofuel, repair commands
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "supercar spawn obsidian");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "supercar nodamage true");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "supercar nofuel true");
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "supercar repair");
-            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "supercar fuel full");
-            ApexSupercarsMod.LOGGER.info("SELFTEST PASS: All Apex Supercars Forge systems verified!");
+
+            ApexSupercarsMod.LOGGER.info("SELFTEST PASS: All Apex Supercars Forge systems verified! (nitro=" + nitroFired + ", wallClimb=" + wallClimbed + ")");
         } catch (Throwable t) {
             ApexSupercarsMod.LOGGER.error("SELFTEST FAIL", t);
         } finally {

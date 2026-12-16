@@ -4,6 +4,7 @@ import com.apexsupercars.ApexSupercarsMod;
 import com.apexsupercars.ModConfig;
 import com.apexsupercars.entity.SupercarEntity;
 import com.apexsupercars.network.CarInputPacket;
+import com.apexsupercars.network.DismountCarPacket;
 import com.apexsupercars.network.ModNetwork;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
@@ -17,6 +18,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -42,6 +45,31 @@ public final class ClientForgeEvents {
 
     private ClientForgeEvents() {}
 
+    /**
+     * Suppress vanilla Shift sneak-dismount & Space jump while inside a supercar so
+     * Space = Drive, Shift = Reverse/Brake, and J = Exit Car.
+     */
+    @SubscribeEvent
+    public static void onMovementInputUpdate(MovementInputUpdateEvent event) {
+        if (event.getEntity().getVehicle() instanceof SupercarEntity) {
+            event.getInput().shiftKeyDown = false;
+            event.getInput().jumping = false;
+        }
+    }
+
+    /**
+     * While seated inside the supercar, Right Click triggers 4+ block Wall Climb
+     * instead of swinging held items or interacting with world blocks.
+     */
+    @SubscribeEvent
+    public static void onInteractionTriggered(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getVehicle() instanceof SupercarEntity && event.isUseItem()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+        }
+    }
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
@@ -54,7 +82,7 @@ public final class ClientForgeEvents {
             boolean next = !ModConfig.CLIENT.windEffectEnabled.get();
             ModConfig.CLIENT.windEffectEnabled.set(next);
             if (mc.player != null) {
-                mc.player.displayClientMessage(Component.literal("Corner Wind FX: " + (next ? "ON" : "OFF")), true);
+                mc.player.displayClientMessage(Component.literal("Corner Wind Streaks [R]: " + (next ? "ON" : "OFF")), true);
             }
         }
 
@@ -64,21 +92,30 @@ public final class ClientForgeEvents {
             }
         }
 
+        while (ClientModEvents.KEY_EXIT_CAR.consumeClick()) {
+            if (mc.player != null && mc.player.getVehicle() instanceof SupercarEntity) {
+                ModNetwork.CHANNEL.sendToServer(new DismountCarPacket());
+            }
+        }
+
         if (mc.player != null && mc.player.getVehicle() instanceof SupercarEntity car && car.getControllingPassenger() == mc.player) {
+            boolean driveHeld = ClientModEvents.KEY_DRIVE.isDown() || mc.options.keyJump.isDown();
+            boolean reverseHeld = ClientModEvents.KEY_REVERSE.isDown() || mc.options.keyShift.isDown();
+
             float throttle = 0f;
-            if (mc.options.keyUp.isDown()) throttle += 1f;
-            if (mc.options.keyDown.isDown()) throttle -= 1f;
+            if (driveHeld) throttle += 1f;
+            if (reverseHeld) throttle -= 1f;
 
             float steer = 0f;
             if (mc.options.keyLeft.isDown()) steer += 1f;
             if (mc.options.keyRight.isDown()) steer -= 1f;
 
-            boolean boost = mc.options.keySprint.isDown() || ClientModEvents.KEY_BOOST.isDown();
-            boolean climb = mc.options.keyJump.isDown();
-            boolean brake = throttle < 0f && car.getSpeed() > 0.25f;
+            boolean nitro = ClientModEvents.KEY_NITRO.isDown();
+            boolean climb = mc.options.keyUse.isDown(); // Right Click engages vertical wall climb
+            boolean brake = reverseHeld && car.getSpeed() > 0.25f;
             boolean horn = ClientModEvents.KEY_HORN.isDown();
 
-            ModNetwork.CHANNEL.sendToServer(new CarInputPacket(throttle, steer, brake, boost, climb, horn));
+            ModNetwork.CHANNEL.sendToServer(new CarInputPacket(throttle, steer, brake, nitro, climb, horn));
         } else {
             chaseInit = false;
         }
@@ -105,14 +142,12 @@ public final class ClientForgeEvents {
     public static void onComputeFov(ComputeFovModifierEvent event) {
         if (event.getPlayer().getVehicle() instanceof SupercarEntity car) {
             float absSpd = Math.abs(car.getSpeed());
-            float boostFov = 1.0f + Mth.clamp(absSpd - 0.5f, 0f, 3.0f) * 0.065f;
+            float nitroExtra = car.isNitroActive() ? 0.08f : 0f;
+            float boostFov = 1.0f + Mth.clamp(absSpd - 0.5f, 0f, 3.0f) * 0.065f + nitroExtra;
             event.setNewFovModifier(event.getNewFovModifier() * boostFov);
         }
     }
 
-    /**
-     * Third-person catch-up chase camera with velocity lag, speed pull-back, and wall collision clip.
-     */
     @SubscribeEvent
     public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
@@ -126,7 +161,6 @@ public final class ClientForgeEvents {
         float pt = (float) event.getPartialTick();
 
         if (!cam.isDetached()) {
-            // First-person cockpit: subtle engine/speed camera feel & car roll alignment
             event.setRoll(car.getCarRoll() * 0.25f);
             chaseInit = false;
             return;
@@ -148,29 +182,24 @@ public final class ClientForgeEvents {
             chaseInit = true;
         }
 
-        // Smoothly catch up camera yaw & position behind the accelerating supercar
         float lag = ModConfig.CLIENT.cameraChaseLag.get().floatValue();
         float yawDiff = Mth.wrapDegrees(carYaw - chaseCamYaw);
         chaseCamYaw = Mth.wrapDegrees(chaseCamYaw + yawDiff * Math.min(0.45f, lag * 0.75f));
 
-        double dynamicDist = ModConfig.CLIENT.cameraChaseDistance.get() + Math.min(2.6, absSpd * 0.72);
+        double dynamicDist = ModConfig.CLIENT.cameraChaseDistance.get() + Math.min(2.6, absSpd * 0.72) + (car.isNitroActive() ? 0.55 : 0.0);
         double pitchDeg = Mth.clamp(event.getPitch(), -20f, 55f);
         double yawRad = Math.toRadians(chaseCamYaw);
         double pitchRad = Math.toRadians(pitchDeg);
 
-        // Look direction of camera: (-sin(yaw)*cos(pitch), -sin(pitch), cos(yaw)*cos(pitch))
-        double dirX = -Math.sin(yawRad) * Math.cos(pitchRad);
-        double dirY = -Math.sin(pitchRad);
-        double dirZ = Math.cos(yawRad) * Math.cos(pitchRad);
+        double horizDist = dynamicDist * Math.cos(pitchRad);
+        double vertOffset = 1.65 + dynamicDist * Math.sin(pitchRad) + (car.isClimbingWall() ? 1.2 : 0.0);
 
-        Vec3 anchor = carPos.add(0.0, 1.45, 0.0);
-        Vec3 desiredPos = anchor.subtract(dirX * dynamicDist, dirY * dynamicDist - 0.35, dirZ * dynamicDist);
+        Vec3 anchor = carPos.add(0, 1.15, 0);
+        Vec3 desiredPos = anchor.add(Math.sin(yawRad) * horizDist, vertOffset - 1.15, -Math.cos(yawRad) * horizDist);
 
-        // Catch-up spring lerp
         double catchRate = Mth.clamp(lag + absSpd * 0.04, 0.08, 0.42);
         chaseCamPos = chaseCamPos.lerp(desiredPos, catchRate);
 
-        // Prevent clipping inside blocks
         HitResult hit = mc.level.clip(new ClipContext(anchor, chaseCamPos, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, car));
         Vec3 finalPos = hit.getType() == HitResult.Type.MISS ? chaseCamPos : hit.getLocation().lerp(anchor, 0.15);
 
@@ -208,9 +237,6 @@ public final class ClientForgeEvents {
         }
     }
 
-    /**
-     * Renders mobs run over by the supercar flattened on the ground!
-     */
     @SubscribeEvent
     public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
         int id = event.getEntity().getId();

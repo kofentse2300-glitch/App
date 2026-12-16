@@ -409,33 +409,30 @@ class ObjBuilder:
 def build_supercar_meshes():
     # Note: In our car local space:
     # +Z = Front (+2.35), -Z = Rear (-2.30), +Y = Up, +X = Left, -X = Right
-    # 1. CHASSIS BODY (sculpted low-slung hypercar shell with flared wheel arches & curved hood)
+    # 1. CHASSIS BODY (sculpted low-slung hypercar shell with recessed cabin well & curved fenders)
     body = ObjBuilder()
-    # Cross-section stations along Z from rear (-2.24) to front (+2.28)
     z_stations = [
         -2.22, -2.02, -1.75, -1.42, -1.05, -0.60, -0.15, 0.35, 0.85, 1.25, 1.55, 1.85, 2.12, 2.28
     ]
     # Profile parameters at each Z: (half_width, deck_y, fender_peak_y, sill_y, belt_x_ratio)
     profiles = [
-        (0.90, 0.78, 0.84, 0.32, 0.92),  # -2.22 rear tail
-        (1.06, 0.82, 0.92, 0.24, 0.94),  # -2.02 rear deck
-        (1.14, 0.86, 0.98, 0.22, 0.96),  # -1.75 rear haunch
-        (1.16, 0.88, 1.00, 0.30, 0.96),  # -1.42 rear wheel arch peak
+        (0.94, 0.78, 0.84, 0.32, 0.92),  # -2.22 rear tail
+        (1.08, 0.82, 0.92, 0.24, 0.94),  # -2.02 rear deck
+        (1.16, 0.86, 0.98, 0.22, 0.96),  # -1.75 rear haunch
+        (1.18, 0.88, 1.00, 0.30, 0.96),  # -1.42 rear wheel arch peak
         (1.10, 0.84, 0.93, 0.22, 0.92),  # -1.05 rear intake flare
-        (1.02, 0.76, 0.82, 0.19, 0.88),  # -0.60 sculpted waist
-        (1.00, 0.73, 0.78, 0.19, 0.86),  # -0.15 mid-door undercut
-        (1.02, 0.74, 0.80, 0.19, 0.88),  # +0.35 A-pillar base
-        (1.06, 0.72, 0.82, 0.20, 0.92),  # +0.85 front fender rise
-        (1.10, 0.66, 0.83, 0.26, 0.94),  # +1.25 front arch
-        (1.08, 0.56, 0.76, 0.28, 0.94),  # +1.55 front wheel arch drop
-        (0.96, 0.44, 0.60, 0.20, 0.90),  # +1.85 nose dive
-        (0.76, 0.32, 0.42, 0.17, 0.84),  # +2.12 front tip taper
-        (0.46, 0.24, 0.27, 0.16, 0.70),  # +2.28 pointed apex nose
+        (1.02, 0.72, 0.82, 0.19, 0.88),  # -0.60 sculpted waist
+        (1.00, 0.56, 0.78, 0.19, 0.86),  # -0.15 recessed cabin tub
+        (1.02, 0.58, 0.80, 0.19, 0.88),  # +0.35 recessed cowl tub
+        (1.08, 0.69, 0.84, 0.20, 0.92),  # +0.85 front fender rise
+        (1.14, 0.66, 0.86, 0.28, 0.95),  # +1.25 front arch
+        (1.12, 0.56, 0.80, 0.28, 0.95),  # +1.55 front wheel arch drop
+        (0.98, 0.44, 0.62, 0.20, 0.90),  # +1.85 nose dive
+        (0.78, 0.32, 0.44, 0.17, 0.84),  # +2.12 front tip taper
+        (0.48, 0.24, 0.28, 0.16, 0.70),  # +2.28 pointed apex nose
     ]
-    # Build smooth 16-point closed loop cross-section per Z station
     sections = []
     for z, (hw, dy, fy, sy, bx) in zip(z_stations, profiles):
-        # Points go clockwise around cross-section looking from +Z (top-center -> left fender -> left sill -> underbody -> right sill -> right fender -> top-center)
         pts = [
             (0.0,         dy,              z),
             (hw * 0.36,   dy + 0.02,       z),
@@ -458,9 +455,8 @@ def build_supercar_meshes():
     body.loft_sections(sections, u_range=(0.04, 0.46), v_range=(0.04, 0.46), closed_ring=True, cap_ends=True)
     body.save(MODEL_DIR / "chassis_body.obj")
 
-    # 2. AERO CARBON (Front splitter, side aero skirts/blades, giant swan-neck GT wing, rear diffuser)
+    # 2. FIXED AERO CARBON (Front splitter, side skirts, rear diffuser, wing pylons - wing airfoil itself is separate!)
     aero = ObjBuilder()
-    # Front carbon splitter
     splitter_secs = [
         [(-0.78, 0.15, 2.02), (0.78, 0.15, 2.02), (0.82, 0.11, 2.02), (-0.82, 0.11, 2.02)],
         [(-0.62, 0.16, 2.26), (0.62, 0.16, 2.26), (0.65, 0.11, 2.26), (-0.65, 0.11, 2.26)],
@@ -468,7 +464,6 @@ def build_supercar_meshes():
     ]
     aero.loft_sections(splitter_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
 
-    # Side aero skirts + intake blades (left & right)
     for side in (1.0, -1.0):
         blade = [
             [(side * 0.96, 0.14, -1.05), (side * 1.12, 0.15, -1.05), (side * 1.14, 0.24, -1.05), (side * 1.00, 0.24, -1.05)],
@@ -476,21 +471,33 @@ def build_supercar_meshes():
             [(side * 0.96, 0.14,  0.90), (side * 1.10, 0.15,  0.90), (side * 1.10, 0.24,  0.90), (side * 0.98, 0.24,  0.90)],
         ]
         aero.loft_sections(blade, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
-        # Sculpted diagonal intake fin
         fin = [
             [(side * 0.96, 0.28, -0.55), (side * 1.13, 0.30, -0.55), (side * 1.15, 0.72, -0.78), (side * 0.96, 0.70, -0.78)],
             [(side * 0.96, 0.28, -0.45), (side * 1.11, 0.30, -0.45), (side * 1.13, 0.72, -0.68), (side * 0.96, 0.70, -0.68)],
         ]
         aero.loft_sections(fin, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+        pylon = [
+            [(side * 0.36, 0.84, -1.78), (side * 0.41, 0.84, -1.78), (side * 0.41, 0.84, -2.08), (side * 0.36, 0.84, -2.08)],
+            [(side * 0.36, 1.25, -1.94), (side * 0.41, 1.25, -1.94), (side * 0.41, 1.25, -2.14), (side * 0.36, 1.25, -2.14)],
+        ]
+        aero.loft_sections(pylon, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
 
-    # Massive curved swan-neck rear GT wing
-    wing_span_x = [-1.18, -0.85, -0.42, 0.0, 0.42, 0.85, 1.18]
+    # Rear diffuser fins
+    for dx in (-0.54, -0.30, 0.0, 0.30, 0.54):
+        dfin = [
+            [(dx - 0.025, 0.14, -2.26), (dx + 0.025, 0.14, -2.26), (dx + 0.025, 0.34, -2.22), (dx - 0.025, 0.34, -2.22)],
+            [(dx - 0.025, 0.14, -1.92), (dx + 0.025, 0.14, -1.92), (dx + 0.025, 0.24, -1.92), (dx - 0.025, 0.24, -1.92)],
+        ]
+        aero.loft_sections(dfin, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+    aero.save(MODEL_DIR / "aero_carbon.obj")
+
+    # 2B. ACTIVE SWAN-NECK REAR WING (Pivoted at 0, 1.25, -2.02 for DRS & Airbrake animations!)
+    rw = ObjBuilder()
+    wing_x = [-1.18, -0.85, -0.42, 0.0, 0.42, 0.85, 1.18]
     wing_secs = []
-    for wx in wing_span_x:
-        # Dihedral arch & swept-back tips
-        arch_y = 1.24 + 0.05 * math.cos(wx * 1.2)
-        sweep_z = -2.02 - 0.14 * (abs(wx) / 1.18) ** 1.6
-        # Airfoil chord
+    for wx in wing_x:
+        arch_y = 0.05 * math.cos(wx * 1.2)
+        sweep_z = -0.14 * (abs(wx) / 1.18) ** 1.6
         wing_secs.append([
             (wx, arch_y + 0.02, sweep_z + 0.22),
             (wx, arch_y + 0.05, sweep_z),
@@ -499,82 +506,79 @@ def build_supercar_meshes():
             (wx, arch_y + 0.01, sweep_z),
             (wx, arch_y - 0.01, sweep_z + 0.20),
         ])
-    aero.loft_sections(wing_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.48), closed_ring=True, cap_ends=True)
-
-    # Twin swan-neck wing pylons & endplates
+    rw.loft_sections(wing_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.48), closed_ring=True, cap_ends=True)
     for side in (-1.0, 1.0):
-        px_off = side * 0.38
-        pylon = [
-            [(px_off - 0.03, 0.84, -1.78), (px_off + 0.03, 0.84, -1.78), (px_off + 0.03, 0.84, -2.08), (px_off - 0.03, 0.84, -2.08)],
-            [(px_off - 0.025, 1.28, -1.94), (px_off + 0.025, 1.28, -1.94), (px_off + 0.025, 1.28, -2.14), (px_off - 0.025, 1.28, -2.14)],
+        endplate = [
+            [(side * 1.17, -0.15,  0.12), (side * 1.21, -0.15,  0.12), (side * 1.21,  0.13, -0.40), (side * 1.17,  0.13, -0.40)],
+            [(side * 1.17, -0.23, -0.33), (side * 1.21, -0.23, -0.33), (side * 1.21,  0.01, -0.42), (side * 1.17,  0.01, -0.42)],
         ]
-        aero.loft_sections(pylon, u_range=(0.54, 0.90), v_range=(0.04, 0.40), closed_ring=True, cap_ends=True)
-        # Wing endplate
-        ex = side * 1.19
-        endp = [
-            [(ex - 0.02, 1.10, -1.90), (ex + 0.02, 1.10, -1.90), (ex + 0.02, 1.38, -2.42), (ex - 0.02, 1.38, -2.42)],
-            [(ex - 0.02, 1.02, -2.35), (ex + 0.02, 1.02, -2.35), (ex + 0.02, 1.26, -2.44), (ex - 0.02, 1.26, -2.44)],
-        ]
-        aero.loft_sections(endp, u_range=(0.54, 0.96), v_range=(0.04, 0.48), closed_ring=True, cap_ends=True)
+        rw.loft_sections(endplate, u_range=(0.54, 0.96), v_range=(0.04, 0.48), closed_ring=True, cap_ends=True)
+    rw.save(MODEL_DIR / "rear_wing.obj")
 
-    # Rear diffuser strakes + spine sharkfin
-    for sx in (-0.52, -0.26, 0.26, 0.52):
-        strake = [
-            [(sx - 0.02, 0.14, -1.95), (sx + 0.02, 0.14, -1.95), (sx + 0.02, 0.34, -2.30), (sx - 0.02, 0.34, -2.30)],
-            [(sx - 0.02, 0.10, -2.26), (sx + 0.02, 0.10, -2.26), (sx + 0.02, 0.28, -2.32), (sx - 0.02, 0.28, -2.32)],
+    # 2C. DIHEDRAL BUTTERFLY DOORS (Left & Right, pivoted at +-0.96, 0.72, 0.54)
+    for side_name, s in (("door_left", 1.0), ("door_right", -1.0)):
+        dr = ObjBuilder()
+        # Main sculpted carbon+paint door skin stretching from pivot (z=0) back to z=-1.08
+        door_secs = [
+            [(s * 0.02, -0.46,  0.00), (s * 0.12, -0.46,  0.00), (s * 0.14,  0.02,  0.00), (s * 0.02,  0.04,  0.00)],
+            [(s * 0.01, -0.48, -0.48), (s * 0.10, -0.48, -0.48), (s * 0.12,  0.00, -0.48), (s * 0.01,  0.03, -0.48)],
+            [(s * 0.02, -0.44, -1.06), (s * 0.13, -0.44, -1.06), (s * 0.15,  0.04, -1.06), (s * 0.02,  0.06, -1.06)],
         ]
-        aero.loft_sections(strake, u_range=(0.54, 0.90), v_range=(0.04, 0.40), closed_ring=True, cap_ends=True)
+        dr.loft_sections(door_secs, u_range=(0.08, 0.42), v_range=(0.08, 0.42), closed_ring=True, cap_ends=True)
+        # Sculpted wing-mirror pod mounted near front edge of door
+        mirror_secs = [
+            [(s * 0.10, 0.03, -0.02), (s * 0.28, 0.07, -0.08), (s * 0.28, 0.14, -0.08), (s * 0.10, 0.08, -0.02)],
+            [(s * 0.10, 0.03, -0.14), (s * 0.26, 0.07, -0.18), (s * 0.26, 0.14, -0.18), (s * 0.10, 0.08, -0.14)],
+        ]
+        dr.loft_sections(mirror_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+        dr.save(MODEL_DIR / f"{side_name}.obj")
 
-    # Roof intake snorkel + spine fin
-    snorkel = [
-        [(-0.14, 1.14, -0.15), (0.14, 1.14, -0.15), (0.18, 1.00, -0.15), (-0.18, 1.00, -0.15)],
-        [(-0.10, 1.12, -0.85), (0.10, 1.12, -0.85), (0.14, 0.90, -0.85), (-0.14, 0.90, -0.85)],
-        [(-0.02, 0.98, -1.65), (0.02, 0.98, -1.65), (0.04, 0.84, -1.65), (-0.04, 0.84, -1.65)],
+    # 2D. ACTIVE ROOF INTAKE SCOOP (Pivoted at 0, 1.15, -0.30, flips slightly open on Nitro & Wall Climb)
+    rs = ObjBuilder()
+    scoop_secs = [
+        [(-0.20, 0.00,  0.00), (0.20, 0.00,  0.00), (0.18, 0.07,  0.00), (-0.18, 0.07,  0.00)],
+        [(-0.17, 0.00, -0.45), (0.17, 0.00, -0.45), (0.14, 0.05, -0.45), (-0.14, 0.05, -0.45)],
     ]
-    aero.loft_sections(snorkel, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
-    aero.save(MODEL_DIR / "aero_carbon.obj")
+    rs.loft_sections(scoop_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+    rs.save(MODEL_DIR / "roof_scoop.obj")
 
-    # 3. TEARDROP CANOPY GLASS
-    canopy = ObjBuilder()
-    c_z = [-0.88, -0.50, -0.10, 0.28, 0.65, 1.02]
-    c_p = [
-        (0.40, 0.82, 0.86),
-        (0.62, 0.78, 1.04),
-        (0.72, 0.74, 1.16),
-        (0.72, 0.74, 1.15),
-        (0.66, 0.72, 0.96),
-        (0.50, 0.68, 0.72),
+    # 3. TEARDROP COCKPIT CANOPY GLASS
+    glass = ObjBuilder()
+    canopy_stations = [
+        (-0.88, 0.40, 0.82, 0.86),
+        (-0.50, 0.62, 0.78, 1.04),
+        (-0.10, 0.72, 0.74, 1.16),
+        ( 0.28, 0.72, 0.74, 1.15),
+        ( 0.65, 0.66, 0.72, 0.96),
+        ( 1.02, 0.50, 0.68, 0.72),
     ]
     c_secs = []
-    for z, (cw, by, ty) in zip(c_z, c_p):
+    for z, cw, bot_y, top_y in canopy_stations:
         c_secs.append([
-            (-cw,         by,       z),
-            (-cw * 0.82,  lerp(by, ty, 0.62), z),
-            (-cw * 0.45,  ty - 0.02, z),
-            (0.0,         ty,       z),
-            (cw * 0.45,   ty - 0.02, z),
-            (cw * 0.82,   lerp(by, ty, 0.62), z),
-            (cw,          by,       z),
+            (-cw,        bot_y,                        z),
+            (-cw * 0.82, bot_y + (top_y - bot_y) * 0.62, z),
+            (-cw * 0.45, top_y - 0.02,                 z),
+            (0.0,        top_y,                        z),
+            ( cw * 0.45, top_y - 0.02,                 z),
+            ( cw * 0.82, bot_y + (top_y - bot_y) * 0.62, z),
+            ( cw,        bot_y,                        z),
         ])
-    canopy.loft_sections(c_secs, u_range=(0.05, 0.45), v_range=(0.55, 0.95), closed_ring=False, cap_ends=True)
-    canopy.save(MODEL_DIR / "canopy_glass.obj")
+    glass.loft_sections(c_secs, u_range=(0.05, 0.45), v_range=(0.54, 0.96), closed_ring=False, cap_ends=True)
+    glass.save(MODEL_DIR / "canopy_glass.obj")
 
-    # 4. EMISSIVE LIGHTS (Headlight DRL eyebrows + Rear crimson LED blade + triple exhaust)
+    # 4. EMISSIVE LIGHTS & EXHAUST PIPES
     lights = ObjBuilder()
     for side in (-1.0, 1.0):
-        # Swept front LED headlight
         hl = [
             [(side * 0.56, 0.36, 2.08), (side * 0.84, 0.50, 1.84), (side * 0.86, 0.54, 1.82), (side * 0.58, 0.39, 2.06)],
-            [(side * 0.55, 0.35, 2.10), (side * 0.83, 0.49, 1.86), (side * 0.85, 0.53, 1.84), (side * 0.57, 0.38, 2.08)],
+            [(side * 0.55, 0.35, 2.11), (side * 0.83, 0.49, 1.87), (side * 0.85, 0.53, 1.85), (side * 0.57, 0.38, 2.09)],
         ]
         lights.loft_sections(hl, u_range=(0.55, 0.95), v_range=(0.54, 0.64), closed_ring=True, cap_ends=True)
-        # Rear LED taillight blade
         tl = [
             [(side * 0.25, 0.64, -2.23), (side * 0.84, 0.72, -2.14), (side * 0.86, 0.75, -2.14), (side * 0.25, 0.67, -2.23)],
-            [(side * 0.25, 0.64, -2.25), (side * 0.84, 0.72, -2.16), (side * 0.86, 0.75, -2.16), (side * 0.25, 0.67, -2.25)],
+            [(side * 0.25, 0.64, -2.26), (side * 0.84, 0.72, -2.17), (side * 0.86, 0.75, -2.17), (side * 0.25, 0.67, -2.26)],
         ]
         lights.loft_sections(tl, u_range=(0.55, 0.95), v_range=(0.72, 0.82), closed_ring=True, cap_ends=True)
-    # Center triple exhaust pipe cluster
     for ex, ey in ((0.0, 0.48), (-0.11, 0.43), (0.11, 0.43)):
         r = 0.048
         ring_a = [(ex + r * math.cos(a), ey + r * math.sin(a), -2.22) for a in [i * math.pi / 4 for i in range(8)]]
@@ -582,11 +586,19 @@ def build_supercar_meshes():
         lights.loft_sections([ring_a, ring_b], u_range=(0.55, 0.75), v_range=(0.88, 0.96), closed_ring=True, cap_ends=True)
     lights.save(MODEL_DIR / "emissive_lights.obj")
 
+    # 4B. EXHAUST NITRO FLAME CONES (Pivoted at 0, 0.46, -2.33, scaled dynamically during Nitro C & shifts!)
+    flames = ObjBuilder()
+    for ex, ey in ((0.0, 0.02), (-0.11, -0.03), (0.11, -0.03)):
+        r0 = 0.042
+        r1 = 0.012
+        ring_0 = [(ex + r0 * math.cos(a), ey + r0 * math.sin(a),  0.00) for a in [i * math.pi / 4 for i in range(8)]]
+        ring_1 = [(ex + r1 * math.cos(a), ey + r1 * math.sin(a), -0.65) for a in [i * math.pi / 4 for i in range(8)]]
+        flames.loft_sections([ring_0, ring_1], u_range=(0.56, 0.92), v_range=(0.54, 0.64), closed_ring=True, cap_ends=True)
+    flames.save(MODEL_DIR / "exhaust_flames.obj")
+
     # 5. WHEEL (Centered at 0,0,0, rotating around X axis, radius = 0.38, width = 0.32)
     wheel = ObjBuilder()
-    # Tire torus/profile cross-section revolved around X axis (24 segments!)
     n_ang = 24
-    # Profile around rim-to-tread: (x_offset, radius)
     prof = [
         (-0.14, 0.25),
         (-0.16, 0.33),
@@ -603,7 +615,6 @@ def build_supercar_meshes():
         t_secs.append([(px_o, pr * cy, pr * cz) for px_o, pr in prof])
     wheel.loft_sections(t_secs, u_range=(0.04, 0.46), v_range=(0.02, 0.98), closed_ring=False, cap_ends=False)
 
-    # Inner forged rim barrel + 10 Y-spokes + centerlock hub
     rim_prof = [(-0.12, 0.24), (0.12, 0.24), (0.14, 0.26), (-0.14, 0.26)]
     r_secs = []
     for ai in range(n_ang + 1):
@@ -612,7 +623,6 @@ def build_supercar_meshes():
         r_secs.append([(px_o, pr * cy, pr * cz) for px_o, pr in rim_prof])
     wheel.loft_sections(r_secs, u_range=(0.55, 0.95), v_range=(0.05, 0.58), closed_ring=True, cap_ends=False)
 
-    # 10 forged Y-spokes on outer & inner faces (symmetric so wheel works on left & right!)
     for si in range(10):
         ang = si * 2.0 * math.pi / 10.0
         for branch in (-0.12, 0.12):
@@ -628,54 +638,45 @@ def build_supercar_meshes():
                     [(in_x, y1 - dy, z1 - dz), (face_x, y1 - dy, z1 - dz), (face_x, y1 + dy, z1 + dz), (in_x, y1 + dy, z1 + dz)],
                 ]
                 wheel.loft_sections(spoke, u_range=(0.55, 0.95), v_range=(0.05, 0.58), closed_ring=True, cap_ends=True)
-    # Brake rotor disc
+    wheel.save(MODEL_DIR / "wheel.obj")
+
+    # 5B. GLOWING BRAKE ROTOR RING (Rendered emissive inside wheels when braking with Shift!)
+    rotor = ObjBuilder()
     disc_secs = []
     for ai in range(17):
         ang = ai * 2.0 * math.pi / 16.0
         cy, cz = math.cos(ang), math.sin(ang)
-        disc_secs.append([(-0.04, 0.20 * cy, 0.20 * cz), (0.04, 0.20 * cy, 0.20 * cz), (0.04, 0.06 * cy, 0.06 * cz), (-0.04, 0.06 * cy, 0.06 * cz)])
-    wheel.loft_sections(disc_secs, u_range=(0.55, 0.95), v_range=(0.68, 0.82), closed_ring=True, cap_ends=False)
-    wheel.save(MODEL_DIR / "wheel.obj")
+        disc_secs.append([(-0.04, 0.21 * cy, 0.21 * cz), (0.04, 0.21 * cy, 0.21 * cz), (0.04, 0.08 * cy, 0.08 * cz), (-0.04, 0.08 * cy, 0.08 * cz)])
+    rotor.loft_sections(disc_secs, u_range=(0.55, 0.95), v_range=(0.68, 0.82), closed_ring=True, cap_ends=False)
+    rotor.save(MODEL_DIR / "brake_rotors.obj")
 
-    # 6. FIRST-PERSON COCKPIT INTERIOR (dashboard, digital cluster, A-pillars, side mirrors, center console, visible hood cowl)
+    # 6. FIRST-PERSON COCKPIT INTERIOR (elevated dashboard + glowing cluster + A-pillars + seats)
     cockpit = ObjBuilder()
-    # Sculpted curved carbon dashboard spanning x = -0.68..+0.68, z = +0.58..+0.88
     dash_secs = [
-        [(-0.68, 0.56, 0.62), (-0.68, 0.72, 0.72), (-0.68, 0.70, 0.92), (-0.68, 0.44, 0.86)],
-        [( 0.00, 0.58, 0.66), ( 0.00, 0.74, 0.76), ( 0.00, 0.71, 0.95), ( 0.00, 0.46, 0.88)],
-        [( 0.34, 0.60, 0.62), ( 0.34, 0.80, 0.72), ( 0.34, 0.76, 0.92), ( 0.34, 0.46, 0.86)],
-        [( 0.68, 0.56, 0.62), ( 0.68, 0.72, 0.72), ( 0.68, 0.70, 0.92), ( 0.68, 0.44, 0.86)],
+        [(-0.68, 0.58, 0.60), (-0.68, 0.76, 0.70), (-0.68, 0.74, 0.92), (-0.68, 0.44, 0.86)],
+        [( 0.00, 0.60, 0.64), ( 0.00, 0.78, 0.74), ( 0.00, 0.75, 0.95), ( 0.00, 0.46, 0.88)],
+        [( 0.34, 0.62, 0.60), ( 0.34, 0.84, 0.70), ( 0.34, 0.80, 0.92), ( 0.34, 0.46, 0.86)],
+        [( 0.68, 0.58, 0.60), ( 0.68, 0.76, 0.70), ( 0.68, 0.74, 0.92), ( 0.68, 0.44, 0.86)],
     ]
     cockpit.loft_sections(dash_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.46), closed_ring=True, cap_ends=True)
 
-    # Glowing Digital Instrument Cluster right in front of driver (x = +0.34, y = 0.72, z = 0.61)
     cockpit.add_quad(
-        (0.20, 0.65, 0.61), (0.48, 0.65, 0.61),
-        (0.48, 0.77, 0.63), (0.20, 0.77, 0.63),
+        (0.20, 0.705, 0.585), (0.48, 0.705, 0.585),
+        (0.48, 0.825, 0.605), (0.20, 0.825, 0.605),
         (0.08, 0.56), (0.92, 0.56), (0.92, 0.92), (0.08, 0.92)
     )
-    # Center console spine
     console_secs = [
-        [(-0.10, 0.30, -0.30), (0.10, 0.30, -0.30), (0.11, 0.50, -0.30), (-0.11, 0.50, -0.30)],
-        [(-0.12, 0.30,  0.66), (0.12, 0.30,  0.66), (0.13, 0.58,  0.66), (-0.13, 0.58,  0.66)],
+        [(-0.10, 0.30, -0.30), (0.10, 0.30, -0.30), (0.11, 0.52, -0.30), (-0.11, 0.52, -0.30)],
+        [(-0.12, 0.30,  0.66), (0.12, 0.30,  0.66), (0.13, 0.60,  0.66), (-0.13, 0.60,  0.66)],
     ]
     cockpit.loft_sections(console_secs, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=True)
 
-    # Twin swept A-pillars & roof header bar framing the windshield in 1st person
     for side in (-1.0, 1.0):
         pillar = [
             [(side * 0.64, 0.70, 0.88), (side * 0.70, 0.70, 0.88), (side * 0.70, 0.74, 0.82), (side * 0.64, 0.74, 0.82)],
             [(side * 0.52, 1.12, 0.28), (side * 0.58, 1.12, 0.28), (side * 0.58, 1.16, 0.22), (side * 0.52, 1.16, 0.22)],
         ]
         cockpit.loft_sections(pillar, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=True)
-        # Side mirrors visible out left/right
-        mx = side * 0.86
-        mirror = [
-            [(mx - 0.08, 0.76, 0.58), (mx + 0.08, 0.76, 0.58), (mx + 0.08, 0.84, 0.58), (mx - 0.08, 0.84, 0.58)],
-            [(mx - 0.06, 0.77, 0.68), (mx + 0.06, 0.77, 0.68), (mx + 0.06, 0.83, 0.68), (mx - 0.06, 0.83, 0.68)],
-        ]
-        cockpit.loft_sections(mirror, u_range=(0.54, 0.96), v_range=(0.04, 0.46), closed_ring=True, cap_ends=True)
-    # Upper windshield visor header
     header = [
         [(-0.56, 1.11, 0.22), (-0.56, 1.16, 0.22), (-0.56, 1.16, 0.30), (-0.56, 1.11, 0.30)],
         [( 0.56, 1.11, 0.22), ( 0.56, 1.16, 0.22), ( 0.56, 1.16, 0.30), ( 0.56, 1.11, 0.30)],
@@ -683,7 +684,7 @@ def build_supercar_meshes():
     cockpit.loft_sections(header, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=True)
     cockpit.save(MODEL_DIR / "cockpit_interior.obj")
 
-    # 7. STEERING WHEEL (Centered at 0,0,0 facing -Z toward driver, F1-style yoke rim + spokes)
+    # 7. STEERING WHEEL
     sw = ObjBuilder()
     n_sw = 20
     rim_r = 0.145
@@ -692,7 +693,6 @@ def build_supercar_meshes():
     for ai in range(n_sw + 1):
         ang = ai * 2.0 * math.pi / n_sw
         cx, cy = math.cos(ang), math.sin(ang)
-        # Flat-bottom F1 GT profile
         if cy < -0.65:
             cy = -0.65
         rx, ry = rim_r * cx, rim_r * cy
@@ -705,7 +705,6 @@ def build_supercar_meshes():
             ring.append((rx + tube_r * nx, ry + tube_r * ny, tube_r * nz))
         sw_secs.append(ring)
     sw.loft_sections(sw_secs, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=False)
-    # Spokes + center hub
     for sx in (-0.13, 0.13):
         spoke = [
             [(0.0, -0.02, -0.012), (0.0, 0.02, -0.012), (0.0, 0.02, 0.012), (0.0, -0.02, 0.012)],
@@ -718,6 +717,7 @@ def build_supercar_meshes():
     ]
     sw.loft_sections(hub, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
     sw.save(MODEL_DIR / "steering_wheel.obj")
+
 
 # ==============================================================================
 # 3. SYNTHESIZED CUSTOM SOUND EFFECTS (.WAV -> .OGG VIA FFMPEG)

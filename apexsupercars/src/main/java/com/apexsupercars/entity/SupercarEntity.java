@@ -69,6 +69,12 @@ public class SupercarEntity extends Entity {
             SynchedEntityData.defineId(SupercarEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_GEAR =
             SynchedEntityData.defineId(SupercarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_NITRO_ACTIVE =
+            SynchedEntityData.defineId(SupercarEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_BRAKING =
+            SynchedEntityData.defineId(SupercarEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_DOOR_OPEN =
+            SynchedEntityData.defineId(SupercarEntity.class, EntityDataSerializers.FLOAT);
 
     // Driver inputs (server-side)
     private float inputThrottle = 0f;
@@ -94,6 +100,16 @@ public class SupercarEntity extends Entity {
     public float prevSteer = 0f;
     public float suspensionBob = 0f;
     public float prevSuspensionBob = 0f;
+    public float doorOpen = 0f;
+    public float prevDoorOpen = 0f;
+    public float wingAngle = 0f;
+    public float prevWingAngle = 0f;
+    public float scoopOpen = 0f;
+    public float prevScoopOpen = 0f;
+    public float nitroGlow = 0f;
+    public float prevNitroGlow = 0f;
+    public float brakeGlow = 0f;
+    public float prevBrakeGlow = 0f;
 
     public SupercarEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -117,6 +133,9 @@ public class SupercarEntity extends Entity {
         this.entityData.define(DATA_WALL_CLIMB_ENABLED, true);
         this.entityData.define(DATA_SPEED_MULT, 1.0F);
         this.entityData.define(DATA_GEAR, 1);
+        this.entityData.define(DATA_NITRO_ACTIVE, false);
+        this.entityData.define(DATA_BRAKING, false);
+        this.entityData.define(DATA_DOOR_OPEN, 0.0F);
     }
 
     public SupercarVariant getVariant() { return SupercarVariant.byId(entityData.get(DATA_VARIANT)); }
@@ -138,6 +157,9 @@ public class SupercarEntity extends Entity {
     public float getCarRoll() { return entityData.get(DATA_ROLL); }
     public boolean isClimbingWall() { return entityData.get(DATA_CLIMBING); }
     public int getGear() { return entityData.get(DATA_GEAR); }
+    public boolean isNitroActive() { return entityData.get(DATA_NITRO_ACTIVE); }
+    public boolean isBraking() { return entityData.get(DATA_BRAKING); }
+    public float getDoorOpenTarget() { return entityData.get(DATA_DOOR_OPEN); }
 
     public boolean isGodMode() { return entityData.get(DATA_GODMODE); }
     public void setGodMode(boolean g) { entityData.set(DATA_GODMODE, g); }
@@ -172,26 +194,54 @@ public class SupercarEntity extends Entity {
         prevRoll = getCarRoll();
         prevSteer = getSteerAngle();
         prevSuspensionBob = suspensionBob;
+        prevDoorOpen = doorOpen;
+        prevWingAngle = wingAngle;
+        prevScoopOpen = scoopOpen;
+        prevNitroGlow = nitroGlow;
+        prevBrakeGlow = brakeGlow;
 
         if (level().isClientSide) {
-            // Smooth wheel rotation & suspension bounce on client
             float spd = getSpeed();
             wheelSpin += spd / SupercarPhysics.WHEEL_RADIUS;
             suspensionBob = (float) (Math.sin(wheelSpin * 0.5) * Math.min(0.025, Math.abs(spd) * 0.012));
 
-            // Smoke & sparks if wrecked
+            // Smooth dihedral door, active wing, roof scoop, nitro & brake rotor springs
+            doorOpen = Mth.lerp(0.18f, doorOpen, getDoorOpenTarget());
+            float targetWing = isBraking() ? 32.0f : (isNitroActive() ? -14.0f : -Math.min(10.0f, Math.abs(spd) * 3.5f));
+            wingAngle = Mth.lerp(0.22f, wingAngle, targetWing);
+            float targetScoop = (isNitroActive() || isClimbingWall()) ? 16.0f : 0.0f;
+            scoopOpen = Mth.lerp(0.20f, scoopOpen, targetScoop);
+            nitroGlow = Mth.lerp(0.28f, nitroGlow, isNitroActive() ? 1.0f : 0.0f);
+            brakeGlow = Mth.lerp(0.25f, brakeGlow, isBraking() ? 1.0f : 0.0f);
+
+            double rad = Math.toRadians(getYRot());
+            double rx = Math.sin(rad) * 2.34;
+            double rz = -Math.cos(rad) * 2.34;
+
             if (isWrecked() && random.nextInt(3) == 0) {
-                double fx = -Math.sin(Math.toRadians(getYRot())) * 1.4;
-                double fz = Math.cos(Math.toRadians(getYRot())) * 1.4;
+                double fx = -Math.sin(rad) * 1.4;
+                double fz = Math.cos(rad) * 1.4;
                 level().addParticle(ParticleTypes.LARGE_SMOKE, getX() + fx, getY() + 0.75, getZ() + fz, 0, 0.05, 0);
                 if (random.nextInt(3) == 0) {
                     level().addParticle(ParticleTypes.LAVA, getX() + fx, getY() + 0.7, getZ() + fz, 0, 0.04, 0);
                 }
-            } else if (Math.abs(spd) > 1.6f && random.nextInt(2) == 0) {
-                // Exhaust heat & tire dust trail at high speed
-                double rx = Math.sin(Math.toRadians(getYRot())) * 2.25;
-                double rz = -Math.cos(Math.toRadians(getYRot())) * 2.25;
-                level().addParticle(ParticleTypes.SMOKE, getX() + rx, getY() + 0.45, getZ() + rz, 0, 0.02, 0);
+            } else {
+                if (isNitroActive()) {
+                    level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getX() + rx, getY() + 0.46, getZ() + rz, 0, 0.02, 0);
+                    if (random.nextInt(2) == 0) {
+                        level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX() + rx, getY() + 0.46, getZ() + rz,
+                                (random.nextDouble() - 0.5) * 0.08, 0.03, (random.nextDouble() - 0.5) * 0.08);
+                    }
+                } else if (Math.abs(spd) > 1.6f && random.nextInt(2) == 0) {
+                    level().addParticle(ParticleTypes.SMOKE, getX() + rx, getY() + 0.45, getZ() + rz, 0, 0.02, 0);
+                }
+                if (isClimbingWall()) {
+                    level().addParticle(ParticleTypes.CLOUD, getX(), getY() + 0.25, getZ(),
+                            (random.nextDouble() - 0.5) * 0.1, -0.05, (random.nextDouble() - 0.5) * 0.1);
+                }
+                if (isBraking() && Math.abs(spd) > 0.5f && random.nextInt(2) == 0) {
+                    level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.18, getZ(), 0, 0.03, 0);
+                }
             }
             return;
         }
@@ -317,7 +367,7 @@ public class SupercarEntity extends Entity {
                 this.setPos(getX(), getY() + Math.min(aheadH, 0.52), getZ());
                 targetPitch = (float) -Mth.clamp(Math.toDegrees(Math.atan2(aheadH, 1.5)), 12.0, 48.0);
                 forwardSpeed *= 0.985;
-            } else if ((aheadH > 3.15 || wallAhead) && isWallClimbEnabled() && (inputThrottle > 0.1f || inputClimb)) {
+            } else if ((aheadH > 3.15 || wallAhead) && isWallClimbEnabled() && inputClimb) {
                 // 4+ block Vertical Wall Climb!
                 climbingNow = true;
                 double climbVy = Mth.clamp(0.42 + forwardSpeed * 0.38, 0.45, 1.28);
@@ -363,6 +413,9 @@ public class SupercarEntity extends Entity {
 
         // Sync forward speed
         entityData.set(DATA_SPEED, (float) forwardSpeed);
+        entityData.set(DATA_NITRO_ACTIVE, canDrive && inputBoost && forwardSpeed > 0.15);
+        entityData.set(DATA_BRAKING, canDrive && (inputBrake || (inputThrottle < -0.05f && forwardSpeed > 0.12)));
+        entityData.set(DATA_DOOR_OPEN, (driver == null && Math.abs(forwardSpeed) < 0.05) ? 1.0f : 0.0f);
 
         // Run over & flatten mobs at speed
         if (absSpeed > 0.26 && !isWrecked()) {

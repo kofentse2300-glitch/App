@@ -16,11 +16,13 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = ApexSupercarsMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientModEvents {
     public static final String CATEGORY = "key.categories.apexsupercars";
-
-    public static final KeyMapping KEY_WIND_TOGGLE = key("wind_toggle", GLFW.GLFW_KEY_V);
+    public static final KeyMapping KEY_DRIVE = key("drive", GLFW.GLFW_KEY_SPACE);
+    public static final KeyMapping KEY_REVERSE = key("reverse", GLFW.GLFW_KEY_LEFT_SHIFT);
+    public static final KeyMapping KEY_NITRO = key("nitro", GLFW.GLFW_KEY_C);
+    public static final KeyMapping KEY_WIND_TOGGLE = key("wind_toggle", GLFW.GLFW_KEY_R);
+    public static final KeyMapping KEY_EXIT_CAR = key("exit_car", GLFW.GLFW_KEY_J);
     public static final KeyMapping KEY_HORN = key("horn", GLFW.GLFW_KEY_H);
     public static final KeyMapping KEY_CHEAT_MENU = key("cheat_menu", GLFW.GLFW_KEY_K);
-    public static final KeyMapping KEY_BOOST = key("boost", GLFW.GLFW_KEY_B);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping("key.apexsupercars." + name, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, code, CATEGORY);
@@ -28,10 +30,13 @@ public final class ClientModEvents {
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(KEY_DRIVE);
+        event.register(KEY_REVERSE);
+        event.register(KEY_NITRO);
         event.register(KEY_WIND_TOGGLE);
+        event.register(KEY_EXIT_CAR);
         event.register(KEY_HORN);
         event.register(KEY_CHEAT_MENU);
-        event.register(KEY_BOOST);
     }
 
     @SubscribeEvent

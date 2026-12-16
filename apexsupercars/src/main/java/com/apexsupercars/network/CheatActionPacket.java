@@ -72,13 +72,13 @@ public record CheatActionPacket(int actionId, float param) {
                 case ACTION_TOGGLE_INF_FUEL -> {
                     if (car != null) {
                         car.setInfiniteFuel(!car.isInfiniteFuel());
-                        sp.displayClientMessage(Component.literal("Cheat: Infinite Fuel = " + (car.isInfiniteFuel() ? "ON" : "OFF")), true);
+                        sp.displayClientMessage(Component.literal("Cheat: No Fuel Consumption = " + (car.isInfiniteFuel() ? "ON" : "OFF")), true);
                     }
                 }
                 case ACTION_TOGGLE_GODMODE -> {
                     if (car != null) {
                         car.setGodMode(!car.isGodMode());
-                        sp.displayClientMessage(Component.literal("Cheat: Godmode Armor = " + (car.isGodMode() ? "ON" : "OFF")), true);
+                        sp.displayClientMessage(Component.literal("Cheat: No Damage = " + (car.isGodMode() ? "ON" : "OFF")), true);
                     }
                 }
                 case ACTION_TOGGLE_WALLCLIMB -> {
