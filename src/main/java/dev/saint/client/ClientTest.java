@@ -239,7 +239,7 @@ final class ClientTest {
             return;
         }
         if (mc.player == null || mc.level == null || step >= STEPS.size()) return;
-        if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen)) return;
+        if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) && !(mc.screen instanceof DialogueScreen)) return;
         if (++elapsed < WAITS.get(step)) return;
         elapsed = 0;
         STEPS.get(step++).run();
