@@ -1,5 +1,6 @@
 package dev.saint;
 
+import dev.saint.entity.Ents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,11 @@ public class SaintFrontier {
         Reg.TABS.register(bus);
         Reg.GENERATORS.register(bus);
         Reg.BIOME_SOURCES.register(bus);
+        Ents.TYPES.register(bus);
+        dev.saint.net.Net.register();
         MinecraftForge.EVENT_BUS.register(Start.class);
+        MinecraftForge.EVENT_BUS.register(Director.class);
+        MinecraftForge.EVENT_BUS.register(SfCommands.class);
+        MinecraftForge.EVENT_BUS.register(SelfTest.class);
     }
 }

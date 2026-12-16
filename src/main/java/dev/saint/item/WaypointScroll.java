@@ -18,10 +18,10 @@ public class WaypointScroll extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
         ItemStack s = p.getItemInHand(hand);
-        if (!level.isClientSide && p instanceof ServerPlayer sp && Story.recall(sp)) {
-            s.shrink(1);
+        if (!level.isClientSide && p instanceof ServerPlayer sp) {
+            Story.recall(sp);
             return InteractionResultHolder.consume(s);
         }
-        return InteractionResultHolder.pass(s);
+        return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
     }
 }

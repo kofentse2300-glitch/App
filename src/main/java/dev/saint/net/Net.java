@@ -1,0 +1,122 @@
+package dev.saint.net;
+
+import dev.saint.SaintFrontier;
+import dev.saint.story.Dialogues;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class Net {
+    public record Dialogue(int npc, String speaker, String subtitle, String text, List<String> choices) {
+    }
+
+    public record Close() {
+    }
+
+    public record Choose(int index) {
+    }
+
+    public record QLine(String id, String title, int chapter, int status, String objective, boolean target, double x, double z, boolean side) {
+    }
+
+    public record Quests(List<QLine> lines, String tracked) {
+    }
+
+    /** kind 0 = quest banner, 1 = place title, 2 = small notice */
+    public record Toast(String title, String sub, int kind) {
+    }
+
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(SaintFrontier.ID, "main"), () -> "2", "2"::equals, "2"::equals);
+
+    public static void register() {
+        CHANNEL.messageBuilder(Dialogue.class, 0, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> {
+                    b.writeVarInt(m.npc());
+                    b.writeUtf(m.speaker());
+                    b.writeUtf(m.subtitle());
+                    b.writeUtf(m.text(), 2048);
+                    b.writeVarInt(m.choices().size());
+                    for (String s : m.choices()) b.writeUtf(s);
+                })
+                .decoder(b -> {
+                    int npc = b.readVarInt();
+                    String sp = b.readUtf(), sub = b.readUtf(), text = b.readUtf(2048);
+                    int n = b.readVarInt();
+                    List<String> c = new ArrayList<>();
+                    for (int i = 0; i < n; i++) c.add(b.readUtf());
+                    return new Dialogue(npc, sp, sub, text, c);
+                })
+                .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.ClientState.dialogue(m)))
+                .add();
+        CHANNEL.messageBuilder(Close.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> {
+                })
+                .decoder(b -> new Close())
+                .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.ClientState.closeDialogue()))
+                .add();
+        CHANNEL.messageBuilder(Choose.class, 2, NetworkDirection.PLAY_TO_SERVER)
+                .encoder((m, b) -> b.writeVarInt(m.index() + 1))
+                .decoder(b -> new Choose(b.readVarInt() - 1))
+                .consumerMainThread((m, ctx) -> {
+                    ServerPlayer p = ctx.get().getSender();
+                    if (p != null) Dialogues.choose(p, m.index());
+                })
+                .add();
+        CHANNEL.messageBuilder(Quests.class, 3, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> {
+                    b.writeUtf(m.tracked());
+                    b.writeVarInt(m.lines().size());
+                    for (QLine l : m.lines()) {
+                        b.writeUtf(l.id());
+                        b.writeUtf(l.title());
+                        b.writeVarInt(l.chapter());
+                        b.writeVarInt(l.status());
+                        b.writeUtf(l.objective(), 1024);
+                        b.writeBoolean(l.target());
+                        b.writeDouble(l.x());
+                        b.writeDouble(l.z());
+                        b.writeBoolean(l.side());
+                    }
+                })
+                .decoder(b -> {
+                    String tr = b.readUtf();
+                    int n = b.readVarInt();
+                    List<QLine> l = new ArrayList<>();
+                    for (int i = 0; i < n; i++)
+                        l.add(new QLine(b.readUtf(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readUtf(1024), b.readBoolean(), b.readDouble(), b.readDouble(), b.readBoolean()));
+                    return new Quests(l, tr);
+                })
+                .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.ClientState.quests(m)))
+                .add();
+        CHANNEL.messageBuilder(Toast.class, 4, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> {
+                    b.writeUtf(m.title());
+                    b.writeUtf(m.sub());
+                    b.writeVarInt(m.kind());
+                })
+                .decoder(b -> new Toast(b.readUtf(), b.readUtf(), b.readVarInt()))
+                .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.ClientState.toast(m)))
+                .add();
+    }
+
+    public static void send(ServerPlayer p, Object msg) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), msg);
+    }
+
+    public static void toast(ServerPlayer p, String title, String sub, int kind) {
+        send(p, new Toast(title, sub, kind));
+    }
+
+    private Net() {
+    }
+}

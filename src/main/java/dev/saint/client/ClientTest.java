@@ -100,12 +100,125 @@ final class ClientTest {
         view("16-observatory", -380, 200, -380, -460, 155, -460);
         view("17-abyss", 400, 60, 400, 460, -5, 460);
         view("18-road", 0, 74, -100, 0, 70, -300);
+        stage2();
         then(5, () -> server(p -> {
             var s = p.server;
             LogManager.getLogger().info("CLIENTTEST done");
         }));
         then(5, () -> Minecraft.getInstance().stop());
     }
+
+
+    private static final List<net.minecraft.world.entity.Entity> SHOW = new ArrayList<>();
+
+    private static void spawnRow(ServerPlayer p, boolean people, int from, int to, double z) {
+        ServerLevel l = p.server.getLevel(SaintFrontier.DIM);
+        for (var e : SHOW) e.discard();
+        SHOW.clear();
+        if (people) {
+            var races = dev.saint.entity.Race.values();
+            for (int i = 0; i < races.length; i++) {
+                double x = -10.5 + i * 3;
+                var n = dev.saint.Director.spawnNpc(l, races[i], i % 3, dev.saint.entity.SfNpc.Role.RESIDENT, races[i].label, "", x, dev.saint.world.Sites.height((int) x, (int) z) + 1, z, false);
+                n.setNoAi(true);
+                n.setYRot(180);
+                n.yBodyRot = 180;
+                n.setYHeadRot(180);
+                if (i == 3) n.setBark("The water sings tonight.", 4000);
+                SHOW.add(n);
+            }
+        } else {
+            var kinds = dev.saint.entity.Kind.values();
+            for (int i = from; i < to; i++) {
+                double x = -7.5 + (i - from) * 3;
+                var m = dev.saint.entity.Ents.MON.get(kinds[i]).get().create(l);
+                int y = dev.saint.world.Sites.height((int) x, (int) z) + 1;
+                m.moveTo(x, y + (kinds[i].flying ? 1.5 : 0), z, 180, 0);
+                m.setNoAi(true);
+                m.setYHeadRot(180);
+                l.addFreshEntity(m);
+                SHOW.add(m);
+            }
+        }
+    }
+
+    private static void stage2() {
+        int gz = 150;
+        then(5, () -> server(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            spawnRow(p, true, 0, 0, gz);
+        }));
+        then(20, () -> {
+        });
+        view("20-races", 0, dev.saint.world.Sites.height(0, 136) + 3, 136, 0, dev.saint.world.Sites.height(0, gz) + 2, gz);
+        then(5, () -> server(p -> spawnRow(p, false, 0, 6, gz)));
+        view("21-monsters-a", 0, dev.saint.world.Sites.height(0, 138) + 3, 138, 0, dev.saint.world.Sites.height(0, gz) + 1.5, gz);
+        then(5, () -> server(p -> spawnRow(p, false, 6, 12, gz)));
+        view("22-monsters-b", 0, dev.saint.world.Sites.height(0, 138) + 3, 138, 0, dev.saint.world.Sites.height(0, gz) + 1.5, gz);
+        then(5, () -> server(p -> {
+            for (var e : SHOW) e.discard();
+            SHOW.clear();
+        }));
+        // ---- the story engine ----
+        then(10, () -> server(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            var l = p.server.getLevel(SaintFrontier.DIM);
+            p.teleportTo(l, -134.5, dev.saint.world.Sites.height(-134, 122) + 1, 122.5, 0, 0);
+        }));
+        then(60, () -> check("first quest started automatically", p -> dev.saint.story.Journal.state(p, "c1_starfall") >= 0));
+        then(5, () -> server(p -> dev.saint.story.Story.touchAltar(p)));
+        then(10, () -> check("altar gives Star Steel", p -> dev.saint.story.Story.count(p, "saintfrontier:star_steel") == 1));
+        then(5, () -> check("altar step moves the quest on", p -> dev.saint.story.Journal.state(p, "c1_starfall") == 1));
+        then(5, () -> server(p -> {
+            var l = p.server.getLevel(SaintFrontier.DIM);
+            p.teleportTo(l, 0.5, dev.saint.world.Sites.height(0, 60) + 1, 60.5, 0, 0);
+            dev.saint.story.Story.refresh(p);
+        }));
+        then(10, () -> check("walking to the capital completes the GO step", p -> dev.saint.story.Journal.state(p, "c1_starfall") == 2));
+        then(5, () -> server(p -> {
+            var l = p.server.getLevel(SaintFrontier.DIM);
+            var n = dev.saint.Director.spawnNpc(l, dev.saint.entity.Race.HUMAN, 1, dev.saint.entity.SfNpc.Role.QUEST, "Elder Maren", "maren", p.getX() + 2, p.getY(), p.getZ(), false);
+            n.setNoAi(true);
+            dev.saint.story.Dialogues.open(p, n);
+        }));
+        then(40, () -> {
+            boolean open = Minecraft.getInstance().screen instanceof DialogueScreen;
+            LogManager.getLogger().info("CLIENTTEST check {} dialogue screen opens", open ? "PASS" : "FAIL");
+        });
+        then(30, () -> shot("23-dialogue"));
+        for (int i = 0; i < 6; i++) then(8, () -> server(p -> dev.saint.story.Dialogues.choose(p, 0)));
+        then(10, () -> check("finishing Maren's talk completes the quest", p -> dev.saint.story.Journal.state(p, "c1_starfall") == dev.saint.story.Journal.DONE));
+        then(5, () -> check("quest reward gold arrives", p -> dev.saint.story.Story.count(p, "saintfrontier:gold_coin") >= 15));
+        then(5, () -> check("next quest starts by itself", p -> dev.saint.story.Journal.state(p, "c1_audience") >= 0));
+        then(5, () -> Minecraft.getInstance().setScreen(null));
+        then(30, () -> {
+            Minecraft.getInstance().options.hideGui = false;
+            Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        then(60, () -> shot("24-hud-tracker"));
+        // puzzle: watch the pattern, then repeat it
+        then(5, () -> server(p -> {
+            var d = dev.saint.world.PuzzleSites.ALL.get("docks_tide");
+            dev.saint.story.Puzzles.touch(p, d.pedestals().get(0));
+        }));
+        then(150, () -> {
+        });
+        for (int k = 0; k < 3; k++) {
+            final int kk = k;
+            then(6, () -> server(p -> {
+                var d = dev.saint.world.PuzzleSites.ALL.get("docks_tide");
+                dev.saint.story.Puzzles.touch(p, d.pedestals().get(d.order()[kk]));
+            }));
+        }
+        then(10, () -> check("tide puzzle can be solved by repeating the pattern", p -> dev.saint.story.Puzzles.solved(p.server, "docks_tide")));
+        // kill counting on the ghost-ship quest
+        then(5, () -> server(p -> {
+            for (String id : new String[]{"c1_audience", "c1_road", "c1_runes"}) dev.saint.story.Story.cheatComplete(p, dev.saint.story.Quests.ALL.get(id));
+        }));
+        then(10, () -> check("ghost ships quest is active", p -> dev.saint.story.Journal.state(p, "c1_ghosts") == 0));
+        for (int i = 0; i < 8; i++) then(2, () -> server(p -> dev.saint.story.Story.onKill(p, "drowned_fishman")));
+        then(10, () -> check("eight kills advance the quest", p -> dev.saint.story.Journal.state(p, "c1_ghosts") == 1));
+        then(5, () -> check("waypoints unlock when entering kingdoms", p -> dev.saint.story.Journal.waypoint(p, "capital") && dev.saint.story.Journal.waypoint(p, "docks")));
 
     static void tick() {
         if (!ON) return;

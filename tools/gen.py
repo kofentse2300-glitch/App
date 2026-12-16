@@ -474,6 +474,10 @@ def lang(allb):
             out[f"block.{ID}.{n}_stairs"] = nice(n) + " Stairs"
             out[f"block.{ID}.{n}_slab"] = nice(n) + " Slab"
     out[f"item.{ID}.star_steel"] = "Star Steel"
+    out["key.saintfrontier.journal"] = "Journal"
+    out[f"entity.{ID}.npc"] = "Villager"
+    for m in ("drowned_fishman", "deep_husk", "frost_wolf", "snow_wyrmling", "stone_golem", "thorn_sprite", "rotwood_stalker", "ember_imp", "bone_oni", "haunt", "eldritch_eye", "void_crawler"):
+        out[f"entity.{ID}.{m}"] = nice(m)
     for n in ITEM_ICONS:
         out[f"item.{ID}.{n}"] = nice(n)
     w(f"{A}/lang/en_us.json", out)
@@ -486,4 +490,6 @@ if __name__ == "__main__":
     data_files()
     shader_files()
     lang(allb)
+    import entities
+    entities.all_entities()
     print("ok")
