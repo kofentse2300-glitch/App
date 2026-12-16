@@ -1,0 +1,82 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "lego_jump": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "torso": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0.8,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -10,
+            0,
+            0
+          ]
+        },
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              -115,
+              0,
+              22
+            ],
+            "0.25": [
+              -102,
+              0,
+              28
+            ],
+            "0.5": [
+              -115,
+              0,
+              22
+            ]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [
+              -105,
+              0,
+              -22
+            ],
+            "0.25": [
+              -118,
+              0,
+              -28
+            ],
+            "0.5": [
+              -105,
+              0,
+              -22
+            ]
+          }
+        },
+        "rightLeg": {
+          "rotation": [
+            -36,
+            0,
+            8
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            32,
+            0,
+            -8
+          ]
+        }
+      }
+    }
+  }
+}

@@ -3,21 +3,21 @@
   "animations": {
     "airjitzu_dash": {
       "loop": false,
-      "animation_length": 0.6,
+      "animation_length": 0.55,
       "bones": {
         "body": {
           "rotation": {
             "0.0": [
-              15,
+              16,
               0,
               0
             ],
-            "0.3": [
-              25,
+            "0.28": [
+              28,
               180,
               0
             ],
-            "0.6": [
+            "0.55": [
               0,
               360,
               0
@@ -26,16 +26,30 @@
         },
         "rightArm": {
           "rotation": [
-            -50,
+            -55,
             0,
-            65
+            72
           ]
         },
         "leftArm": {
           "rotation": [
-            -50,
+            -55,
             0,
-            -65
+            -72
+          ]
+        },
+        "rightLeg": {
+          "rotation": [
+            -40,
+            0,
+            10
+          ]
+        },
+        "leftLeg": {
+          "rotation": [
+            30,
+            0,
+            -10
           ]
         }
       }

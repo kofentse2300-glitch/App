@@ -33,6 +33,6 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="playeranimator"
 mandatory=true
-versionRange="[1.0.2,)"
+versionRange="[1.0.1,)"
 ordering="NONE"
 side="BOTH"

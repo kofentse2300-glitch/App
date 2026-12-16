@@ -20,6 +20,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
+import com.ninjagomod.item.GoldenWeaponItem;
+import com.ninjagomod.network.S2CPlayPlayerAnimPacket;
+import net.minecraft.world.item.SwordItem;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -107,6 +112,25 @@ public final class ModServerEvents {
                 sp.sendSystemMessage(Component.literal("+1 Mastery Point! Open your Book of Spinjitzu to upgrade your Skill Tree.").withStyle(ChatFormatting.YELLOW));
             }
             ModNetwork.syncPlayerData(sp);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttackEntity(AttackEntityEvent event) {
+        if (event.getEntity().level().isClientSide) return;
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            ItemStack main = sp.getMainHandItem();
+            if (main.getItem() instanceof GoldenWeaponItem || main.getItem() instanceof SwordItem) {
+                int step = sp.getPersistentData().getInt("ninjagomod_combo") % 3;
+                sp.getPersistentData().putInt("ninjagomod_combo", step + 1);
+                String anim = switch (step) {
+                    case 0 -> "lego_combo_1";
+                    case 1 -> "lego_combo_2";
+                    default -> "lego_combo_3";
+                };
+                ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> sp),
+                        new S2CPlayPlayerAnimPacket(sp.getUUID(), anim, step == 2 ? 13 : 9));
+            }
         }
     }
 
