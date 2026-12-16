@@ -110,9 +110,12 @@ public final class ClientCombat {
         // the dash is pushed in right before the player moves, every tick, so it cannot be eaten by friction
         if (dashTicks > 0 && e.getEntity() == Minecraft.getInstance().player) {
             dashTicks--;
-            Vec3 v = e.getEntity().getDeltaMovement();
-            e.getEntity().setDeltaMovement(dashDir.x * 0.875, e.getEntity().onGround() ? 0.0 : Math.max(v.y, -0.2), dashDir.z * 0.875);
-            if (dashTicks == 0) org.apache.logging.log4j.LogManager.getLogger().info("CLIENTTEST dash last push at {} {}", e.getEntity().getX(), e.getEntity().getZ());
+            var pl = e.getEntity();
+            Vec3 before = pl.position();
+            Vec3 v = pl.getDeltaMovement();
+            pl.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(dashDir.x * 0.875, 0, dashDir.z * 0.875));
+            pl.setDeltaMovement(dashDir.x * 0.2, pl.onGround() ? 0.0 : Math.max(v.y, -0.2), dashDir.z * 0.2);
+            org.apache.logging.log4j.LogManager.getLogger().info("CLIENTTEST dash push {} -> {} collided {} effects {}", before, pl.position(), pl.horizontalCollision, pl.getActiveEffects());
         }
     }
 
