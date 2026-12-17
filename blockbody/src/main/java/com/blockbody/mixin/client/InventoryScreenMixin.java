@@ -43,7 +43,7 @@ public abstract class InventoryScreenMixin extends EffectRenderingInventoryScree
                     target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;renderEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/world/entity/LivingEntity;)V"
             )
     )
-    private static void blockbody$skipVanillaPlayerPreview(
+    private void blockbody$skipVanillaPlayerPreview(
             GuiGraphics guiGraphics, int x, int y, int scale, float mouseX, float mouseY, LivingEntity entity
     ) {
         // Replaced by YOUR BODY block-part grid
