@@ -1,0 +1,36 @@
+MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_17_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_21_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_11_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_25_X64}' (Maven Toolchains) used for java installations does not exist
+
+> Task :downloadMcpConfig
+--
+[10:22:07] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[10:22:08] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[10:22:08] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[10:22:08] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[10:22:08] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[10:22:08] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[10:22:08] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[10:22:12] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.076s)! For help, type "help"
+[10:22:12] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [toonphysics]
+[10:22:12] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST REGISTRIES ok (including v2 sounds)
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST MALLET SQUASH ok (hits=1, dmg=12.1524)
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST PINWHEEL+WALL-SPLAT ok (splatTicks=30)
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST COYOTE HANG ok (ticksLeft=17)
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST STUDIO RIG+ANIM PERSISTENCE ok
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST RUG PULL+RESTORE ok (pulled=60, restored=60)
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST LIVING DOODLES+PROPS ok
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST PAINTED TUNNEL+POCKET ok (dest=(36.5, 267.0, -4.97), zone=BOUNCY_LOW_G, no-nausea)
+[10:22:12] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST OK: all Toon Physics registries, mallet squash, coyote hang, rig/anim persistence, rug-pull collapse+restore, living doodles/props, mixin carve/isInWall, and seamless painted tunnel pocket tests passed
+[10:22:12] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[10:22:12] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[10:22:12] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[10:22:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[10:22:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[10:22:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+--
+exit 0
