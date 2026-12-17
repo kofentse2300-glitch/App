@@ -1,6 +1,7 @@
 package com.portalgun.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.portalgun.PortalGunMod;
 import com.portalgun.client.PortalRenderContext;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.Camera;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.ViewArea;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -24,6 +26,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.lang.reflect.Constructor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Makes off-screen portal rendering synchronous, flicker-free, and fast:
@@ -39,13 +47,33 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LevelRendererMixin {
     @Shadow @Nullable private PostChain transparencyChain;
     @Shadow @Nullable private ViewArea viewArea;
-    @Shadow @Final private ObjectArrayList<LevelRenderer.RenderChunkInfo> renderChunksInFrustum;
+    @Shadow @Final private ObjectArrayList<Object> renderChunksInFrustum;
     @Shadow private Frustum cullingFrustum;
 
     @Unique @Nullable private PostChain portalgun$savedTransparencyChain;
     @Unique @Nullable private Frustum portalgun$savedFrustum;
-    @Unique private final ObjectArrayList<LevelRenderer.RenderChunkInfo> portalgun$savedChunks = new ObjectArrayList<>();
+    @Unique private final ObjectArrayList<Object> portalgun$savedChunks = new ObjectArrayList<>();
+    @Unique private final List<ChunkRenderDispatcher.RenderChunk> portalgun$visibleScratch = new ArrayList<>(512);
+    @Unique private final Map<ChunkRenderDispatcher.RenderChunk, Object> portalgun$infoCache = new WeakHashMap<>();
     @Unique private boolean portalgun$didSwapState;
+    @Unique private static boolean portalgun$ctorResolved = false;
+    @Unique @Nullable private static Constructor<?> portalgun$renderChunkInfoCtor = null;
+
+    @Unique
+    private static void portalgun$resolveCtor() {
+        if (portalgun$ctorResolved) return;
+        portalgun$ctorResolved = true;
+        try {
+            Class<?> cls = Class.forName("net.minecraft.client.renderer.LevelRenderer$RenderChunkInfo");
+            Constructor<?> c = cls.getDeclaredConstructor(
+                ChunkRenderDispatcher.RenderChunk.class, Direction.class, int.class
+            );
+            c.setAccessible(true);
+            portalgun$renderChunkInfoCtor = c;
+        } catch (Throwable t) {
+            PortalGunMod.LOGGER.warn("Could not access LevelRenderer$RenderChunkInfo constructor; falling back to vanilla setupRender", t);
+        }
+    }
 
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void portalgun$beforeRenderLevel(PoseStack poseStack, float partialTick, long finishNanoTime,
@@ -87,38 +115,56 @@ public abstract class LevelRendererMixin {
         if (!PortalRenderContext.isRenderingPortal()) {
             return;
         }
+        portalgun$resolveCtor();
+        if (portalgun$renderChunkInfoCtor == null || this.viewArea == null || this.viewArea.chunks == null) {
+            return;
+        }
+
+        Vec3 camPos = camera.getPosition();
+        double cx = camPos.x, cy = camPos.y, cz = camPos.z;
+        this.portalgun$visibleScratch.clear();
+
+        for (ChunkRenderDispatcher.RenderChunk chunk : this.viewArea.chunks) {
+            if (chunk == null) continue;
+            ChunkRenderDispatcher.CompiledChunk compiled = chunk.getCompiledChunk();
+            if (compiled.hasNoRenderableLayers() && compiled.getRenderableBlockEntities().isEmpty()) {
+                continue;
+            }
+            AABB bb = chunk.getBoundingBox();
+            if (PortalRenderContext.isBoxBehindExitPlane(bb.minX, bb.minY, bb.minZ, bb.maxX, bb.maxY, bb.maxZ)) {
+                continue;
+            }
+            if (frustum.isVisible(bb)) {
+                this.portalgun$visibleScratch.add(chunk);
+            }
+        }
+
+        // Sort front-to-back (solid/cutout reject overdraw; translucent iterates in reverse)
+        this.portalgun$visibleScratch.sort((a, b) -> {
+            double da = portalgun$distSqCenter(a.getOrigin(), cx, cy, cz);
+            double db = portalgun$distSqCenter(b.getOrigin(), cx, cy, cz);
+            return Double.compare(da, db);
+        });
+
         this.renderChunksInFrustum.clear();
-        if (this.viewArea != null && this.viewArea.chunks != null) {
-            Vec3 camPos = camera.getPosition();
-            double cx = camPos.x, cy = camPos.y, cz = camPos.z;
-            for (ChunkRenderDispatcher.RenderChunk chunk : this.viewArea.chunks) {
-                if (chunk == null) continue;
-                if (chunk.getCompiledChunk().hasNoRenderableLayers()
-                    && chunk.getCompiledChunk().getRenderableBlockEntities().isEmpty()) {
-                    continue;
-                }
-                AABB bb = chunk.getBoundingBox();
-                if (PortalRenderContext.isBoxBehindExitPlane(bb.minX, bb.minY, bb.minZ, bb.maxX, bb.maxY, bb.maxZ)) {
-                    continue;
-                }
-                if (frustum.isVisible(bb)) {
-                    this.renderChunksInFrustum.add(RenderChunkInfoInvoker.portalgun$create(chunk, null, 0));
+        for (ChunkRenderDispatcher.RenderChunk chunk : this.portalgun$visibleScratch) {
+            Object info = this.portalgun$infoCache.get(chunk);
+            if (info == null) {
+                try {
+                    info = portalgun$renderChunkInfoCtor.newInstance(chunk, null, 0);
+                    this.portalgun$infoCache.put(chunk, info);
+                } catch (Throwable t) {
+                    portalgun$renderChunkInfoCtor = null;
+                    return;
                 }
             }
-            // Sort front-to-back so solid/cutout reject overdraw and translucent draws back-to-front cleanly
-            this.renderChunksInFrustum.sort((a, b) -> {
-                BlockPos pa = a.chunk.getOrigin();
-                BlockPos pb = b.chunk.getOrigin();
-                double da = distSqCenter(pa, cx, cy, cz);
-                double db = distSqCenter(pb, cx, cy, cz);
-                return Double.compare(da, db);
-            });
+            this.renderChunksInFrustum.add(info);
         }
         ci.cancel();
     }
 
     @Unique
-    private static double distSqCenter(BlockPos p, double x, double y, double z) {
+    private static double portalgun$distSqCenter(BlockPos p, double x, double y, double z) {
         double dx = (p.getX() + 8.0) - x;
         double dy = (p.getY() + 8.0) - y;
         double dz = (p.getZ() + 8.0) - z;
