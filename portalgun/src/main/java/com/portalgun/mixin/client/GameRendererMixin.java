@@ -41,6 +41,7 @@ public abstract class GameRendererMixin {
             this.minecraft,
             (GameRenderer) (Object) this,
             this.mainCamera,
+            new Matrix4f(poseStack.last().pose()),
             mainProj,
             partialTick,
             finishNanoTime

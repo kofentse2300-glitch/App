@@ -51,7 +51,7 @@ public final class PortalCameraRenderer {
     private PortalCameraRenderer() {}
 
     public static void renderVisiblePortals(Minecraft mc, GameRenderer gameRenderer,
-                                            Camera mainCamera, Matrix4f mainProj,
+                                            Camera mainCamera, Matrix4f mainViewPose, Matrix4f mainProj,
                                             float partialTick, long finishNanoTime) {
         READY_THIS_FRAME.clear();
         if (consecutiveErrors >= 5) return;
@@ -117,7 +117,7 @@ public final class PortalCameraRenderer {
             }
 
             TextureTarget fbo = getOrCreateTarget(portal.getId(), fbW, fbH);
-            if (capturePortalView(mc, gameRenderer, mainCamera, mainProj, fbo,
+            if (capturePortalView(mc, gameRenderer, mainCamera, mainViewPose, mainProj, fbo,
                 portal, partner, camPos, camFwd, camUp, partialTick, finishNanoTime)) {
                 READY_THIS_FRAME.add(portal.getId());
                 rendered++;
@@ -141,7 +141,7 @@ public final class PortalCameraRenderer {
     }
 
     private static boolean capturePortalView(Minecraft mc, GameRenderer gameRenderer,
-                                             Camera mainCamera, Matrix4f mainProj,
+                                             Camera mainCamera, Matrix4f mainViewPose, Matrix4f mainProj,
                                              TextureTarget fbo, PortalData entry, PortalData exit,
                                              Vec3 camPos, Vector3f camFwd, Vector3f camUp,
                                              float partialTick, long finishNanoTime) {
@@ -178,10 +178,15 @@ public final class PortalCameraRenderer {
         // Detached so the player's own 3D body renders if looking across into the other portal!
         acc.portalgun$setDetached(true);
 
-        Matrix4f viewRot = PortalMath.buildViewRotation(fwdB, upB);
+        Matrix4f baseMainView = PortalMath.buildViewRotation(camFwd, camUp);
+        Matrix4f bobAndTilt = new Matrix4f(mainViewPose).mul(new Matrix4f(baseMainView).invert());
+        if (!bobAndTilt.isFinite()) {
+            bobAndTilt.identity();
+        }
+        Matrix4f viewRot = bobAndTilt.mul(PortalMath.buildViewRotation(fwdB, upB));
         PoseStack virtualPose = new PoseStack();
         virtualPose.last().pose().set(viewRot);
-        virtualPose.last().normal().set(viewRot);
+        virtualPose.last().normal().set(PortalMath.buildViewRotation(fwdB, upB));
 
         // Build oblique near-plane clipping matrix slightly flush with the exit portal's outward face
         // (+0.02 along normal) so the solid backing wall behind the exit portal is completely clipped away!
@@ -202,14 +207,16 @@ public final class PortalCameraRenderer {
         PoseStack mvStack = RenderSystem.getModelViewStack();
         Matrix4f prevMv = new Matrix4f(mvStack.last().pose());
 
+        boolean pushedMv = false;
         try {
-            PortalRenderContext.begin(entry.getId(), exit.getId(), mainProj);
+            PortalRenderContext.begin(entry.getId(), exit.getId(), fB.center(), fB.normal(), mainProj);
             mc.smartCull = false;
             mcAcc.portalgun$setMainRenderTarget(fbo);
             fbo.bindWrite(true);
             RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
 
             mvStack.pushPose();
+            pushedMv = true;
             mvStack.setIdentity();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.setProjectionMatrix(obliqueProj, VertexSorting.DISTANCE_TO_ORIGIN);
@@ -235,7 +242,7 @@ public final class PortalCameraRenderer {
             }
             return false;
         } finally {
-            mvStack.popPose();
+            if (pushedMv) mvStack.popPose();
             mvStack.last().pose().set(prevMv);
             RenderSystem.applyModelViewMatrix();
             RenderSystem.setProjectionMatrix(prevProj, prevSort != null ? prevSort : VertexSorting.DISTANCE_TO_ORIGIN);

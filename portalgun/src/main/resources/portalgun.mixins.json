@@ -12,7 +12,8 @@
     "client.CameraAccessor",
     "client.MinecraftAccessor",
     "client.GameRendererMixin",
-    "client.LevelRendererMixin"
+    "client.LevelRendererMixin",
+    "client.RenderChunkInfoInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
