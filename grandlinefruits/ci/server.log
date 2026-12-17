@@ -1,22 +1,22 @@
-[12:20:16] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
-[12:20:17] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[12:20:17] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[12:20:17] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
-[12:20:17] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
-[12:20:17] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
-[12:20:17] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[12:51:56] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[12:51:57] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[12:51:57] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[12:51:57] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[12:51:57] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[12:51:57] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[12:51:57] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
 --
-[12:20:21] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.249s)! For help, type "help"
-[12:20:21] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [grandlinefruits]
-[12:20:21] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[12:20:21] [Server thread/INFO] [grandlinefruits-selftest/]: SELFTEST START: Grand Line: Devil Fruits (Forge 1.20.1)
-[12:20:21] [Server thread/INFO] [grandlinefruits-selftest/]: SELFTEST TERRAIN ok: broke 38 stone blocks, bedrock spared
-[12:20:21] [Server thread/INFO] [grandlinefruits-selftest/]: SELFTEST OK: 6 forms, 33 abilities, 24 combos passed on live Forge 1.20.1 server!
-[12:20:21] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[12:20:21] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[12:20:21] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[12:20:22] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[12:20:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[12:20:23] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:52:00] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.806s)! For help, type "help"
+[12:52:00] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [grandlinefruits]
+[12:52:00] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[12:52:00] [Server thread/INFO] [grandlinefruits-selftest/]: SELFTEST START: Grand Line: Devil Fruits (Forge 1.20.1)
+[12:52:00] [Server thread/INFO] [grandlinefruits-selftest/]: SELFTEST TERRAIN ok: broke 38 stone blocks, bedrock spared
+[12:52:00] [Server thread/INFO] [grandlinefruits-selftest/]: SELFTEST OK: 6 forms, 33 abilities, 24 combos passed on live Forge 1.20.1 server!
+[12:52:00] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[12:52:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[12:52:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[12:52:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:52:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:52:03] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
 --
 exit 0

@@ -13,5 +13,5 @@ ModLogicTest > stateNbtPersistenceRoundTrip() PASSED
 > Task :check
 > Task :build
 
-BUILD SUCCESSFUL in 1m 30s
+BUILD SUCCESSFUL in 1m 29s
 9 actionable tasks: 9 executed
