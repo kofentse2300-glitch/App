@@ -1,0 +1,17 @@
+> Task :test
+
+ModLogicTest > allSixFormsAndAllRequestedAbilitiesRegistered() PASSED
+
+ModLogicTest > comboCooldownIsExact030SecondsAndAll24HitsUnique() PASSED
+
+ModLogicTest > everyAbilityCooldownWithin020To080Seconds() PASSED
+
+ModLogicTest > formCyclingAndShiftVariantsResolveCleanly() PASSED
+
+ModLogicTest > stateNbtPersistenceRoundTrip() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 1m 30s
+9 actionable tasks: 9 executed
