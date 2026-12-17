@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "toonphysics:block/toon_canvas_sky"
+    }
+  }
+}

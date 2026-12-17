@@ -1,0 +1,98 @@
+{
+  "boing": {
+    "subtitle": "subtitles.toonphysics.boing",
+    "sounds": [
+      "toonphysics:boing"
+    ]
+  },
+  "wheel_spin": {
+    "subtitle": "subtitles.toonphysics.wheel_spin",
+    "sounds": [
+      "toonphysics:wheel_spin"
+    ]
+  },
+  "slide_whistle_down": {
+    "subtitle": "subtitles.toonphysics.slide_whistle_down",
+    "sounds": [
+      "toonphysics:slide_whistle_down"
+    ]
+  },
+  "coyote_gulp": {
+    "subtitle": "subtitles.toonphysics.coyote_gulp",
+    "sounds": [
+      "toonphysics:coyote_gulp"
+    ]
+  },
+  "mallet_pop": {
+    "subtitle": "subtitles.toonphysics.mallet_pop",
+    "sounds": [
+      "toonphysics:mallet_pop"
+    ]
+  },
+  "mallet_whoosh": {
+    "subtitle": "subtitles.toonphysics.mallet_whoosh",
+    "sounds": [
+      "toonphysics:mallet_whoosh"
+    ]
+  },
+  "mallet_bonk": {
+    "subtitle": "subtitles.toonphysics.mallet_bonk",
+    "sounds": [
+      "toonphysics:mallet_bonk"
+    ]
+  },
+  "dizzy_stars": {
+    "subtitle": "subtitles.toonphysics.dizzy_stars",
+    "sounds": [
+      "toonphysics:dizzy_stars"
+    ]
+  },
+  "squash_inflate": {
+    "subtitle": "subtitles.toonphysics.squash_inflate",
+    "sounds": [
+      "toonphysics:squash_inflate"
+    ]
+  },
+  "rug_pull": {
+    "subtitle": "subtitles.toonphysics.rug_pull",
+    "sounds": [
+      "toonphysics:rug_pull"
+    ]
+  },
+  "doodle_scribble": {
+    "subtitle": "subtitles.toonphysics.doodle_scribble",
+    "sounds": [
+      "toonphysics:doodle_scribble"
+    ]
+  },
+  "doodle_pop": {
+    "subtitle": "subtitles.toonphysics.doodle_pop",
+    "sounds": [
+      "toonphysics:doodle_pop"
+    ]
+  },
+  "tunnel_whoosh": {
+    "subtitle": "subtitles.toonphysics.tunnel_whoosh",
+    "sounds": [
+      "toonphysics:tunnel_whoosh"
+    ]
+  },
+  "anvil_clang": {
+    "subtitle": "subtitles.toonphysics.anvil_clang",
+    "sounds": [
+      "toonphysics:anvil_clang"
+    ]
+  },
+  "bomb_pow": {
+    "subtitle": "subtitles.toonphysics.bomb_pow",
+    "sounds": [
+      "toonphysics:bomb_pow"
+    ]
+  },
+  "gui_click": {
+    "subtitle": "subtitles.toonphysics.gui_click",
+    "sounds": [
+      "toonphysics:gui_click"
+    ]
+  }
+}

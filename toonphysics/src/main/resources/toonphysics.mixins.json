@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.toonphysics.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "toonphysics.refmap.json",
+  "mixins": [
+    "BlockStateBaseMixin",
+    "EntityMixin"
+  ],
+  "client": [
+    "client.ModelPartAccessor",
+    "client.LivingEntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
