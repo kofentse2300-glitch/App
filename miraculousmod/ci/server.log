@@ -1,0 +1,70 @@
+[00:38:48] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[00:38:49] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[00:38:49] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[00:38:49] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[00:38:49] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[00:38:49] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[00:38:49] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[00:38:52] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.042s)! For help, type "help"
+[00:38:52] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [miraculousmod]
+[00:38:52] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[00:38:52] [Server thread/INFO] [miraculous-selftest/]: SELFTEST START: MiraculousMod Forge 1.20.1 live server verification
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST BOX ok: granted all 8 jewels
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM ladybug ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO ladybug ok (4/4 hits, cd=33, dummyHp 20.0->10.214378)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE ladybug slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE ladybug slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE ladybug slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM ladybug ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM cat ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO cat ok (4/4 hits, cd=33, dummyHp 20.0->2.749342)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE cat slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE cat slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE cat slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM cat ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM fox ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO fox ok (4/4 hits, cd=33, dummyHp 20.0->11.117844)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE fox slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE fox slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE fox slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM fox ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM turtle ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO turtle ok (4/4 hits, cd=33, dummyHp 20.0->9.308142)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE turtle slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE turtle slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE turtle slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM turtle ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM bee ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO bee ok (4/4 hits, cd=33, dummyHp 20.0->10.395294)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE bee slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE bee slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE bee slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM bee ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM butterfly ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO butterfly ok (4/4 hits, cd=33, dummyHp 20.0->11.204449)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE butterfly slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE butterfly slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE butterfly slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM butterfly ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM peacock ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO peacock ok (4/4 hits, cd=33, dummyHp 20.0->10.671679)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE peacock slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE peacock slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE peacock slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM peacock ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST TRANSFORM dragon ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST COMBO dragon ok (4/4 hits, cd=33, dummyHp 20.0->7.4105625)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE dragon slot=0 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE dragon slot=1 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST MOVE dragon slot=2 ok
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST DETRANSFORM dragon ok (armor restored)
+[00:38:53] [Server thread/INFO] [miraculous-selftest/]: SELFTEST OK: all 8 Miraculouses passed transform, 4-hit combo, R/Z/G abilities, entity spawns, and armor restore
+[00:38:53] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[00:38:53] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[00:38:53] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[00:38:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[00:38:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[00:38:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+--
+exit 0
