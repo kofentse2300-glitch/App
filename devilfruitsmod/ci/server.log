@@ -1,0 +1,24 @@
+[11:33:52] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[11:33:53] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[11:33:53] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[11:33:53] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[11:33:53] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[11:33:53] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[11:33:53] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[11:33:56] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.139s)! For help, type "help"
+[11:33:56] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [devilfruitsmod]
+[11:33:56] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[11:33:56] [Server thread/INFO] [devilfruits-selftest/]: SELFTEST START: Grand Line Devil Fruits (Forge 1.20.1)
+[11:33:57] [Server thread/INFO] [devilfruits-selftest/]: SELFTEST TERRAIN ok: broke 34 stone blocks, bedrock spared
+[11:33:57] [Server thread/INFO] [devilfruits-selftest/]: SELFTEST DAMAGE ok: Jet Pistol 20.0 -> 9.176
+[11:33:57] [Server thread/INFO] [devilfruits-selftest/]: SELFTEST OK: 6 forms, 32 abilities, 24 combos passed on live Forge 1.20.1 server!
+[11:34:00] [Server thread/INFO] [devilfruits-selftest/]: SELFTEST DONE: shutting down dedicated test server cleanly.
+[11:34:00] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[11:34:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[11:34:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[11:34:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[11:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[11:34:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+--
+exit 0

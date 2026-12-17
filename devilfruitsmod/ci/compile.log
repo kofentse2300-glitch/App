@@ -1,0 +1,17 @@
+> Task :test
+
+AbilityAndComboTest > allSixFormsAndAllRequestedAbilitiesRegistered() PASSED
+
+AbilityAndComboTest > comboCooldownIsExact030SecondsAndAll24HitsUnique() PASSED
+
+AbilityAndComboTest > everyAbilityCooldownWithin020To080Seconds() PASSED
+
+AbilityAndComboTest > formCyclingAndShiftVariantsResolveCleanly() PASSED
+
+AbilityAndComboTest > stateNbtPersistenceRoundTrip() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 1m 31s
+9 actionable tasks: 9 executed
