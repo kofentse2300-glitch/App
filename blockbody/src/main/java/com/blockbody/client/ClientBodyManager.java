@@ -1,6 +1,7 @@
 package com.blockbody.client;
 
 import com.blockbody.body.BodyAccess;
+import com.blockbody.body.BodySlot;
 import com.blockbody.body.BodyState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.PlayerModel;
