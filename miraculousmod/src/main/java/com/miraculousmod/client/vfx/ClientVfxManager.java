@@ -2,7 +2,6 @@ package com.miraculousmod.client.vfx;
 
 import com.miraculousmod.core.VfxType;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -21,6 +20,10 @@ public final class ClientVfxManager {
 
     public static void tick() {
         ACTIVE.removeIf(v -> { v.age++; return v.isExpired(); });
+    }
+
+    public static void clear() {
+        ACTIVE.clear();
     }
 
     public static List<VfxInstance> all() {

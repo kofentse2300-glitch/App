@@ -1181,7 +1181,7 @@ def build_models_recipes_lang():
             "result": {"item": f"miraculousmod:miraculous_{hid}"}
         })
 
-    write_json(ASSETS / "lang" / "en_US.json", lang)
+    write_json(ASSETS / "lang" / "en_us.json", lang)
 
 def main():
     for hid, h in HEROES.items():

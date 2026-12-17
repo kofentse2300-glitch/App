@@ -36,11 +36,13 @@ public final class MiraculousHudOverlay implements IGuiOverlay {
 
             if (full) {
                 int barH = (int) (h * 0.11f * env);
-                gg.fill(0, 0, w, barH, 0xE60B0A10);
-                gg.fill(0, h - barH, w, h, 0xE60B0A10);
-                int accent = 0xFF000000 | ct.getGlowColor();
-                gg.fill(0, barH - 2, w, barH, accent);
-                gg.fill(0, h - barH, w, h - barH + 2, accent);
+                if (barH >= 2) {
+                    gg.fill(0, 0, w, barH, 0xE60B0A10);
+                    gg.fill(0, h - barH, w, h, 0xE60B0A10);
+                    int accent = 0xFF000000 | ct.getGlowColor();
+                    gg.fill(0, barH - 2, w, barH, accent);
+                    gg.fill(0, h - barH, w, h - barH + 2, accent);
+                }
             }
 
             if (!ClientState.cutsceneBanner.isEmpty()) {
@@ -50,9 +52,11 @@ public final class MiraculousHudOverlay implements IGuiOverlay {
                 int by = full ? (int) (h * 0.78f) : (int) (h * 0.22f);
                 int bgAlpha = (int) (env * 195);
                 int glowAlpha = (int) (env * 255);
-                gg.fill(bx - 18, by - 8, bx + tw + 18, by + 16, (bgAlpha << 24) | 0x0E0D14);
-                gg.fill(bx - 18, by + 14, bx + tw + 18, by + 16, (glowAlpha << 24) | ct.getGlowColor());
-                gg.drawString(font, text, bx, by, (glowAlpha << 24) | 0xFFFFFF, true);
+                if (glowAlpha > 8) {
+                    gg.fill(bx - 18, by - 8, bx + tw + 18, by + 16, (bgAlpha << 24) | 0x0E0D14);
+                    gg.fill(bx - 18, by + 14, bx + tw + 18, by + 16, (glowAlpha << 24) | ct.getGlowColor());
+                    gg.drawString(font, text, bx, by, (glowAlpha << 24) | 0xFFFFFF, true);
+                }
             }
         }
 

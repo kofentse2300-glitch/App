@@ -34,8 +34,14 @@ public final class ClientEvents {
 
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
+            if (ClientState.activeType != null || ClientState.cutsceneTicks > 0 || savedCameraType != null) {
+                ClientState.reset();
+                ClientVfxManager.clear();
+                MiraculousPlayerAnimator.clearCache();
+            }
             savedCameraType = null;
             inCutsceneCamera = false;
+            wasJumpDown = false;
             return;
         }
 
@@ -103,12 +109,13 @@ public final class ClientEvents {
         if (ClientState.isFullTransformCutscene()) {
             float progress = 1.0f - ((float) ClientState.cutsceneTicks - (float) event.getPartialTick()) / ClientState.cutsceneTotal;
             progress = Mth.clamp(progress, 0f, 1f);
-            // Sweeping cinematic 220-degree heroic orbit + dramatic slight low-angle tilt
-            float orbit = Mth.sin(progress * Mth.PI) * 115f + progress * 140f;
-            float pitchShift = -14f + Mth.sin(progress * Mth.PI * 2f) * 8f;
-            float roll = Mth.sin(progress * Mth.PI * 3f) * 4.5f;
-            event.setYaw(event.getYaw() + orbit);
-            event.setPitch(Mth.clamp(pitchShift, -40f, 35f));
+            // ComputeCameraAngles rotates the camera in place after THIRD_PERSON_FRONT positions it.
+            // Keep the hero framed dead-center with dramatic sway, slight low-angle tilt, and Dutch roll.
+            float yawSway = Mth.sin(progress * Mth.PI * 2f) * 7.5f;
+            float pitchTilt = -5.5f + Mth.sin(progress * Mth.PI * 1.5f) * 4.5f;
+            float roll = Mth.sin(progress * Mth.PI * 3f) * 3.8f;
+            event.setYaw(event.getYaw() + yawSway);
+            event.setPitch(Mth.clamp(event.getPitch() + pitchTilt, -38f, 38f));
             event.setRoll(roll);
             return;
         }

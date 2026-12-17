@@ -28,6 +28,10 @@ public final class MiraculousPlayerAnimator {
     private static final ResourceLocation ACTION_LAYER = new ResourceLocation(MiraculousMod.MOD_ID, "action");
     private static final Map<Integer, String> CURRENT_LOCO = new ConcurrentHashMap<>();
 
+    public static void clearCache() {
+        CURRENT_LOCO.clear();
+    }
+
     public static void register() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LOCO_LAYER, 900, p -> new ModifierLayer<>());
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(ACTION_LAYER, 1200, p -> new ModifierLayer<>());

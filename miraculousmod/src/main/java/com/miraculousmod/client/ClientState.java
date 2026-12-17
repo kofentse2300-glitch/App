@@ -116,6 +116,23 @@ public final class ClientState {
         }
     }
 
+
+    public static void reset() {
+        REMOTE_ACTIVE.clear();
+        activeType = null;
+        dragonStance = DragonStance.WIND;
+        cdR = 0; cdZ = 0; cdG = 0;
+        chainCount = 0; nextStep = 1;
+        decayTicks = 0; comboCd = 0;
+        staminaUsed = 0; armedFlags = 0;
+        hoverTicks = 50; comboPopTicks = 0;
+        cutsceneType = null; cutsceneTicks = 0;
+        cutsceneTotal = 64; cutsceneDetransform = false;
+        cutsceneBanner = "";
+        shakeIntensity = 0f; shakeTicks = 0;
+        shakeMaxTicks = 1; flashColor = 0;
+    }
+
     public static String getRank() {
         return ComboEngine.computeRank(chainCount);
     }

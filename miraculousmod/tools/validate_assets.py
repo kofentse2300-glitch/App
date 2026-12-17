@@ -34,7 +34,7 @@ for jp in RES.rglob("*.json"):
     except Exception as e:
         err(f"Bad JSON {jp.relative_to(ROOT)}: {e}")
 
-lang = json.loads((ASSETS / "lang" / "en_US.json").read_text(encoding="utf-8"))
+lang = json.loads((ASSETS / "lang" / "en_us.json").read_text(encoding="utf-8"))
 for key in (
     "itemGroup.miraculousmod.miraculous", "key.categories.miraculousmod",
     "key.miraculousmod.transform", "key.miraculousmod.ability_r",
@@ -117,6 +117,15 @@ for h in HEROES:
             err(f"Duplicate animation choreography: {an} == {hashes[digest]}")
         hashes[digest] = an
         pa_count += 1
+
+
+# Enforce strictly lowercase resource locations under assets/ and data/
+for root_dir in (RES / "assets", RES / "data"):
+    if root_dir.exists():
+        for p in root_dir.rglob("*"):
+            rel = p.relative_to(RES).as_posix()
+            if rel != rel.lower():
+                errors.append(f"uppercase resource path (invalid in MC Java 1.13+): {rel}")
 
 if errors:
     print("ASSET VALIDATION FAILED:")
