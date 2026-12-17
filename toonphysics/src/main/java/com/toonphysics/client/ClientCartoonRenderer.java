@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.toonphysics.ToonPhysicsMod;
+import com.toonphysics.client.render.RenderHelper3D;
 import com.toonphysics.core.AnimationProfile;
 import com.toonphysics.core.CartoonMath;
 import com.toonphysics.core.EntityCartoonState;
@@ -26,16 +27,15 @@ import java.util.ArrayList;
 import java.util.Map;
 
 /**
- * Coordinates squash-and-stretch scaling, model-part rearrangement/rubber-hose posing,
- * and un-squashed 3D cartoon overlays (wheel-leg blur & orbiting dizzy stars).
+ * Coordinates exaggerated squash-and-stretch, wall-splat sticker flattening,
+ * pinwheel end-over-end tumble, air-stomp spin, model-part rearrangement,
+ * HUGE layered twin wheel-of-feet blurs, and 3D extruded orbiting golden dizzy stars!
  */
 public final class ClientCartoonRenderer {
     private static final ResourceLocation WHEEL_TEX_0 =
             new ResourceLocation(ToonPhysicsMod.MOD_ID, "textures/entity/wheel_blur_0.png");
     private static final ResourceLocation WHEEL_TEX_1 =
             new ResourceLocation(ToonPhysicsMod.MOD_ID, "textures/entity/wheel_blur_1.png");
-    private static final ResourceLocation DIZZY_STAR_TEX =
-            new ResourceLocation(ToonPhysicsMod.MOD_ID, "textures/entity/dizzy_star.png");
 
     private ClientCartoonRenderer() {}
 
@@ -45,26 +45,68 @@ public final class ClientCartoonRenderer {
         if (st == null && entity instanceof Player) {
             st = ClientCartoonState.getOrCreate(entity.getId());
         }
+        float t = entity.tickCount + partialTicks;
+
+        // 1. WALL-SPLAT sticker! Pressed flat (0.07) flush against the vertical wall face!
+        if (st != null && st.wallSplatTicks > 0) {
+            float bodyYaw = Mth.lerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
+            float wallYaw = (float) Math.toDegrees(Math.atan2(st.wallNormalX, st.wallNormalZ));
+            float peel = st.wallSplatTicks < 6 ? (1.0F - st.wallSplatTicks / 6.0F) * 0.25F : 0.0F;
+            float wob = (float) Math.sin(t * 1.4F) * 0.06F;
+            // Align local +Z directly with world wall normal under R_y(180-bodyYaw) * scale(-1,-1,1)
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw - wallYaw));
+            poseStack.translate(0.0, 0.0, -(0.26 - peel));
+            poseStack.scale(1.52F + wob, 1.34F - wob, 0.075F + peel * 0.6F);
+            return;
+        }
+
+        // 2. PINWHEEL HOME-RUN TUMBLE! Spins wildly end-over-end around torso center!
+        if (st != null && st.pinwheelTicks > 0) {
+            float sx = st.spinX + st.spinVelX * partialTicks;
+            float sz = st.spinZ + st.spinVelZ * partialTicks;
+            // After scale(-1,-1,1), feet sit at y=0 and torso center sits at y=-0.85
+            poseStack.translate(0.0, -0.85, 0.0);
+            poseStack.mulPose(Axis.XP.rotationDegrees(sx));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(sz));
+            poseStack.scale(0.88F, 1.28F, 0.88F);
+            poseStack.translate(0.0, 0.85, 0.0);
+            return;
+        }
+
+        // 3. METEOR AIR-STOMP spinning drill missile!
+        if (st != null && st.airStompTicks != 0) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(t * 58.0F));
+            if (st.airStompTicks < 0) {
+                poseStack.scale(1.38F, 0.58F, 1.38F); // tucked anticipation coil
+            } else {
+                poseStack.scale(0.68F, 1.78F, 0.68F); // blazing vertical rocket!
+            }
+            return;
+        }
+
+        // 4. Exaggerated volume-preserving squash & stretch
         float intensity = prof.squashIntensity * (st == null ? 1.0F : st.activePocketMode.squashBoost);
         float sy = 1.0F;
         if (st != null) {
             if (st.isPancaked()) {
-                float wobble = (float) Math.sin((entity.tickCount + partialTicks) * 1.1) * 0.035F;
-                sy = 0.14F + wobble;
+                float wobble = (float) Math.sin(t * 1.35F) * 0.025F;
+                sy = 0.08F + wobble;
             } else {
                 float velStretch = CartoonMath.targetScaleYFromVelocity(entity.getDeltaMovement().y, intensity);
                 st.targetScaleY = velStretch;
-                sy = CartoonMath.lerp(1.0F, st.scaleY, CartoonMath.clamp(intensity, 0.0F, 1.8F));
+                sy = CartoonMath.lerp(1.0F, st.scaleY, CartoonMath.clamp(intensity, 0.0F, 2.2F));
                 if (st.coyoteGulpTicks > 0) {
-                    sy = Math.max(sy, 1.48F);
+                    sy = Math.max(sy, 1.82F);
+                } else if (st.peelOutTicks > 0) {
+                    sy = Math.min(sy, 0.72F);
                 }
                 if (prof.stepMode == CartoonMath.StepMode.JELLY) {
-                    sy += (float) Math.sin((entity.tickCount + partialTicks) * 0.85) * 0.09F;
+                    sy += (float) Math.sin(t * 0.95F) * 0.14F;
                 }
             }
         }
-        sy = CartoonMath.clamp(sy, 0.12F, 2.4F);
-        float sx = CartoonMath.lateralScaleForVolume(sy, st != null && st.isPancaked() ? 1.06F : 0.92F);
+        sy = CartoonMath.clamp(sy, 0.07F, 2.75F);
+        float sx = CartoonMath.lateralScaleForVolume(sy, st != null && st.isPancaked() ? 1.22F : 1.04F);
         if (Math.abs(sy - 1.0F) > 0.004F || Math.abs(sx - 1.0F) > 0.004F) {
             poseStack.scale(sx, sy, sx);
         }
@@ -81,7 +123,8 @@ public final class ClientCartoonRenderer {
         EntityCartoonState st = ClientCartoonState.peek(entity.getId());
 
         boolean hasProcedural = (entity instanceof Player || !overrides.isEmpty()
-                || (st != null && (st.isSuspended() || st.malletSlamTicks > 0 || st.rugPullTicks > 0))
+                || (st != null && (st.isSuspended() || st.malletSlamTicks > 0 || st.malletWhackTicks > 0
+                || st.rugPullTicks > 0 || st.skidTicks > 0 || st.wallSplatTicks > 0))
                 || prof.idleBounceAmp > 0.01F || prof.locomotiveLean > 0.01F || !prof.clips.isEmpty());
         if (!hasProcedural && overrides.isEmpty()) return false;
 
@@ -101,14 +144,15 @@ public final class ClientCartoonRenderer {
         if (st == null) return;
         AnimationProfile prof = ClientCartoonState.resolveProfile(entity);
 
-        // 1. Twin spinning cartoon wheel-of-feet blur discs when sprinting or coyote-scrambling
-        if (prof.wheelLegsEnabled && entity instanceof Player && st.wheelAlpha > 0.08F && !st.isPancaked()) {
+        // 1. HUGE thick twin triple-layered spinning cartoon wheel-of-feet blur discs!
+        if (prof.wheelLegsEnabled && entity instanceof Player && st.wheelAlpha > 0.06F
+                && !st.isPancaked() && st.airStompTicks == 0) {
             renderWheelLegs(entity, st, prof, partialTicks, poseStack, buffer, packedLight);
         }
 
-        // 2. Un-squashed orbiting golden dizzy stars halo above flattened mobs/players
-        if (st.squashedTicks > 0) {
-            renderDizzyStars(entity, partialTicks, poseStack, buffer);
+        // 2. Un-squashed 3D extruded orbiting golden dizzy stars right above pancaked/wall-splatted mobs!
+        if (st.squashedTicks > 0 || st.wallSplatTicks > 0) {
+            renderDizzyStars(entity, st, partialTicks, poseStack, buffer);
         }
     }
 
@@ -120,46 +164,60 @@ public final class ClientCartoonRenderer {
         float alpha = CartoonMath.clamp(st.wheelAlpha, 0.0F, 1.0F);
         ResourceLocation tex = ((entity.tickCount / 2) % 2 == 0) ? WHEEL_TEX_0 : WHEEL_TEX_1;
         VertexConsumer vc = buffer.getBuffer(RenderType.entityTranslucent(tex));
-        float spinDeg = t * 46.0F * prof.wheelSpinSpeed;
-        float r = 0.44F * (0.75F + 0.25F * alpha);
+        float spinDeg = t * 68.0F * prof.wheelSpinSpeed;
+        boolean frantic = st.peelOutTicks > 0 || st.coyoteTicksLeft > 0;
+        float r = (frantic ? 0.74F : 0.64F) * (0.72F + 0.28F * alpha);
 
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.36, 0.0);
+        poseStack.translate(0.0, 0.44, 0.0);
         poseStack.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
         for (int side : new int[]{-1, 1}) {
-            poseStack.pushPose();
-            poseStack.translate(side * 0.16, 0.0, 0.0);
-            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(spinDeg * (side == 1 ? 1.0F : 1.08F)));
-            // Slight oval squash while running fast
-            poseStack.scale(1.18F, 0.92F, 1.0F);
-            quad(poseStack, vc, -r, -r, 0, r, r, 0, 1.0F, 1.0F, 1.0F, alpha * 0.94F, packedLight);
-            poseStack.popPose();
+            // 3 staggered planes per wheel for unmistakable thick 3D figure-8 presence from every angle!
+            for (int layer = -1; layer <= 1; layer++) {
+                poseStack.pushPose();
+                poseStack.translate(side * (0.19F + layer * 0.055F), layer * 0.015F, 0.0);
+                poseStack.mulPose(Axis.YP.rotationDegrees(90.0F + layer * 14.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(spinDeg * (side == 1 ? 1.0F : 1.12F) + layer * 52.0F));
+                poseStack.scale(frantic ? 1.12F : 1.38F, frantic ? 1.06F : 0.88F, 1.0F);
+                float la = alpha * (layer == 0 ? 0.96F : 0.56F);
+                quad(poseStack, vc, -r, -r, 0, r, r, 0, 1.0F, 1.0F, 1.0F, la, LightTexture.FULL_BRIGHT);
+                poseStack.popPose();
+            }
         }
         poseStack.popPose();
     }
 
-    private static void renderDizzyStars(LivingEntity entity, float partialTicks,
+    private static void renderDizzyStars(LivingEntity entity, EntityCartoonState st, float partialTicks,
                                          PoseStack poseStack, MultiBufferSource buffer) {
         float t = entity.tickCount + partialTicks;
-        VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(DIZZY_STAR_TEX));
-        double haloY = Math.max(0.58, entity.getBbHeight() + 0.32);
-        float radius = 0.56F;
-        int count = 4;
+        // Rest cleanly right above the ACTUAL flattened pancake height (not 2 blocks in the sky!)
+        double haloY = st.isPancaked() ? 0.56 : (entity.getBbHeight() + 0.42);
+        float radius = st.isPancaked() ? 0.68F : 0.62F;
+        int count = 5;
 
         poseStack.pushPose();
         poseStack.translate(0.0, haloY, 0.0);
+        // Subtle tilted wobbly comic orbit ring
+        poseStack.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(t * 0.18F) * 14.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees((float) Math.cos(t * 0.15F) * 10.0F));
+
+        VertexConsumer tvc = buffer.getBuffer(RenderType.entityTranslucent(RenderHelper3D.WHITE));
+        RenderHelper3D.ring3D(poseStack, tvc, radius - 0.025F, radius + 0.025F, 24,
+                1.0F, 0.92F, 0.45F, 0.55F, LightTexture.FULL_BRIGHT);
+
         for (int i = 0; i < count; i++) {
-            double ang = (t * 0.24) + (i * Math.PI * 2.0 / count);
+            double ang = (t * 0.30) + (i * Math.PI * 2.0 / count);
             double sx = Math.cos(ang) * radius;
             double sz = Math.sin(ang) * radius;
-            double sy = Math.sin(ang * 2.0 + t * 0.2) * 0.09;
-            float size = 0.18F + 0.04F * (float) Math.sin(t * 0.6 + i);
+            double sy = Math.sin(ang * 2.0 + t * 0.25) * 0.09;
+            float size = 0.175F + 0.038F * (float) Math.sin(t * 0.7 + i);
+            int col = (i % 2 == 0) ? 0xFFFFD833 : 0xFFFFF8C8;
             poseStack.pushPose();
             poseStack.translate(sx, sy, sz);
-            poseStack.mulPose(Axis.YP.rotationDegrees((float) (-Math.toDegrees(ang) + t * 8.0)));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(t * 14.0F + i * 45.0F));
-            quad(poseStack, vc, -size, -size, 0, size, size, 0, 1.0F, 1.0F, 1.0F, 1.0F, LightTexture.FULL_BRIGHT);
+            poseStack.mulPose(Axis.YP.rotationDegrees(t * 14.0F + i * 72.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(t * 18.0F));
+            RenderHelper3D.star3D(poseStack, buffer, 0, 0, 0, size, size * 0.44F, 0.032F,
+                    col, LightTexture.FULL_BRIGHT, 0.020F);
             poseStack.popPose();
         }
         poseStack.popPose();

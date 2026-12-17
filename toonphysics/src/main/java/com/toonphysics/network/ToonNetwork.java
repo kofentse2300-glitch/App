@@ -6,7 +6,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ToonNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ToonPhysicsMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -31,6 +31,8 @@ public final class ToonNetwork {
                 TunnelTraverseS2CPacket::encode, TunnelTraverseS2CPacket::decode, TunnelTraverseS2CPacket::handle);
         CHANNEL.registerMessage(id++, CameraKickS2CPacket.class,
                 CameraKickS2CPacket::encode, CameraKickS2CPacket::decode, CameraKickS2CPacket::handle);
+        CHANNEL.registerMessage(id++, ComicPopS2CPacket.class,
+                ComicPopS2CPacket::encode, ComicPopS2CPacket::decode, ComicPopS2CPacket::handle);
     }
 
     private ToonNetwork() {}

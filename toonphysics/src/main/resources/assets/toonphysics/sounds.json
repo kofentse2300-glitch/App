@@ -94,5 +94,29 @@
     "sounds": [
       "toonphysics:gui_click"
     ]
+  },
+  "wall_splat": {
+    "subtitle": "subtitles.toonphysics.wall_splat",
+    "sounds": [
+      "toonphysics:wall_splat"
+    ]
+  },
+  "skid_screech": {
+    "subtitle": "subtitles.toonphysics.skid_screech",
+    "sounds": [
+      "toonphysics:skid_screech"
+    ]
+  },
+  "pinwheel_whoosh": {
+    "subtitle": "subtitles.toonphysics.pinwheel_whoosh",
+    "sounds": [
+      "toonphysics:pinwheel_whoosh"
+    ]
+  },
+  "air_stomp": {
+    "subtitle": "subtitles.toonphysics.air_stomp",
+    "sounds": [
+      "toonphysics:air_stomp"
+    ]
   }
 }

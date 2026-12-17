@@ -140,12 +140,15 @@ public final class ToonPocketManager {
             level.setBlock(origin.offset(ROOM_HALF_W + dx - 4, 3, ROOM_DEPTH - 5), trim, 2);
             level.setBlock(origin.offset(ROOM_HALF_W + dx + 4, 5, ROOM_DEPTH - 7), trim, 2);
         }
-        DoodlePropEntity spring = ModEntities.DOODLE_PROP.get().create(level);
-        if (spring != null) {
-            spring.setPos(origin.getX() + ROOM_HALF_W + 0.5, origin.getY() + 1.0, origin.getZ() + 8.5);
-            spring.setPropKind(DoodleKind.SPRING);
-            spring.setPersistentProp(true);
-            level.addFreshEntity(spring);
+        double[][] springSpots = {{0, 8.5}, {-4.0, 6.0}, {4.0, 6.0}};
+        for (double[] spot : springSpots) {
+            DoodlePropEntity spring = ModEntities.DOODLE_PROP.get().create(level);
+            if (spring != null) {
+                spring.setPos(origin.getX() + ROOM_HALF_W + 0.5 + spot[0], origin.getY() + 1.0, origin.getZ() + spot[1]);
+                spring.setPropKind(DoodleKind.SPRING);
+                spring.setPersistentProp(true);
+                level.addFreshEntity(spring);
+            }
         }
     }
 

@@ -46,4 +46,14 @@ class CartoonMathTest {
         assertEquals(0.0F, CartoonMath.ease(0.0F, CartoonMath.Easing.ELASTIC), 1e-4F);
         assertEquals(1.0F, CartoonMath.ease(1.0F, CartoonMath.Easing.ELASTIC), 1e-4F);
     }
+
+    @Test
+    void reboundAndBoingChainScaleProperly() {
+        assertTrue(CartoonMath.computeReboundVy(-1.2, 0.75F, 0.45, 1.35) > 0.85);
+        assertEquals(0.0, CartoonMath.computeReboundVy(0.5, 0.75F, 0.45, 1.35), 1e-6);
+        double b1 = CartoonMath.computeBoingVy(1, 1.0F);
+        double b2 = CartoonMath.computeBoingVy(2, 1.0F);
+        double b3 = CartoonMath.computeBoingVy(3, 1.0F);
+        assertTrue(b1 > 0.9 && b2 > b1 && b3 > b2);
+    }
 }

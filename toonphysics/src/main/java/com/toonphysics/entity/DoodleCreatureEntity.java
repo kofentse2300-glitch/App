@@ -1,6 +1,7 @@
 package com.toonphysics.entity;
 
 import com.toonphysics.core.CartoonPhysicsManager;
+import com.toonphysics.core.ComicWord;
 import com.toonphysics.core.ShapeRecognizer;
 import com.toonphysics.registry.ModParticles;
 import com.toonphysics.registry.ModSounds;
@@ -131,7 +132,10 @@ public class DoodleCreatureEntity extends PathfinderMob {
         boolean ok = super.doHurtTarget(target);
         if (ok && target instanceof LivingEntity living && !this.level().isClientSide) {
             ServerLevel sl = (ServerLevel) this.level();
-            CartoonPhysicsManager.squashEntity(sl, living, 40, true);
+            Vec3 push = living.position().subtract(position()).multiply(1, 0, 1);
+            if (push.lengthSqr() < 1e-4) push = new Vec3(0, 0, 1);
+            CartoonPhysicsManager.launchPinwheel(sl, living, push.normalize().scale(1.15).add(0, 0.58, 0), 30, 2);
+            CartoonPhysicsManager.sendWord(sl, living.getX(), living.getY() + 1.3, living.getZ(), ComicWord.POW, 1.05F);
             sl.playSound(null, target.getX(), target.getY() + 0.6, target.getZ(),
                     ModSounds.MALLET_BONK.get(), SoundSource.NEUTRAL, 0.75F, 1.38F);
         }

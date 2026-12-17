@@ -106,6 +106,19 @@ public class ToonStudioSavedData extends SavedData {
         return PocketPhysicsMode.NORMAL;
     }
 
+    public PocketPhysicsMode cyclePocketModeAt(String dim, double x, double y, double z) {
+        for (PocketZone zne : pockets) {
+            if (zne.contains(dim, x, y, z)) {
+                int next = (zne.mode.ordinal() + 1) % PocketPhysicsMode.values().length;
+                if (next == 0) next = 1;
+                zne.mode = PocketPhysicsMode.byOrdinal(next);
+                setDirty();
+                return zne.mode;
+            }
+        }
+        return null;
+    }
+
     public void pushRugSnapshot(RugSnapshot snap) {
         while (rugUndoStack.size() >= 6) {
             rugUndoStack.removeLast();

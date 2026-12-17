@@ -642,6 +642,7 @@ def build_json():
         "mallet_pop", "mallet_whoosh", "mallet_bonk", "dizzy_stars",
         "squash_inflate", "rug_pull", "doodle_scribble", "doodle_pop",
         "tunnel_whoosh", "anvil_clang", "bomb_pow", "gui_click",
+        "wall_splat", "skid_screech", "pinwheel_whoosh", "air_stomp",
     ]
     write_json(ASSETS / "sounds.json", {
         s: {

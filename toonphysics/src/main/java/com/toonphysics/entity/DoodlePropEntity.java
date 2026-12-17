@@ -1,6 +1,7 @@
 package com.toonphysics.entity;
 
 import com.toonphysics.core.CartoonPhysicsManager;
+import com.toonphysics.core.ComicWord;
 import com.toonphysics.core.DoodleKind;
 import com.toonphysics.registry.ModParticles;
 import com.toonphysics.registry.ModSounds;
@@ -90,9 +91,10 @@ public class DoodlePropEntity extends Entity {
     private void tickAnvil(ServerLevel sl, int age) {
         if (age == 1) {
             // Snap high above nearest hostile mob (within 10 blocks) or hover above spawn
-            Monster target = nearestMonster(sl, 10.0);
+            LivingEntity target = nearestTarget(sl, 14.0);
             if (target != null) {
-                this.setPos(target.getX(), target.getY() + 4.5, target.getZ());
+                this.setPos(target.getX(), target.getY() + 4.8, target.getZ());
+                CartoonPhysicsManager.sendWord(sl, target.getX(), target.getY() + target.getBbHeight() + 0.7, target.getZ(), ComicWord.YIKES, 1.0F);
             } else {
                 this.setPos(getX(), getY() + 3.2, getZ());
             }
@@ -109,12 +111,14 @@ public class DoodlePropEntity extends Entity {
         this.setDeltaMovement(0, Math.max(-1.6, getDeltaMovement().y - 0.22), 0);
         this.move(MoverType.SELF, getDeltaMovement());
         if (this.onGround() || age > 80) {
-            AABB box = this.getBoundingBox().inflate(2.8, 1.4, 2.8);
+            AABB box = this.getBoundingBox().inflate(3.4, 1.6, 3.4);
             for (LivingEntity le : sl.getEntitiesOfClass(LivingEntity.class, box, Entity::isAlive)) {
                 le.hurt(sl.damageSources().anvil(this), 11.0F);
                 CartoonPhysicsManager.squashEntity(sl, le, 110, true);
             }
-            sl.playSound(null, getX(), getY(), getZ(), ModSounds.ANVIL_CLANG.get(), SoundSource.BLOCKS, 1.3F, 0.95F);
+            sl.playSound(null, getX(), getY(), getZ(), ModSounds.ANVIL_CLANG.get(), SoundSource.BLOCKS, 1.45F, 0.95F);
+            CartoonPhysicsManager.sendWord(sl, getX(), getY() + 1.5, getZ(), ComicWord.CLANG, 1.55F);
+            CartoonPhysicsManager.sendRing(sl, getX(), getY() + 0.12, getZ(), 0, 1, 0, 3.6F, 0xFFFFD84D, 14);
             sl.sendParticles(ModParticles.TOON_POW.get(), getX(), getY() + 0.5, getZ(), 5, 0.4, 0.2, 0.4, 0.1);
             sl.sendParticles(ModParticles.TOON_DUST.get(), getX(), getY() + 0.2, getZ(), 14, 0.8, 0.2, 0.8, 0.12);
             this.discard();
@@ -133,12 +137,14 @@ public class DoodlePropEntity extends Entity {
             if (next != null && now < next) continue;
             springCooldowns.put(le.getId(), now + 10);
             Vec3 v = le.getDeltaMovement();
-            le.setDeltaMovement(v.x * 1.15, 1.26, v.z * 1.15);
+            le.setDeltaMovement(v.x * 1.25, 1.48, v.z * 1.25);
             le.fallDistance = 0.0F;
             le.hurtMarked = true;
             CartoonPhysicsManager.getState(le).impulseScale(7.8F, 1.72F);
             CartoonPhysicsManager.syncState(le, CartoonPhysicsManager.getState(le));
-            this.entityData.set(DATA_BOUNCE_ANIM, 10);
+            this.entityData.set(DATA_BOUNCE_ANIM, 12);
+            CartoonPhysicsManager.sendWord(sl, getX(), getY() + 1.1, getZ(), ComicWord.BOING, 1.2F);
+            CartoonPhysicsManager.sendRing(sl, getX(), getY() + 0.25, getZ(), 0, 1, 0, 2.4F, 0xFF38BDF8, 12);
             sl.playSound(null, getX(), getY() + 0.4, getZ(), ModSounds.BOING.get(), SoundSource.BLOCKS, 1.1F, 1.0F);
             sl.sendParticles(ModParticles.TOON_RING.get(), getX(), getY() + 0.3, getZ(), 2, 0.1, 0.02, 0.1, 0.01);
         }
@@ -149,13 +155,13 @@ public class DoodlePropEntity extends Entity {
     }
 
     private void tickBomb(ServerLevel sl, int age) {
-        Monster target = nearestMonster(sl, 14.0);
+        LivingEntity target = nearestTarget(sl, 16.0);
         Vec3 v = getDeltaMovement();
         double vx = v.x * 0.85, vz = v.z * 0.85;
         if (target != null) {
             Vec3 dir = target.position().subtract(position()).multiply(1, 0, 1);
             if (dir.lengthSqr() > 0.25) {
-                dir = dir.normalize().scale(0.18);
+                dir = dir.normalize().scale(0.24);
                 vx = dir.x; vz = dir.z;
                 this.setYRot((float) (Math.toDegrees(Math.atan2(-dir.x, dir.z))));
             }
@@ -166,20 +172,26 @@ public class DoodlePropEntity extends Entity {
         if (age % 2 == 0) {
             sl.sendParticles(ModParticles.TOON_STAR.get(), getX(), getY() + 1.05, getZ(), 1, 0.08, 0.08, 0.08, 0.04);
         }
-        if (age >= 42 || (target != null && this.distanceToSqr(target) < 1.8 && age > 10)) {
+        if (age >= 38 || (target != null && this.distanceToSqr(target) < 2.0 && age > 10)) {
             // Block-safe comic POW explosion!
-            AABB blast = this.getBoundingBox().inflate(4.2, 2.5, 4.2);
+            AABB blast = this.getBoundingBox().inflate(5.2, 2.8, 5.2);
             for (LivingEntity le : sl.getEntitiesOfClass(LivingEntity.class, blast, Entity::isAlive)) {
                 if (le instanceof Monster || !(le instanceof net.minecraft.world.entity.player.Player)) {
                     le.hurt(sl.damageSources().explosion(this, this), 10.0F);
-                    CartoonPhysicsManager.squashEntity(sl, le, 85, true);
+                    Vec3 push = le.position().subtract(position()).multiply(1, 0, 1);
+                    if (push.lengthSqr() < 1e-4) push = new Vec3(0, 0, 1);
+                    CartoonPhysicsManager.launchPinwheel(sl, le, push.normalize().scale(1.65).add(0, 0.92, 0), 48, 3);
+                } else {
+                    Vec3 push = le.position().subtract(position()).multiply(1, 0, 1);
+                    if (push.lengthSqr() > 1e-4) push = push.normalize().scale(0.65);
+                    le.setDeltaMovement(push.x, 0.65, push.z);
+                    le.hurtMarked = true;
                 }
-                Vec3 push = le.position().subtract(position()).multiply(1, 0, 1);
-                if (push.lengthSqr() > 1e-4) push = push.normalize().scale(0.85);
-                le.setDeltaMovement(push.x, 0.55, push.z);
-                le.hurtMarked = true;
             }
-            sl.playSound(null, getX(), getY() + 0.5, getZ(), ModSounds.BOMB_POW.get(), SoundSource.BLOCKS, 1.35F, 1.0F);
+            sl.playSound(null, getX(), getY() + 0.5, getZ(), ModSounds.BOMB_POW.get(), SoundSource.BLOCKS, 1.55F, 0.95F);
+            CartoonPhysicsManager.sendWord(sl, getX(), getY() + 1.8, getZ(), ComicWord.BOOM, 2.1F);
+            CartoonPhysicsManager.sendRing(sl, getX(), getY() + 0.18, getZ(), 0, 1, 0, 5.8F, 0xFFFF6B35, 16);
+            CartoonPhysicsManager.sendRing(sl, getX(), getY() + 0.24, getZ(), 0, 1, 0, 3.6F, 0xFFFFD84D, 12);
             sl.sendParticles(ModParticles.TOON_POW.get(), getX(), getY() + 0.8, getZ(), 9, 0.7, 0.5, 0.7, 0.16);
             sl.sendParticles(ModParticles.TOON_DUST.get(), getX(), getY() + 0.5, getZ(), 22, 1.2, 0.7, 1.2, 0.15);
             sl.sendParticles(ModParticles.TOON_STAR.get(), getX(), getY() + 0.9, getZ(), 14, 1.0, 0.6, 1.0, 0.2);
@@ -187,15 +199,17 @@ public class DoodlePropEntity extends Entity {
         }
     }
 
-    private Monster nearestMonster(ServerLevel sl, double range) {
-        List<Monster> list = sl.getEntitiesOfClass(Monster.class, this.getBoundingBox().inflate(range), Entity::isAlive);
-        Monster best = null;
-        double bestD = range * range;
-        for (Monster m : list) {
+    private LivingEntity nearestTarget(ServerLevel sl, double range) {
+        List<LivingEntity> list = sl.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(range),
+                e -> e.isAlive() && !(e instanceof net.minecraft.world.entity.player.Player) && !(e instanceof DoodleCreatureEntity));
+        LivingEntity bestMon = null, bestAny = null;
+        double bestMD = range * range, bestAD = range * range;
+        for (LivingEntity m : list) {
             double d = m.distanceToSqr(this);
-            if (d < bestD) { bestD = d; best = m; }
+            if (m instanceof Monster && d < bestMD) { bestMD = d; bestMon = m; }
+            if (d < bestAD) { bestAD = d; bestAny = m; }
         }
-        return best;
+        return bestMon != null ? bestMon : bestAny;
     }
 
     @Override

@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -24,10 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Orchestrates rippling cartoon terrain rug pulls that roll upward and collapse
- * dynamically row-by-row, tossing entities into midair coyote-time before they fall.
- */
+/** Rippling high-crest cartoon terrain rug pulls with auto-restore & synchronized mob coyote hangs! */
 public final class RugPullManager {
     private static final List<ActiveWave> ACTIVE_WAVES = new ArrayList<>();
 
@@ -42,11 +38,8 @@ public final class RugPullManager {
         final int depth;
         final Map<BlockPos, BlockState> savedBlocks = new LinkedHashMap<>();
         int currentRow = 0;
-        int tickDelay = 0;
-        int removedCount = 0;
 
-        ActiveWave(ServerLevel level, UUID casterId, BlockPos origin, Direction forward,
-                   int width, int length, int depth) {
+        ActiveWave(ServerLevel level, UUID casterId, BlockPos origin, Direction forward, int width, int length, int depth) {
             this.level = level;
             this.casterId = casterId;
             this.origin = origin;
@@ -65,38 +58,27 @@ public final class RugPullManager {
     }
 
     public static boolean startRugPull(ServerLevel level, LivingEntity caster, BlockPos startFloor, Direction forward) {
-        if (!forward.getAxis().isHorizontal()) {
-            forward = Direction.NORTH;
-        }
-        int width = ToonConfig.RUG_PULL_WIDTH.get();
-        int length = ToonConfig.RUG_PULL_LENGTH.get();
-        int depth = ToonConfig.RUG_PULL_DEPTH.get();
+        if (!forward.getAxis().isHorizontal()) forward = Direction.NORTH;
         ActiveWave wave = new ActiveWave(level, caster == null ? null : caster.getUUID(),
-                startFloor, forward, width, length, depth);
+                startFloor, forward,
+                ToonConfig.RUG_PULL_WIDTH.get(), ToonConfig.RUG_PULL_LENGTH.get(), ToonConfig.RUG_PULL_DEPTH.get());
         ACTIVE_WAVES.add(wave);
-
         level.playSound(null, startFloor.getX() + 0.5, startFloor.getY() + 1.0, startFloor.getZ() + 0.5,
-                ModSounds.RUG_PULL.get(), SoundSource.BLOCKS, 1.15F, 0.95F);
+                ModSounds.RUG_PULL.get(), SoundSource.BLOCKS, 1.35F, 0.98F);
         level.sendParticles(ModParticles.TOON_DUST.get(),
-                startFloor.getX() + 0.5, startFloor.getY() + 1.1, startFloor.getZ() + 0.5,
-                10, 0.8, 0.2, 0.8, 0.08);
+                startFloor.getX() + 0.5, startFloor.getY() + 1.1, startFloor.getZ() + 0.5, 16, 1.0, 0.25, 1.0, 0.12);
         return true;
     }
 
     public static int tickWaves(ServerLevel level) {
-        int totalPulledThisTick = 0;
+        int totalPulled = 0;
         Iterator<ActiveWave> it = ACTIVE_WAVES.iterator();
         while (it.hasNext()) {
             ActiveWave w = it.next();
             if (w.level != level) continue;
-            if (w.tickDelay > 0) {
-                w.tickDelay--;
-                continue;
-            }
             if (w.currentRow < w.length) {
-                totalPulledThisTick += pullRow(w, w.currentRow);
+                totalPulled += pullRow(w, w.currentRow);
                 w.currentRow++;
-                w.tickDelay = 1; // crisp rippling wave every 2 ticks
             } else {
                 if (!w.savedBlocks.isEmpty()) {
                     ToonStudioSavedData data = ToonStudioSavedData.get(level.getServer());
@@ -110,7 +92,6 @@ public final class RugPullManager {
             }
         }
 
-        // Handle optional timed auto-restore
         ToonStudioSavedData data = ToonStudioSavedData.get(level.getServer());
         Iterator<ToonStudioSavedData.RugSnapshot> sit = data.rugUndoStack.iterator();
         String dimKey = level.dimension().location().toString();
@@ -124,7 +105,7 @@ public final class RugPullManager {
                 }
             }
         }
-        return totalPulledThisTick;
+        return totalPulled;
     }
 
     private static int pullRow(ActiveWave w, int row) {
@@ -132,34 +113,35 @@ public final class RugPullManager {
         Vec3 pullDir = Vec3.atLowerCornerOf(w.forward.getOpposite().getNormal());
         BlockPos rowCenter = w.origin.relative(w.forward, row);
 
-        // Trip entities standing on this row right before the floor vanishes!
-        double ex = w.forward.getAxis() == Direction.Axis.Z ? (w.halfWidth + 0.6) : 0.9;
-        double ez = w.forward.getAxis() == Direction.Axis.X ? (w.halfWidth + 0.6) : 0.9;
-        AABB strip = new AABB(rowCenter).inflate(ex, 1.8, ez);
+        double ex = w.forward.getAxis() == Direction.Axis.Z ? (w.halfWidth + 0.85) : 1.05;
+        double ez = w.forward.getAxis() == Direction.Axis.X ? (w.halfWidth + 0.85) : 1.05;
+        AABB strip = new AABB(rowCenter).inflate(ex, 2.2, ez);
         for (Entity e : w.level.getEntitiesOfClass(Entity.class, strip,
                 ent -> ent.isAlive() && !(ent instanceof RugPullBlockEntity))) {
             boolean isCaster = w.casterId != null && w.casterId.equals(e.getUUID());
             if (isCaster && row == 0) {
-                // Give caster a cheeky backward tug hop
-                e.setDeltaMovement(pullDir.scale(0.32).add(0, 0.28, 0));
+                e.setDeltaMovement(pullDir.scale(0.52).add(0, 0.36, 0));
                 e.hurtMarked = true;
-            } else {
-                // Flip & pop victims up into coyote-time hang!
-                e.setDeltaMovement(pullDir.scale(0.22).add(0, 0.44, 0));
+            } else if (!isCaster) {
+                // Fling victims sky-high into synchronized coyote-time suspension!
+                e.setDeltaMovement(pullDir.scale(0.42).add(0, 0.92, 0));
                 e.hurtMarked = true;
                 if (e instanceof LivingEntity living) {
                     EntityCartoonState st = CartoonPhysicsManager.getState(living);
-                    st.coyoteTicksLeft = Math.max(st.coyoteTicksLeft, 14);
+                    st.coyoteTicksLeft = Math.max(st.coyoteTicksLeft, 22);
                     st.coyoteTriggered = true;
-                    st.impulseScale(4.0F, 1.38F);
+                    st.impulseScale(6.2F, 1.65F);
+                    CartoonPhysicsManager.syncState(living, st);
+                    CartoonPhysicsManager.sendWord(w.level, living.getX(), living.getY() + living.getBbHeight() + 0.7,
+                            living.getZ(), ComicWord.YIKES, 1.05F);
                     w.level.sendParticles(ModParticles.TOON_SWEAT.get(),
-                            living.getX(), living.getY() + living.getBbHeight() + 0.3, living.getZ(),
-                            3, 0.25, 0.2, 0.25, 0.08);
+                            living.getX(), living.getY() + living.getBbHeight() + 0.35, living.getZ(), 4, 0.25, 0.2, 0.25, 0.10);
                 }
             }
         }
 
-        // Yank surface layer into curling wave blocks, crumble lower layer dynamically downward
+        // Tall billowing sine-wave carpet crest curling backward toward caster!
+        float crest = (float) Math.sin(((row + 1.0) / (w.length + 1.0)) * Math.PI);
         for (int s = -w.halfWidth; s <= w.halfWidth; s++) {
             for (int d = 0; d < w.depth; d++) {
                 BlockPos pos = rowCenter.relative(w.right, s).below(d);
@@ -170,28 +152,26 @@ public final class RugPullManager {
 
                 RugPullBlockEntity blk = ModEntities.RUG_PULL_BLOCK.get().create(w.level);
                 if (blk != null) {
-                    blk.setPos(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5);
+                    blk.setPos(pos.getX() + 0.5, pos.getY() + 0.08, pos.getZ() + 0.5);
                     boolean surface = (d == 0);
-                    float rippleUp = surface ? (0.48F + 0.14F * (float) Math.sin(row * 0.9)) : -0.18F;
-                    float pullBack = surface ? 0.38F : 0.08F;
-                    float jitter = (s * 0.04F);
+                    float edgeCurl = 1.0F + 0.18F * (Math.abs(s) / Math.max(1.0F, w.halfWidth));
+                    float rippleUp = surface ? ((0.68F + 0.32F * crest) * edgeCurl) : (-0.12F - d * 0.08F);
+                    float pullBack = surface ? (0.58F + 0.14F * crest) : 0.12F;
+                    float fan = s * 0.055F;
                     Vec3 vel = new Vec3(
-                            pullDir.x * pullBack + w.right.getStepX() * jitter,
+                            pullDir.x * pullBack + w.right.getStepX() * fan,
                             rippleUp,
-                            pullDir.z * pullBack + w.right.getStepZ() * jitter
-                    );
-                    blk.configure(state, vel, w.forward, surface ? 26 : 20, surface);
+                            pullDir.z * pullBack + w.right.getStepZ() * fan);
+                    blk.configure(state, vel, w.forward, surface ? 32 : 22, surface);
                     w.level.addFreshEntity(blk);
                 }
                 pulled++;
-                w.removedCount++;
             }
         }
-
         if (pulled > 0) {
             w.level.sendParticles(ModParticles.TOON_DUST.get(),
-                    rowCenter.getX() + 0.5, rowCenter.getY() + 1.0, rowCenter.getZ() + 0.5,
-                    5, w.halfWidth * 0.65, 0.25, 0.35, 0.06);
+                    rowCenter.getX() + 0.5, rowCenter.getY() + 1.05, rowCenter.getZ() + 0.5,
+                    8, w.halfWidth * 0.72, 0.32, 0.45, 0.10);
         }
         return pulled;
     }
@@ -200,8 +180,8 @@ public final class RugPullManager {
         if (!level.isInWorldBounds(pos)) return false;
         BlockState st = level.getBlockState(pos);
         if (st.isAir() || st.getFluidState().isSource()) return false;
-        if (st.getDestroySpeed(level, pos) < 0.0F) return false; // skip bedrock, barriers, toon canvas
-        return level.getBlockEntity(pos) == null; // never break chests/machines
+        if (st.getDestroySpeed(level, pos) < 0.0F) return false;
+        return level.getBlockEntity(pos) == null;
     }
 
     public static int restoreLatest(ServerLevel level) {
@@ -232,9 +212,11 @@ public final class RugPullManager {
         }
         if (first != null && count > 0) {
             level.playSound(null, first.getX() + 0.5, first.getY() + 1.0, first.getZ() + 0.5,
-                    ModSounds.SQUASH_INFLATE.get(), SoundSource.BLOCKS, 1.0F, 1.1F);
+                    ModSounds.SQUASH_INFLATE.get(), SoundSource.BLOCKS, 1.1F, 1.15F);
+            CartoonPhysicsManager.sendWord(level, first.getX() + 0.5, first.getY() + 1.6, first.getZ() + 0.5,
+                    ComicWord.ZIP, 1.05F);
             level.sendParticles(ModParticles.TOON_POW.get(),
-                    first.getX() + 0.5, first.getY() + 1.2, first.getZ() + 0.5, 6, 1.5, 0.4, 1.5, 0.05);
+                    first.getX() + 0.5, first.getY() + 1.2, first.getZ() + 0.5, 8, 1.8, 0.5, 1.8, 0.06);
         }
         return count;
     }

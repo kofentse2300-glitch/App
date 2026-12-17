@@ -45,8 +45,11 @@ public class InkBrushItem extends Item {
         BlockPos pos = ctx.getClickedPos();
         Direction face = ctx.getClickedFace();
         if (level.isClientSide) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    com.toonphysics.client.ClientScreenOpener.openSketchpad(pos, face));
+            boolean quick = player.isCrouching();
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                if (quick) com.toonphysics.client.ClientScreenOpener.quickStamp(pos, face);
+                else com.toonphysics.client.ClientScreenOpener.openSketchpad(pos, face);
+            });
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -129,6 +132,7 @@ public class InkBrushItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.literal("Right-click a block to open the 16x16 ACME Sketchpad").withStyle(ChatFormatting.GRAY));
-        tip.add(Component.literal("Draw buddies, anvils, springs, bombs, or walkable tunnels & doors").withStyle(ChatFormatting.BLUE));
+        tip.add(Component.literal("Pick a 1-click stamp or draw freehand!").withStyle(ChatFormatting.BLUE));
+        tip.add(Component.literal("Shift+Right-Click: Instant quick-stamp last doodle!").withStyle(ChatFormatting.YELLOW));
     }
 }

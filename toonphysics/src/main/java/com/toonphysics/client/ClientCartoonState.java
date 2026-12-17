@@ -1,12 +1,13 @@
 package com.toonphysics.client;
 
 import com.toonphysics.core.AnimationProfile;
+import com.toonphysics.core.DoodleKind;
 import com.toonphysics.core.EntityCartoonState;
 import com.toonphysics.core.MobRigConfig;
 import com.toonphysics.core.PartTransform;
+import com.toonphysics.core.PocketPhysicsMode;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -25,17 +26,23 @@ public final class ClientCartoonState {
     public static final Map<String, MobRigConfig> entityRigs = new ConcurrentHashMap<>();
     public static final Map<String, MobRigConfig> speciesRigs = new ConcurrentHashMap<>();
 
-    // Local preview override while ToonStudioScreen is open (never mutates server until Save)
     public static String previewTargetKey = null;
     public static MobRigConfig previewRig = null;
     public static AnimationProfile previewProfile = null;
 
-    // Camera shake state
+    // Camera juice state (shake, FOV elastic punch, impact flash, Dutch roll, speedlines)
     public static float cameraKickIntensity = 0.0F;
     public static int cameraKickTicks = 0;
+    public static float fovOffset = 0.0F;
+    public static float fovTarget = 0.0F;
+    public static int flashTicks = 0;
+    public static float speedlineAlpha = 0.0F;
+    public static float dutchRoll = 0.0F;
 
-    // Last selected sketchpad defaults
+    // Last selected sketchpad defaults for instant Shift+Right-Click quick-stamping!
     public static byte[] lastSketchPixels = null;
+    public static DoodleKind lastSketchKind = DoodleKind.SPRING;
+    public static PocketPhysicsMode lastSketchPhysics = PocketPhysicsMode.BOUNCY_LOW_G;
 
     private ClientCartoonState() {}
 
@@ -51,6 +58,12 @@ public final class ClientCartoonState {
         STATES.clear();
         cameraKickTicks = 0;
         cameraKickIntensity = 0.0F;
+        fovOffset = 0.0F;
+        fovTarget = 0.0F;
+        flashTicks = 0;
+        speedlineAlpha = 0.0F;
+        dutchRoll = 0.0F;
+        ComicPopManager.clear();
         clearPreview();
     }
 
@@ -132,17 +145,39 @@ public final class ClientCartoonState {
     }
 
     public static void tickAll() {
-        if (cameraKickTicks > 0) cameraKickTicks--;
+        if (cameraKickTicks > 0) {
+            cameraKickTicks--;
+            if (cameraKickTicks == 0) cameraKickIntensity = 0.0F;
+        }
+        if (flashTicks > 0) flashTicks--;
+        fovOffset += (fovTarget - fovOffset) * 0.34F;
+        fovTarget *= 0.80F;
+        ComicPopManager.tick();
+
         AnimationProfile g = globalProfile;
-        STATES.values().removeIf(st -> {
+        STATES.values().forEach(st -> {
             st.stepSpring(g.springStiffness, g.springDamping, 0.05F);
-            float targetWheel = (st.wheelSpinTicks > 0 || st.coyoteTicksLeft > 0) ? 1.0F : 0.0F;
-            st.wheelAlpha += (targetWheel - st.wheelAlpha) * 0.38F;
+            float targetWheel = (st.wheelSpinTicks > 0 || st.coyoteTicksLeft > 0 || st.peelOutTicks > 0) ? 1.0F : 0.0F;
+            st.wheelAlpha += (targetWheel - st.wheelAlpha) * 0.48F;
             if (st.wheelSpinTicks > 0) st.wheelSpinTicks--;
+            if (st.peelOutTicks > 0) st.peelOutTicks--;
+            if (st.skidTicks > 0) st.skidTicks--;
             if (st.malletPopTicks > 0) st.malletPopTicks--;
             if (st.malletSlamTicks > 0) st.malletSlamTicks--;
+            if (st.malletWhackTicks > 0) st.malletWhackTicks--;
             if (st.rugPullTicks > 0) st.rugPullTicks--;
-            return false;
+            if (st.boingCooldown > 0) st.boingCooldown--;
+            if (st.rugPullCooldown > 0) st.rugPullCooldown--;
+            if (st.slamCooldown > 0) st.slamCooldown--;
+            if (st.pinwheelTicks > 0) {
+                st.pinwheelTicks--;
+                st.spinX += st.spinVelX;
+                st.spinZ += st.spinVelZ;
+            } else {
+                st.spinX = 0.0F;
+                st.spinZ = 0.0F;
+            }
+            if (st.wallSplatTicks > 0) st.wallSplatTicks--;
         });
     }
 }

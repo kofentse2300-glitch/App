@@ -163,6 +163,30 @@ public final class RubberHoseAnimator {
             if (lArm != null) { lArm.xRot = u < 0.4F ? 0.9F : -1.55F; }
         }
 
+        // Dramatic Roadrunner skid-stop backward brace!
+        if (st != null && st.skidTicks > 0) {
+            float su = st.skidTicks / 8.0F;
+            if (body != null) body.xRot -= 0.58F * su;
+            if (rArm != null) { rArm.xRot = -0.85F * su; rArm.zRot = 0.72F * su; }
+            if (lArm != null) { lArm.xRot = -0.85F * su; lArm.zRot = -0.72F * su; }
+        }
+        // Horizontal home-run mallet whack twist!
+        if (st != null && st.malletWhackTicks > 0) {
+            float wu = 1.0F - (st.malletWhackTicks / 8.0F);
+            float twist = wu < 0.35F ? CartoonMath.lerp(-1.1F, 1.35F, wu / 0.35F)
+                    : CartoonMath.lerp(1.35F, 0.0F, (wu - 0.35F) / 0.65F);
+            if (body != null) body.yRot += twist * 0.72F;
+            if (rArm != null) { rArm.xRot = -1.45F; rArm.yRot = twist; rArm.zRot = 0.35F; }
+            if (lArm != null) { lArm.xRot = -1.15F; lArm.yRot = twist * 0.7F; }
+        }
+        // Comedic spread-eagle pose while stuck flat against a wall!
+        if (st != null && st.wallSplatTicks > 0) {
+            if (rArm != null) { rArm.xRot = -2.2F; rArm.zRot = 1.15F; }
+            if (lArm != null) { lArm.xRot = -2.2F; lArm.zRot = -1.15F; }
+            if (rLeg != null) { rLeg.xRot = 0.0F; rLeg.zRot = 0.55F; }
+            if (lLeg != null) { lLeg.xRot = 0.0F; lLeg.zRot = -0.55F; }
+        }
+
         // 2. Custom user-authored keyframe clips
         for (AnimationClip clip : prof.clips) {
             if (!clip.matchesState(animState)) continue;
@@ -224,7 +248,7 @@ public final class RubberHoseAnimator {
         }
 
         // 5. Hide solid legs when spinning wheel-of-feet blur takes over (players & humanoids)
-        if (prof.wheelLegsEnabled && entity instanceof Player && st != null && st.wheelAlpha > 0.55F && !st.isPancaked()) {
+        if (prof.wheelLegsEnabled && entity instanceof Player && st != null && st.wheelAlpha > 0.35F && !st.isPancaked()) {
             hideIfPresent(parts, "left_leg");
             hideIfPresent(parts, "right_leg");
             hideIfPresent(parts, "left_pants");

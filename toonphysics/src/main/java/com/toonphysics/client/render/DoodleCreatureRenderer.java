@@ -6,22 +6,23 @@ import com.mojang.math.Axis;
 import com.toonphysics.core.CartoonMath;
 import com.toonphysics.core.ShapeRecognizer;
 import com.toonphysics.entity.DoodleCreatureEntity;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * Renders a living DoodleCreatureEntity by extruding the player's actual 16x16 pixel
- * drawing into a thick shaded 3D voxel silhouette, complete with curved rubber-hose arms,
- * white 3D cartoon gloves, bouncing cartoon shoes, and a peel-off-the-wall spawn bounce!
+ * Renders a living DoodleCreatureEntity as a chunky cel-shaded 3D vinyl cartoon buddy:
+ * extruded 16x16 drawing with automatic crisp black ink silhouette rim, blinking 1930s
+ * pie-cut cartoon eyes, smooth cylindrical Bezier rubber-hose noodle limbs, puffy white
+ * cartoon gloves, and bulbous red cartoon shoes!
  */
 public class DoodleCreatureRenderer extends EntityRenderer<DoodleCreatureEntity> {
     public DoodleCreatureRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
-        this.shadowRadius = 0.42F;
+        this.shadowRadius = 0.46F;
     }
 
     @Override
@@ -33,24 +34,26 @@ public class DoodleCreatureRenderer extends EntityRenderer<DoodleCreatureEntity>
         float walkPos = entity.walkAnimation.position(partialTicks);
         int peel = entity.getPeelTicks();
 
-        float hop = (float) Math.abs(Math.sin(t * 0.28F)) * (0.08F + walk * 0.14F);
-        float tilt = (float) Math.sin(t * 0.28F) * (5.0F + walk * 10.0F);
-        float peelZ = peel > 0 ? CartoonMath.ease(1.0F - peel / 12.0F, CartoonMath.Easing.OVERSHOOT) : 1.0F;
+        float hop = (float) Math.abs(Math.sin(t * 0.34F)) * (0.12F + walk * 0.22F);
+        float tilt = (float) Math.sin(t * 0.34F) * (8.5F + walk * 14.0F);
+        float peelZ = peel > 0 ? CartoonMath.ease(1.0F - (peel - partialTicks) / 12.0F, CartoonMath.Easing.ELASTIC) : 1.0F;
+        float squashY = 0.90F + hop * 1.15F;
+        float squashX = 1.0F / (float) Math.sqrt(squashY);
 
         ps.pushPose();
         ps.translate(0.0, hop, 0.0);
         ps.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
         ps.mulPose(Axis.ZP.rotationDegrees(tilt));
-        ps.scale(0.95F + (1.0F - peelZ) * 0.2F, 1.0F + hop * 0.45F, 0.12F + 0.88F * peelZ);
+        ps.scale(squashX * (0.92F + (1.0F - peelZ) * 0.28F), squashY, 0.14F + 0.86F * peelZ);
 
-        VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(RenderHelper3D.WHITE));
-
-        // 1. Extruded 3D voxel mesh of the 16x16 drawing
+        // 1. Extruded 3D voxel body with crisp automatic ink-outline silhouette backing
         byte[] px = entity.getPixels();
-        float cell = 0.056F;
+        float cell = 0.060F;
         float halfW = (ShapeRecognizer.SIZE * cell) * 0.5F;
-        float baseY = 0.28F;
-        float depth = 0.11F;
+        float baseY = 0.34F;
+        float depth = 0.135F;
+        float rim = 0.022F;
+        VertexConsumer solid = RenderHelper3D.solid(buffer);
         for (int y = 0; y < ShapeRecognizer.SIZE; y++) {
             for (int x = 0; x < ShapeRecognizer.SIZE; x++) {
                 byte c = px[y * ShapeRecognizer.SIZE + x];
@@ -58,44 +61,67 @@ public class DoodleCreatureRenderer extends EntityRenderer<DoodleCreatureEntity>
                 int argb = ShapeRecognizer.argbFor(c);
                 float x0 = -halfW + x * cell;
                 float y0 = baseY + (ShapeRecognizer.SIZE - 1 - y) * cell;
-                RenderHelper3D.coloredBox(ps, vc, x0, y0, -depth, x0 + cell + 0.001F, y0 + cell + 0.001F, depth,
-                        argb, packedLight, 0.82F);
+                RenderHelper3D.coloredBox(ps, solid, x0, y0, -depth, x0 + cell + 0.001F, y0 + cell + 0.001F, depth, argb, packedLight);
+                // Crisp outline sleeve on silhouette border pixels
+                if (isEdge(px, x, y)) {
+                    RenderHelper3D.coloredBox(ps, solid,
+                            x0 - rim, y0 - rim, -depth - rim * 0.65F,
+                            x0 + cell + rim, y0 + cell + rim, -depth + 0.005F,
+                            RenderHelper3D.INK, LightTexture.FULL_BRIGHT);
+                    RenderHelper3D.coloredBox(ps, solid,
+                            x0 - rim, y0 - rim, depth - 0.015F,
+                            x0 + cell + rim, y0 + cell + rim, depth - 0.005F,
+                            RenderHelper3D.INK, LightTexture.FULL_BRIGHT);
+                }
             }
         }
 
-        // 2. Curved 6-segment 1930s rubber-hose arms + white cartoon gloves!
-        float armSwing = (float) Math.sin(walkPos * 0.9F + t * 0.15F) * (0.18F + walk * 0.35F);
+        // 2. Expressive blinking 1930s pie-cut cartoon eyes on the front face!
+        int blinkMod = entity.tickCount % 70;
+        float blink = (blinkMod >= 66) ? 0.12F : 1.0F;
+        RenderHelper3D.cartoonEye(ps, buffer, -0.145F, 0.90F, depth + 0.022F, 0.095F, blink, packedLight);
+        RenderHelper3D.cartoonEye(ps, buffer, 0.145F, 0.90F, depth + 0.022F, 0.095F, blink, packedLight);
+
+        // 3. Smooth cylindrical Bezier rubber-hose arms + puffy white 3D cartoon gloves!
+        float attackBoost = entity.swingTime > 0 ? 0.55F : 0.0F;
+        float armSwing = (float) Math.sin(walkPos * 0.95F + t * 0.24F) * (0.24F + walk * 0.42F + attackBoost);
         for (int side : new int[]{-1, 1}) {
-            float sx = side * 0.36F;
-            float sy = 0.72F;
-            float ex = side * 0.62F;
-            float ey = 0.46F + (side == 1 ? armSwing : -armSwing) * 0.6F;
-            float ez = (side == 1 ? armSwing : -armSwing) * 0.75F;
-            float cx = side * 0.56F;
-            float cy = (sy + ey) * 0.5F + 0.16F * (float) Math.cos(t * 0.32F + side);
-            float cz = ez * 0.4F - 0.08F;
-            RenderHelper3D.rubberHoseLimb(ps, vc, sx, sy, 0, cx, cy, cz, ex, ey, ez, 0.042F, 6, 0xFF18161C, packedLight);
-            // White cartoon glove cuff + puffy hand
-            RenderHelper3D.coloredBox(ps, vc, ex - 0.085F, ey - 0.085F, ez - 0.085F,
-                    ex + 0.085F, ey + 0.085F, ez + 0.085F, 0xFFF7F1E1, packedLight);
+            float sx = side * 0.40F;
+            float sy = 0.80F;
+            float ex = side * 0.72F;
+            float ey = 0.52F + (side == 1 ? armSwing : -armSwing) * 0.65F;
+            float ez = 0.08F + (side == 1 ? armSwing : -armSwing) * 0.85F;
+            float cx = side * 0.68F;
+            float cy = (sy + ey) * 0.5F + 0.24F * (float) Math.cos(t * 0.38F + side);
+            float cz = ez * 0.35F - 0.14F;
+            RenderHelper3D.tubeBezier(ps, buffer, sx, sy, 0, cx, cy, cz, ex, ey, ez,
+                    0.048F, 0.044F, 8, 7, 0xFF1A1820, packedLight, 0.015F);
+            RenderHelper3D.cartoonGlove(ps, buffer, ex, ey - 0.02F, ez, 1.08F, side, packedLight);
         }
 
-        // 3. Bouncing curved rubber-hose legs + chunky red/cream cartoon shoes!
-        float legSwing = (float) Math.sin(walkPos * 1.1F) * (0.28F * Math.max(0.1F, walk));
+        // 4. Smooth rubber-hose legs + chunky glossy red cartoon shoes!
+        float legSwing = (float) Math.sin(walkPos * 1.15F) * (0.34F * Math.max(0.18F, walk));
         for (int side : new int[]{-1, 1}) {
-            float hx = side * 0.16F;
-            float hy = 0.32F;
-            float fx = side * 0.20F;
-            float fy = 0.08F + Math.max(0.0F, side == 1 ? legSwing : -legSwing) * 0.45F;
+            float hx = side * 0.18F;
+            float hy = 0.38F;
+            float fx = side * 0.23F;
+            float lift = Math.max(0.0F, side == 1 ? legSwing : -legSwing) * 0.48F;
             float fz = (side == 1 ? legSwing : -legSwing);
-            RenderHelper3D.rubberHoseLimb(ps, vc, hx, hy, 0, hx, (hy + fy) * 0.5F, fz * 0.3F - 0.06F,
-                    fx, fy, fz, 0.045F, 4, 0xFF18161C, packedLight);
-            RenderHelper3D.coloredBox(ps, vc, fx - 0.095F, fy - 0.08F, fz - 0.10F,
-                    fx + 0.095F, fy + 0.06F, fz + 0.16F, 0xFFE03131, packedLight);
+            RenderHelper3D.tubeBezier(ps, buffer, hx, hy, 0,
+                    hx + side * 0.04F, (hy + lift) * 0.52F, fz * 0.35F - 0.08F,
+                    fx, 0.07F + lift, fz,
+                    0.050F, 0.046F, 6, 7, 0xFF1A1820, packedLight, 0.015F);
+            RenderHelper3D.cartoonShoe(ps, buffer, fx, lift, fz, 1.05F, 0xFFE52B2B, packedLight);
         }
 
         ps.popPose();
         super.render(entity, yaw, partialTicks, ps, buffer, packedLight);
+    }
+
+    private static boolean isEdge(byte[] px, int x, int y) {
+        if (x == 0 || y == 0 || x == ShapeRecognizer.SIZE - 1 || y == ShapeRecognizer.SIZE - 1) return true;
+        return px[y * 16 + (x - 1)] == 0 || px[y * 16 + (x + 1)] == 0
+                || px[(y - 1) * 16 + x] == 0 || px[(y + 1) * 16 + x] == 0;
     }
 
     @Override

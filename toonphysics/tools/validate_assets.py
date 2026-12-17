@@ -67,6 +67,11 @@ for grp in ("mixins", "client", "server"):
         if not jpath.exists():
             errors.append(f"Missing mixin class: {jpath.relative_to(ROOT)}")
 
+for fx_name in ("bonk", "pow", "wham", "boing", "splat", "zip", "clang", "boom", "yikes"):
+    fx_img = ASSETS / "textures" / "fx" / f"{fx_name}.png"
+    if not fx_img.exists():
+        errors.append(f"Missing comic word-pop texture/fx: {fx_img.relative_to(ROOT)}")
+
 if not (RES / "toonphysics_logo.png").exists():
     errors.append("Missing toonphysics_logo.png")
 

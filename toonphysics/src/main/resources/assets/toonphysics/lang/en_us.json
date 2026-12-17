@@ -12,10 +12,10 @@
   "entity.toonphysics.doodle_creature": "Living Doodle",
   "entity.toonphysics.doodle_prop": "Cartoon Prop",
   "key.categories.toonphysics": "Toon Physics",
-  "key.toonphysics.mallet": "Pull / Stow Pocket Mallet",
+  "key.toonphysics.mallet": "Pull / Stow Giant Mallet",
   "key.toonphysics.rug_pull": "Rug Pull Terrain (Shift: Restore)",
-  "key.toonphysics.stretch_hang": "Elastic Boing / Coyote Hang / Squash",
-  "key.toonphysics.studio_gui": "Open Toon Studio GUI",
+  "key.toonphysics.stretch_hang": "Super Boing / Meteor Air-Stomp",
+  "key.toonphysics.studio_gui": "Open Toon Studio (Quick Presets)",
   "screen.toonphysics.studio": "Toon Studio \u2014 Mob Rig & Animation",
   "screen.toonphysics.sketchpad": "ACME Sketchpad",
   "subtitles.toonphysics.boing": "Boing",
@@ -33,5 +33,9 @@
   "subtitles.toonphysics.tunnel_whoosh": "Tunnel Whoosh",
   "subtitles.toonphysics.anvil_clang": "Anvil Clang",
   "subtitles.toonphysics.bomb_pow": "Bomb Pow",
-  "subtitles.toonphysics.gui_click": "Gui Click"
+  "subtitles.toonphysics.gui_click": "Gui Click",
+  "subtitles.toonphysics.wall_splat": "Wall Splat",
+  "subtitles.toonphysics.skid_screech": "Skid Screech",
+  "subtitles.toonphysics.pinwheel_whoosh": "Pinwheel Whoosh",
+  "subtitles.toonphysics.air_stomp": "Air Stomp"
 }

@@ -51,6 +51,7 @@ public final class ToonPhysicsSelfTest {
             ServerLevel level = server.overworld();
             testRegistries();
             testMalletSquashAndRecovery(level);
+            testPinwheelAndWallSplat(level);
             testCoyoteTimeSuspension(level);
             testStudioRigAndAnimPersistence(server);
             testRugPullAndRestore(level);
@@ -79,7 +80,11 @@ public final class ToonPhysicsSelfTest {
         check(ModEntities.DOODLE_PROP.isPresent(), "DOODLE_PROP missing");
         check(ModParticles.TOON_STAR.isPresent(), "TOON_STAR missing");
         check(ModSounds.MALLET_BONK.isPresent(), "MALLET_BONK missing");
-        LOG.info("SELFTEST REGISTRIES ok");
+        check(ModSounds.WALL_SPLAT.isPresent(), "WALL_SPLAT missing");
+        check(ModSounds.SKID_SCREECH.isPresent(), "SKID_SCREECH missing");
+        check(ModSounds.PINWHEEL_WHOOSH.isPresent(), "PINWHEEL_WHOOSH missing");
+        check(ModSounds.AIR_STOMP.isPresent(), "AIR_STOMP missing");
+        LOG.info("SELFTEST REGISTRIES ok (including v2 sounds)");
     }
 
     private static void testMalletSquashAndRecovery(ServerLevel level) {
@@ -110,6 +115,20 @@ public final class ToonPhysicsSelfTest {
         z.discard();
         victim.discard();
         LOG.info("SELFTEST MALLET SQUASH ok (hits={}, dmg={})", vHits, hpBefore - victim.getHealth());
+    }
+
+    private static void testPinwheelAndWallSplat(ServerLevel level) {
+        Zombie z = EntityType.ZOMBIE.create(level);
+        check(z != null, "Failed to spawn pinwheel test mob");
+        z.setPos(18.5, 65.0, 18.5);
+        level.addFreshEntity(z);
+        CartoonPhysicsManager.launchPinwheel(level, z, new Vec3(1.6, 0.75, 0.0), 30, 3);
+        EntityCartoonState st = CartoonPhysicsManager.peekState(z.getId());
+        check(st != null && st.pinwheelTicks > 0 && st.bounceCharges >= 2, "launchPinwheel must arm pinwheel flight and bounces");
+        CartoonPhysicsManager.splatAgainstWall(level, z, 0.0F, 1.0F);
+        check(st.wallSplatTicks > 0 && Math.abs(st.wallNormalZ - 1.0F) < 0.01F, "splatAgainstWall must stick mob with wall normal");
+        z.discard();
+        LOG.info("SELFTEST PINWHEEL+WALL-SPLAT ok (splatTicks={})", st.wallSplatTicks);
     }
 
     private static void testCoyoteTimeSuspension(ServerLevel level) {
@@ -239,6 +258,9 @@ public final class ToonPhysicsSelfTest {
         PocketPhysicsMode zone = ToonStudioSavedData.get(level.getServer())
                 .physicsModeAt(dimBefore, traveler.getX(), traveler.getY() + 0.5, traveler.getZ());
         check(zone == PocketPhysicsMode.BOUNCY_LOW_G, "Destination must be inside BOUNCY_LOW_G pocket zone (got " + zone + ")");
+        PocketPhysicsMode cycled = ToonStudioSavedData.get(level.getServer())
+                .cyclePocketModeAt(dimBefore, traveler.getX(), traveler.getY() + 0.5, traveler.getZ());
+        check(cycled != null && cycled != PocketPhysicsMode.BOUNCY_LOW_G, "cyclePocketModeAt must switch pocket room physics live");
         traveler.discard();
         LOG.info("SELFTEST PAINTED TUNNEL+POCKET ok (dest={}, zone={}, no-nausea)", portal.getExitPos(), zone);
     }

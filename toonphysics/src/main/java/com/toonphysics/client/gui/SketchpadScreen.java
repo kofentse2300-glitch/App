@@ -21,9 +21,10 @@ import java.util.Arrays;
 import java.util.Deque;
 
 /**
- * Interactive 16x16 freehand pixel drawing canvas for the ACME Ink Brush.
- * Includes live shape auto-detection, stencil presets, mirror mode, undo,
- * and Cartoon Pocket Studio physics mode selection for painted tunnels & doors.
+ * Fast, friendly 16x16 ACME Sketchpad:
+ *  - 1-click stamp row (Tunnel, Door, Anvil, Spring, Bomb, Buddy) with optional Instant Place toggle
+ *  - Freehand pixel canvas with 1px/2px brush, mirror mode, undo, clear, and auto-detect
+ *  - Remembers last stamp so Shift+Right-Click with the Ink Brush drops it instantly without opening the GUI!
  */
 public class SketchpadScreen extends Screen {
     private static final int CELL = 12;
@@ -34,13 +35,15 @@ public class SketchpadScreen extends Screen {
     private final byte[] pixels = new byte[ShapeRecognizer.PIXEL_COUNT];
     private final Deque<byte[]> undoStack = new ArrayDeque<>();
 
-    private byte activeColor = 1; // deep ink
+    private byte activeColor = 1;
+    private int brushSize = 1;
     private boolean mirrorX = false;
-    private DoodleKind forcedKind = null; // null = Auto-Detect
-    private PocketPhysicsMode physicsMode = PocketPhysicsMode.BOUNCY_LOW_G;
+    private boolean instantPlace = false;
+    private DoodleKind forcedKind = ClientCartoonState.lastSketchKind;
+    private PocketPhysicsMode physicsMode = ClientCartoonState.lastSketchPhysics;
     private ShapeRecognizer.Detection detection = new ShapeRecognizer.Detection(DoodleKind.CREATURE, "Freehand");
 
-    private int panelX, panelY, panelW = 396, panelH = 264;
+    private int panelX, panelY, panelW = 408, panelH = 268;
     private int gridX, gridY;
     private boolean strokeRecorded = false;
 
@@ -51,7 +54,8 @@ public class SketchpadScreen extends Screen {
         if (ClientCartoonState.lastSketchPixels != null && ClientCartoonState.lastSketchPixels.length == ShapeRecognizer.PIXEL_COUNT) {
             System.arraycopy(ClientCartoonState.lastSketchPixels, 0, pixels, 0, pixels.length);
         } else {
-            System.arraycopy(ShapeRecognizer.stencilTunnel(), 0, pixels, 0, pixels.length);
+            DoodleKind def = forcedKind != null ? forcedKind : DoodleKind.SPRING;
+            System.arraycopy(ShapeRecognizer.stencil(def), 0, pixels, 0, pixels.length);
         }
         recomputeDetection();
     }
@@ -69,6 +73,16 @@ public class SketchpadScreen extends Screen {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.GUI_CLICK.get(), 1.0F));
     }
 
+    private void submit(DoodleKind chosen) {
+        ClientCartoonState.lastSketchPixels = Arrays.copyOf(pixels, pixels.length);
+        ClientCartoonState.lastSketchKind = chosen;
+        ClientCartoonState.lastSketchPhysics = physicsMode;
+        ToonNetwork.CHANNEL.sendToServer(new PlaceDoodleC2SPacket(
+                targetPos, targetFace.get3DDataValue(), chosen.ordinal(), physicsMode.ordinal(), pixels));
+        playClick();
+        onClose();
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -79,53 +93,70 @@ public class SketchpadScreen extends Screen {
         gridY = panelY + 30;
 
         int rx = gridX + GRID_PX + 14;
-        int rw = panelW - GRID_PX - 42; // 162
+        int rw = panelW - GRID_PX - 42; // 174
 
-        // Stencil preset buttons (2 columns x 3 rows)
-        DoodleKind[] kinds = DoodleKind.values();
+        // Big 1-click stamp buttons (2 columns x 3 rows)
+        DoodleKind[] kinds = {DoodleKind.TUNNEL, DoodleKind.DOOR, DoodleKind.ANVIL, DoodleKind.SPRING, DoodleKind.BOMB, DoodleKind.CREATURE};
         int bw = (rw - 4) / 2;
         for (int i = 0; i < kinds.length; i++) {
             DoodleKind k = kinds[i];
             int bx = rx + (i % 2) * (bw + 4);
-            int by = gridY + 12 + (i / 2) * 20;
-            addRenderableWidget(Button.builder(Component.literal(shortName(k)), b -> {
+            int by = gridY + 12 + (i / 2) * 21;
+            String lbl = (forcedKind == k) ? ("[" + shortName(k) + "]") : shortName(k);
+            addRenderableWidget(Button.builder(Component.literal(lbl), b -> {
                 pushUndo();
                 byte[] st = ShapeRecognizer.stencil(k);
                 System.arraycopy(st, 0, pixels, 0, pixels.length);
                 forcedKind = k;
                 recomputeDetection();
-                playClick();
-                rebuildWidgets();
-            }).bounds(bx, by, bw, 18).build());
+                if (instantPlace) {
+                    submit(k);
+                } else {
+                    playClick();
+                    rebuildWidgets();
+                }
+            }).bounds(bx, by, bw, 19).build());
         }
 
-        // Output mode cycler
-        String modeText = "Mode: " + (forcedKind == null ? "Auto" : shortName(forcedKind));
+        // Mode & Instant Stamp row
+        String modeText = "Type: " + (forcedKind == null ? "Auto" : shortName(forcedKind));
         addRenderableWidget(Button.builder(Component.literal(modeText), b -> {
             if (forcedKind == null) forcedKind = DoodleKind.TUNNEL;
             else if (forcedKind.ordinal() == DoodleKind.values().length - 1) forcedKind = null;
             else forcedKind = DoodleKind.byOrdinal(forcedKind.ordinal() + 1);
             playClick();
             rebuildWidgets();
-        }).bounds(rx, gridY + 78, rw, 20).build());
+        }).bounds(rx, gridY + 80, bw, 18).build());
 
-        // Pocket physics selector (for Tunnel/Door portals)
-        addRenderableWidget(Button.builder(Component.literal("Zone: " + physicsMode.label), b -> {
+        addRenderableWidget(Button.builder(Component.literal(instantPlace ? "1-Click: ON" : "1-Click: Off"), b -> {
+            instantPlace = !instantPlace;
+            playClick();
+            rebuildWidgets();
+        }).bounds(rx + bw + 4, gridY + 80, bw, 18).build());
+
+        // Pocket room physics selector (used when placing Tunnel/Door)
+        DoodleKind eff = forcedKind != null ? forcedKind : detection.kind();
+        String zoneLbl = eff.isPortal() ? ("Room: " + physicsMode.label) : "Room: (Tunnel/Door)";
+        addRenderableWidget(Button.builder(Component.literal(zoneLbl), b -> {
             int next = (physicsMode.ordinal() + 1) % PocketPhysicsMode.values().length;
             if (next == 0) next = 1;
             physicsMode = PocketPhysicsMode.byOrdinal(next);
             playClick();
             rebuildWidgets();
-        }).bounds(rx, gridY + 102, rw, 20).build());
+        }).bounds(rx, gridY + 102, rw, 18).build());
 
-        // Canvas utility buttons: Mirror, Undo, Clear
-        int uw = (rw - 6) / 3;
-        addRenderableWidget(Button.builder(Component.literal(mirrorX ? "Mir: ON" : "Mir: Off"), b -> {
+        // Drawing tools: Size, Mirror, Undo, Clear
+        int uw = (rw - 9) / 4;
+        addRenderableWidget(Button.builder(Component.literal(brushSize + "px"), b -> {
+            brushSize = (brushSize == 1) ? 2 : 1;
+            playClick();
+            rebuildWidgets();
+        }).bounds(rx, gridY + 125, uw, 18).build());
+        addRenderableWidget(Button.builder(Component.literal(mirrorX ? "Mir*" : "Mir"), b -> {
             mirrorX = !mirrorX;
             playClick();
             rebuildWidgets();
-        }).bounds(rx, gridY + 128, uw, 18).build());
-
+        }).bounds(rx + (uw + 3), gridY + 125, uw, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Undo"), b -> {
             if (!undoStack.isEmpty()) {
                 byte[] prev = undoStack.removeFirst();
@@ -133,23 +164,19 @@ public class SketchpadScreen extends Screen {
                 recomputeDetection();
                 playClick();
             }
-        }).bounds(rx + uw + 3, gridY + 128, uw, 18).build());
-
+        }).bounds(rx + (uw + 3) * 2, gridY + 125, uw, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Clear"), b -> {
             pushUndo();
             Arrays.fill(pixels, (byte) 0);
+            forcedKind = null;
             recomputeDetection();
             playClick();
-        }).bounds(rx + (uw + 3) * 2, gridY + 128, uw, 18).build());
+            rebuildWidgets();
+        }).bounds(rx + (uw + 3) * 3, gridY + 125, uw, 18).build());
 
-        // Paint & Cancel primary actions
-        addRenderableWidget(Button.builder(Component.literal("Paint onto Block"), b -> {
-            DoodleKind chosen = forcedKind != null ? forcedKind : detection.kind();
-            ClientCartoonState.lastSketchPixels = Arrays.copyOf(pixels, pixels.length);
-            ToonNetwork.CHANNEL.sendToServer(new PlaceDoodleC2SPacket(
-                    targetPos, targetFace.get3DDataValue(), chosen.ordinal(), physicsMode.ordinal(), pixels));
-            playClick();
-            onClose();
+        // Primary Bring to Life! button + Close
+        addRenderableWidget(Button.builder(Component.literal("Bring to Life!"), b -> {
+            submit(forcedKind != null ? forcedKind : detection.kind());
         }).bounds(rx, gridY + 168, rw - 52, 22).build());
 
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
@@ -176,20 +203,22 @@ public class SketchpadScreen extends Screen {
             strokeRecorded = true;
         }
         byte col = (button == 1) ? 0 : activeColor;
-        pixels[gy * ShapeRecognizer.SIZE + gx] = col;
-        if (mirrorX) {
-            int mxIdx = ShapeRecognizer.SIZE - 1 - gx;
-            pixels[gy * ShapeRecognizer.SIZE + mxIdx] = col;
+        for (int dy = 0; dy < brushSize; dy++) {
+            for (int dx = 0; dx < brushSize; dx++) {
+                int px = gx + dx, py = gy + dy;
+                if (px >= 0 && px < 16 && py >= 0 && py < 16) {
+                    pixels[py * 16 + px] = col;
+                    if (mirrorX) pixels[py * 16 + (15 - px)] = col;
+                }
+            }
         }
         recomputeDetection();
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        // Check palette swatch row below canvas
         int swY = gridY + GRID_PX + 8;
-        int swSize = 18;
-        int swGap = 3;
+        int swSize = 18, swGap = 3;
         if (my >= swY && my <= swY + swSize) {
             for (int i = 0; i < ShapeRecognizer.PALETTE_ARGB.length; i++) {
                 int sx = gridX + i * (swSize + swGap);
@@ -218,58 +247,45 @@ public class SketchpadScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
-        strokeRecorded = false;
-        return super.mouseReleased(mx, my, button);
-    }
-
-    @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         renderBackground(g);
-        g.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xF2181A20);
-        g.renderOutline(panelX, panelY, panelW, panelH, 0xFF3A4150);
+        g.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xF5141218);
+        g.renderOutline(panelX, panelY, panelW, panelH, 0xFF38BDF8);
 
-        g.drawString(font, "ACME Sketchpad", panelX + 14, panelY + 10, 0xFFF7F1E1, false);
-        String det = forcedKind == null ? ("Auto: " + detection.kind().getLabel()) : ("Locked: " + forcedKind.getLabel());
-        g.drawString(font, det, panelX + 140, panelY + 10, 0xFFFFBC12, false);
+        g.drawString(font, "ACME Sketchpad — Stamp or Draw", panelX + 14, panelY + 11, 0xFFFFF8E8, false);
+        int rx = gridX + GRID_PX + 14;
+        g.drawString(font, "Quick Stamps", rx, gridY + 1, 0xFFFFC11E, false);
 
-        // Cream paper checkerboard canvas
-        g.fill(gridX - 2, gridY - 2, gridX + GRID_PX + 2, gridY + GRID_PX + 2, 0xFF0E0F12);
-        for (int y = 0; y < ShapeRecognizer.SIZE; y++) {
-            for (int x = 0; x < ShapeRecognizer.SIZE; x++) {
-                int x0 = gridX + x * CELL;
-                int y0 = gridY + y * CELL;
-                int bg = ((x + y) & 1) == 0 ? 0xFFF7F1E1 : 0xFFE6DEC9;
-                g.fill(x0, y0, x0 + CELL, y0 + CELL, bg);
-                byte c = pixels[y * ShapeRecognizer.SIZE + x];
-                if (c != 0) {
-                    g.fill(x0, y0, x0 + CELL, y0 + CELL, ShapeRecognizer.argbFor(c));
-                }
+        DoodleKind eff = forcedKind != null ? forcedKind : detection.kind();
+        g.drawString(font, "Will spawn: " + eff.getLabel(), rx, gridY + 149, 0xFF38BDF8, false);
+        g.drawString(font, "Tip: Shift+Right-Click stamps fast!", gridX, panelY + panelH - 15, 0xFF94A3B8, false);
+
+        // Warm drafting-paper 16x16 canvas
+        g.fill(gridX - 1, gridY - 1, gridX + GRID_PX + 1, gridY + GRID_PX + 1, 0xFF141218);
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                int cx = gridX + x * CELL, cy = gridY + y * CELL;
+                int bg = ((x + y) % 2 == 0) ? 0xFFF6F5F1 : 0xFFE9E6DC;
+                g.fill(cx, cy, cx + CELL, cy + CELL, bg);
+                byte c = pixels[y * 16 + x];
+                if (c != 0) g.fill(cx, cy, cx + CELL, cy + CELL, ShapeRecognizer.argbFor(c));
             }
         }
         if (mirrorX) {
-            int mid = gridX + GRID_PX / 2;
-            g.fill(mid, gridY, mid + 1, gridY + GRID_PX, 0x991D4ED8);
+            g.fill(gridX + GRID_PX / 2, gridY, gridX + GRID_PX / 2 + 1, gridY + GRID_PX, 0x881D4ED8);
         }
 
         // Palette swatches
         int swY = gridY + GRID_PX + 8;
-        int swSize = 18;
-        int swGap = 3;
         for (int i = 0; i < ShapeRecognizer.PALETTE_ARGB.length; i++) {
-            int sx = gridX + i * (swSize + swGap);
-            int col = i == 0 ? 0xFFD9CFC0 : ShapeRecognizer.PALETTE_ARGB[i];
-            g.fill(sx, swY, sx + swSize, swY + swSize, col);
+            int sx = gridX + i * 21;
+            int col = i == 0 ? 0xFFF6F5F1 : ShapeRecognizer.PALETTE_ARGB[i];
+            g.fill(sx, swY, sx + 18, swY + 18, col);
             if (i == 0) {
-                g.drawCenteredString(font, "X", sx + swSize / 2, swY + 5, 0xFFE03131);
+                g.fill(sx + 3, swY + 8, sx + 15, swY + 10, 0xFFE52B2B);
             }
-            g.renderOutline(sx - 1, swY - 1, swSize + 2, swSize + 2, i == activeColor ? 0xFFFFBC12 : 0xFF475569);
+            g.renderOutline(sx - 1, swY - 1, 20, 20, activeColor == i ? 0xFFFFC11E : 0xFF475569);
         }
-
-        int rx = gridX + GRID_PX + 14;
-        g.drawString(font, "Stencils", rx, gridY + 1, 0xFFCBD5E1, false);
-        g.drawString(font, "Left-drag: paint  Right: erase", rx, gridY + 152, 0xFF94A3B8, false);
-        g.drawString(font, "Active: " + ShapeRecognizer.PALETTE_NAMES[activeColor], gridX, swY + 21, 0xFFCBD5E1, false);
 
         super.render(g, mx, my, pt);
     }

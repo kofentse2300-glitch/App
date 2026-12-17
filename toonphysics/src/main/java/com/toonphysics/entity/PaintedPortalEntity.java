@@ -3,7 +3,10 @@ package com.toonphysics.entity;
 import com.toonphysics.core.DoodleKind;
 import com.toonphysics.core.PaintedPortalPhysics;
 import com.toonphysics.core.PocketPhysicsMode;
+import com.toonphysics.core.CartoonPhysicsManager;
+import com.toonphysics.core.ComicWord;
 import com.toonphysics.core.ShapeRecognizer;
+import com.toonphysics.core.ToonStudioSavedData;
 import com.toonphysics.registry.ModParticles;
 import com.toonphysics.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -187,6 +190,15 @@ public class PaintedPortalEntity extends Entity {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (!this.level().isClientSide) {
             if (player.isCrouching()) {
+                ServerLevel sl = (ServerLevel) this.level();
+                PocketPhysicsMode cycled = ToonStudioSavedData.get(sl.getServer())
+                        .cyclePocketModeAt(sl.dimension().location().toString(), player.getX(), player.getY() + 0.5, player.getZ());
+                if (cycled != null) {
+                    player.displayClientMessage(Component.literal("Studio Physics -> " + cycled.label + "!"), true);
+                    CartoonPhysicsManager.sendWord(sl, getX(), getY() + 1.8, getZ(), ComicWord.ZIP, 1.1F);
+                    sl.playSound(null, getX(), getY() + 1.0, getZ(), ModSounds.BOING.get(), SoundSource.BLOCKS, 0.9F, 1.35F);
+                    return InteractionResult.sidedSuccess(false);
+                }
                 boolean next = !isCoyoteTrap();
                 this.entityData.set(DATA_COYOTE_TRAP, next);
                 player.displayClientMessage(Component.literal(

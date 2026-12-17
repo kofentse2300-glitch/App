@@ -76,9 +76,10 @@ public class AnimationProfile {
         if (id == null) return p;
         switch (id.toLowerCase()) {
             case "classic" -> {
-                p.squashIntensity = 1.35F; p.noodleFactor = 1.35F; p.locomotiveLean = 1.35F;
-                p.idleBounceAmp = 1.35F; p.idleBounceFreq = 2.0F; p.overshoot = 1.35F;
-                p.springStiffness = 220.0F; p.springDamping = 9.5F; p.curvedHoseLimbs = true;
+                p.squashIntensity = 1.85F; p.noodleFactor = 1.75F; p.locomotiveLean = 1.85F;
+                p.idleBounceAmp = 1.70F; p.idleBounceFreq = 2.3F; p.overshoot = 1.85F;
+                p.headBobble = 1.65F; p.wheelSpinSpeed = 2.1F;
+                p.springStiffness = 250.0F; p.springDamping = 7.2F; p.curvedHoseLimbs = true;
                 p.stepMode = CartoonMath.StepMode.SMOOTH;
             }
             case "slapstick" -> {

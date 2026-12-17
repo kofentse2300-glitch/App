@@ -33,16 +33,17 @@ import java.util.List;
  * keyframe sequence editor, JSON clipboard import/export, and server sync.
  */
 public class ToonStudioScreen extends Screen {
-    private static final int TAB_PARTS = 0;
-    private static final int TAB_ANIM = 1;
-    private static final int TAB_KEYS = 2;
+    private static final int TAB_QUICK = 0;
+    private static final int TAB_PARTS = 1;
+    private static final int TAB_ANIM = 2;
+    private static final int TAB_KEYS = 3;
 
     private final LivingEntity target;
     private final String entityKey;
     private final String speciesKey;
     private List<String> partNames;
 
-    private int activeTab = TAB_PARTS;
+    private int activeTab = TAB_QUICK;
     private int scope = UpdateStudioConfigC2SPacket.SCOPE_ENTITY; // ENTITY or SPECIES for rigs
     private int animScope = UpdateStudioConfigC2SPacket.SCOPE_GLOBAL;
 
@@ -88,9 +89,9 @@ public class ToonStudioScreen extends Screen {
     private void pushLivePreview() {
         ClientCartoonState.previewTargetKey = (scope == UpdateStudioConfigC2SPacket.SCOPE_ENTITY) ? entityKey : speciesKey;
         ClientCartoonState.previewRig = editRig;
-        if (activeTab == TAB_ANIM || activeTab == TAB_KEYS) {
+        if (activeTab == TAB_QUICK || activeTab == TAB_ANIM || activeTab == TAB_KEYS) {
             ClientCartoonState.previewProfile = editProfile;
-            if (animScope == UpdateStudioConfigC2SPacket.SCOPE_GLOBAL) {
+            if (animScope == UpdateStudioConfigC2SPacket.SCOPE_GLOBAL && activeTab != TAB_QUICK) {
                 ClientCartoonState.previewTargetKey = "";
             }
         } else {
@@ -141,19 +142,24 @@ public class ToonStudioScreen extends Screen {
         // Top navigation tabs on right area
         int rx = prevX + prevW + 10;
         int rw = panelW - prevW - 30;
-        int tw = (rw - 6) / 3;
-        addRenderableWidget(Button.builder(Component.literal(activeTab == TAB_PARTS ? "[Body Parts]" : "Body Parts"), b -> {
-            activeTab = TAB_PARTS; pushLivePreview(); playClick(); rebuildWidgets();
+        int tw = (rw - 9) / 4;
+        addRenderableWidget(Button.builder(Component.literal(activeTab == TAB_QUICK ? "[Quick]" : "Quick"), b -> {
+            activeTab = TAB_QUICK; pushLivePreview(); playClick(); rebuildWidgets();
         }).bounds(rx, panelY + 26, tw, 18).build());
-        addRenderableWidget(Button.builder(Component.literal(activeTab == TAB_ANIM ? "[Animation]" : "Animation"), b -> {
-            activeTab = TAB_ANIM; pushLivePreview(); playClick(); rebuildWidgets();
+        addRenderableWidget(Button.builder(Component.literal(activeTab == TAB_PARTS ? "[Parts]" : "Parts"), b -> {
+            activeTab = TAB_PARTS; pushLivePreview(); playClick(); rebuildWidgets();
         }).bounds(rx + tw + 3, panelY + 26, tw, 18).build());
-        addRenderableWidget(Button.builder(Component.literal(activeTab == TAB_KEYS ? "[Keyframes]" : "Keyframes"), b -> {
-            activeTab = TAB_KEYS; pushLivePreview(); playClick(); rebuildWidgets();
+        addRenderableWidget(Button.builder(Component.literal(activeTab == TAB_ANIM ? "[Anim]" : "Anim"), b -> {
+            activeTab = TAB_ANIM; pushLivePreview(); playClick(); rebuildWidgets();
         }).bounds(rx + (tw + 3) * 2, panelY + 26, tw, 18).build());
+        addRenderableWidget(Button.builder(Component.literal(activeTab == TAB_KEYS ? "[Keys]" : "Keys"), b -> {
+            activeTab = TAB_KEYS; pushLivePreview(); playClick(); rebuildWidgets();
+        }).bounds(rx + (tw + 3) * 3, panelY + 26, tw, 18).build());
 
         int cy = panelY + 50;
-        if (activeTab == TAB_PARTS) {
+        if (activeTab == TAB_QUICK) {
+            buildQuickTab(rx, cy, rw);
+        } else if (activeTab == TAB_PARTS) {
             buildPartsTab(rx, cy, rw);
         } else if (activeTab == TAB_ANIM) {
             buildAnimTab(rx, cy, rw);
@@ -161,6 +167,60 @@ public class ToonStudioScreen extends Screen {
             buildKeysTab(rx, cy, rw);
         }
         pushLivePreview();
+    }
+
+    private void buildQuickTab(int rx, int cy, int rw) {
+        String[][] presets = {
+            {"Normal", "normal"}, {"Bobblehead", "bobblehead"},
+            {"Giant Arms", "giant_arms"}, {"Noodle Legs", "noodle_legs"},
+            {"Upside-Down", "upside_down"}, {"Picasso", "picasso"},
+            {"Floater", "floating"}, {"Scramble!", "scramble"}
+        };
+        int bw = (rw - 6) / 2;
+        for (int i = 0; i < presets.length; i++) {
+            String label = presets[i][0];
+            String id = presets[i][1];
+            int bx = rx + (i % 2) * (bw + 6);
+            int by = cy + (i / 2) * 21;
+            addRenderableWidget(Button.builder(Component.literal(label), b -> {
+                editRig = MobRigConfig.applyPreset(id, partNames, System.nanoTime());
+                pushLivePreview();
+                playClick();
+                statusMsg = label + "!";
+            }).bounds(bx, by, bw, 19).build());
+        }
+        int sy = cy + 94;
+        addRenderableWidget(new FloatSlider(rx, sy, rw, 18, "Cartooniness", 0.0F, 2.8F, editProfile.squashIntensity, "x", v -> {
+            editProfile.squashIntensity = v;
+            editProfile.locomotiveLean = v;
+            editProfile.overshoot = v;
+            pushLivePreview();
+        }));
+        addRenderableWidget(new FloatSlider(rx, sy + 22, rw, 18, "Bounciness", 0.0F, 2.4F, editProfile.idleBounceAmp, "x", v -> {
+            editProfile.idleBounceAmp = v;
+            editProfile.springDamping = CartoonMath.clamp(14.0F - v * 3.8F, 3.5F, 18.0F);
+            pushLivePreview();
+        }));
+        addRenderableWidget(new FloatSlider(rx, sy + 44, rw, 18, "Noodle Bend", 0.0F, 2.4F, editProfile.noodleFactor, "x", v -> {
+            editProfile.noodleFactor = v;
+            editProfile.headBobble = v;
+            pushLivePreview();
+        }));
+        String[] styles = {"classic", "slapstick", "stepped", "subtle", "vanilla"};
+        addRenderableWidget(Button.builder(Component.literal("Style: " + editProfile.stepMode.label), b -> {
+            int next = (editProfile.stepMode.ordinal() + 1) % CartoonMath.StepMode.values().length;
+            editProfile.stepMode = CartoonMath.StepMode.byOrdinal(next);
+            pushLivePreview();
+            playClick();
+            rebuildWidgets();
+        }).bounds(rx, sy + 68, bw, 19).build());
+        addRenderableWidget(Button.builder(Component.literal("MAX SLAPSTICK!"), b -> {
+            editProfile = AnimationProfile.preset("slapstick");
+            pushLivePreview();
+            playClick();
+            statusMsg = "MAX SLAPSTICK!";
+            rebuildWidgets();
+        }).bounds(rx + bw + 6, sy + 68, bw, 19).build());
     }
 
     private void buildPartsTab(int rx, int cy, int rw) {

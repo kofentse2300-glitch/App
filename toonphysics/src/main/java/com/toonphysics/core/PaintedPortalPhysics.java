@@ -154,7 +154,8 @@ public final class PaintedPortalPhysics {
         e.hurtMarked = true;
         if (e instanceof LivingEntity living) {
             living.hurt(level.damageSources().flyIntoWall(), 3.0F);
-            CartoonPhysicsManager.squashEntity(level, living, 65, true);
+            Direction f = portal.getFacing();
+            CartoonPhysicsManager.splatAgainstWall(level, living, f.getStepX(), f.getStepZ());
         }
         level.playSound(null, portal.getX(), portal.getY() + 1.0, portal.getZ(),
                 ModSounds.MALLET_BONK.get(), SoundSource.BLOCKS, 1.0F, 1.18F);

@@ -90,6 +90,37 @@ public class MobRigConfig {
                 PartTransform ra = cfg.getOrCreate("right_arm");
                 ra.offY = -6.0F; ra.rotZ = -45.0F; ra.scaleY = 1.55F;
             }
+            case "giant_arms" -> {
+                PartTransform h = cfg.getOrCreate("head");
+                h.scaleX = 0.52F; h.scaleY = 0.52F; h.scaleZ = 0.52F;
+                for (String arm : List.of("left_arm", "right_arm")) {
+                    PartTransform a = cfg.getOrCreate(arm);
+                    a.scaleX = 2.15F; a.scaleY = 2.25F; a.scaleZ = 2.15F;
+                    a.wobble = true;
+                }
+            }
+            case "noodle_legs" -> {
+                for (String leg : List.of("left_leg", "right_leg")) {
+                    PartTransform l = cfg.getOrCreate(leg);
+                    l.scaleX = 0.55F; l.scaleY = 2.35F; l.scaleZ = 0.55F;
+                    l.wobble = true;
+                }
+                for (String arm : List.of("left_arm", "right_arm")) {
+                    PartTransform a = cfg.getOrCreate(arm);
+                    a.scaleX = 0.60F; a.scaleY = 2.05F; a.scaleZ = 0.60F;
+                    a.wobble = true;
+                }
+                PartTransform b = cfg.getOrCreate("body");
+                b.offY = -8.0F;
+                PartTransform h = cfg.getOrCreate("head");
+                h.offY = -8.0F; h.wobble = true;
+            }
+            case "pancake" -> {
+                for (String p : List.of("head", "body", "left_arm", "right_arm", "left_leg", "right_leg")) {
+                    PartTransform t = cfg.getOrCreate(p);
+                    t.scaleX = 1.9F; t.scaleY = 0.35F; t.scaleZ = 1.9F;
+                }
+            }
             case "scramble" -> {
                 if (availableParts != null && availableParts.size() >= 2) {
                     Random rng = new Random(seed);

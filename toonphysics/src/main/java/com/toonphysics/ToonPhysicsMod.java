@@ -105,6 +105,13 @@ public class ToonPhysicsMod {
             ToonStudioSavedData data = ToonStudioSavedData.get(sp.server);
             ToonNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp),
                     new SyncStudioConfigS2CPacket(data.writeStudioSyncTag()));
+            if (ToonConfig.GIVE_STARTER_KIT.get() && !sp.getPersistentData().getBoolean("toonphysics_got_v2_kit")) {
+                sp.getPersistentData().putBoolean("toonphysics_got_v2_kit", true);
+                sp.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.INK_BRUSH.get()));
+                sp.getInventory().add(new net.minecraft.world.item.ItemStack(ModItems.STUDIO_WRENCH.get()));
+                sp.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                        "Toon Physics: [R] Mallet  [G] Rug Pull  [Z] Boing/Stomp  [K] Studio — Brush & Wrench added!"), false);
+            }
         }
     }
 
@@ -124,11 +131,10 @@ public class ToonPhysicsMod {
     private void onLivingFall(LivingFallEvent event) {
         LivingEntity le = event.getEntity();
         EntityCartoonState st = CartoonPhysicsManager.peekState(le.getId());
-        if (st != null && st.activePocketMode.restitution > 0.2F) {
+        if (st != null && (st.activePocketMode.restitution > 0.2F || st.airStompTicks != 0)) {
             event.setDamageMultiplier(0.0F);
-        } else if (le instanceof ServerPlayer) {
-            // Cartoon elastic landings cushion 45% of fall damage
-            event.setDamageMultiplier(event.getDamageMultiplier() * 0.55F);
+        } else if (le instanceof ServerPlayer && ToonConfig.CARTOON_FALL_BOUNCE.get()) {
+            event.setDamageMultiplier(0.0F);
         }
     }
 

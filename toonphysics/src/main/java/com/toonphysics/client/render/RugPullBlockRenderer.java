@@ -18,6 +18,7 @@ public class RugPullBlockRenderer extends EntityRenderer<RugPullBlockEntity> {
     public RugPullBlockRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
         this.blockRenderer = ctx.getBlockRenderDispatcher();
+        this.shadowRadius = 0.45F;
     }
 
     @Override
@@ -28,10 +29,11 @@ public class RugPullBlockRenderer extends EntityRenderer<RugPullBlockEntity> {
         ps.translate(0.0, 0.5, 0.0);
         Direction fwd = entity.getForwardFacing();
         ps.mulPose(Axis.YP.rotationDegrees(-fwd.toYRot()));
-        float curl = entity.isSurfaceLayer() ? (-t * 22.0F) : (t * 14.0F);
+        float curl = entity.isSurfaceLayer() ? (-t * 32.0F) : (t * 19.0F);
         ps.mulPose(Axis.XP.rotationDegrees(curl));
-        float squash = entity.isSurfaceLayer() ? (0.85F + 0.25F * (float) Math.sin(t * 0.6)) : 0.92F;
-        ps.scale(1.02F, squash, 1.0F / squash);
+        ps.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(t * 0.8F + entity.getId()) * 14.0F));
+        float squash = entity.isSurfaceLayer() ? (0.82F + 0.34F * (float) Math.sin(t * 0.72F)) : 0.90F;
+        ps.scale(1.06F, squash, 1.04F / squash);
         ps.translate(-0.5, -0.5, -0.5);
         blockRenderer.renderSingleBlock(entity.getBlockState(), ps, buffer, packedLight, OverlayTexture.NO_OVERLAY);
         ps.popPose();

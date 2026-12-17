@@ -27,6 +27,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> ANVIL_CLANG = reg("anvil_clang");
     public static final RegistryObject<SoundEvent> BOMB_POW = reg("bomb_pow");
     public static final RegistryObject<SoundEvent> GUI_CLICK = reg("gui_click");
+    // v2.0 slapstick SFX
+    public static final RegistryObject<SoundEvent> WALL_SPLAT = reg("wall_splat");
+    public static final RegistryObject<SoundEvent> SKID_SCREECH = reg("skid_screech");
+    public static final RegistryObject<SoundEvent> PINWHEEL_WHOOSH = reg("pinwheel_whoosh");
+    public static final RegistryObject<SoundEvent> AIR_STOMP = reg("air_stomp");
 
     private static RegistryObject<SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
