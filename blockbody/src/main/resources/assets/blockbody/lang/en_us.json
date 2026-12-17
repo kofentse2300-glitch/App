@@ -1,0 +1,22 @@
+{
+  "key.categories.blockbody": "BlockBody: Rebuilt",
+  "key.blockbody.open_body": "Open Your Body & Evaluator",
+  "gui.blockbody.your_body": "YOUR BODY",
+  "gui.blockbody.title": "Your Body - Block Evaluator",
+  "gui.blockbody.slot.main_arm": "Main Arm",
+  "gui.blockbody.slot.torso": "Torso",
+  "gui.blockbody.slot.off_arm": "Off-Hand Arm",
+  "gui.blockbody.slot.heart": "Heart Core",
+  "gui.blockbody.slot.left_leg": "Left Leg",
+  "gui.blockbody.slot.right_leg": "Right Leg",
+  "gui.blockbody.hearts": "Max Hearts: %s",
+  "gui.blockbody.synergy": "Set Synergy: %s",
+  "gui.blockbody.rolling_head": "Form: Rolling Head (Place blocks into YOUR BODY!)",
+  "tooltip.blockbody.header": "BlockBody Evaluation:",
+  "tooltip.blockbody.heart": " Heart Core: +%s Hearts",
+  "tooltip.blockbody.torso": " Torso: +%s Hearts, +%s Armor",
+  "tooltip.blockbody.arm": " Arm: +%s Dmg, Tier %s, %sx Mine",
+  "tooltip.blockbody.leg": " Leg: %s Speed, +%s%% Fall Safe",
+  "tooltip.blockbody.traits": " Effects: %s",
+  "tooltip.blockbody.hold_shift": "Hold [Shift] for BlockBody slot evaluation"
+}

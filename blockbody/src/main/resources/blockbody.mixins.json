@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.blockbody.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "blockbody.refmap.json",
+  "mixins": [
+    "PlayerMixin",
+    "InventoryMenuMixin",
+    "SlotAccessor"
+  ],
+  "client": [
+    "client.InventoryScreenMixin",
+    "client.LivingEntityRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
