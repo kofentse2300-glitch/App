@@ -108,7 +108,7 @@ public class SupercarRenderer extends EntityRenderer<SupercarEntity> {
         VertexConsumer cockpitVc = buf.getBuffer(RenderType.entityCutoutNoCull(COCKPIT_TEX));
         CarMeshLoader.get("cockpit_interior").render(ps, cockpitVc, light, 1f, 1f, 1f, 1f);
         ps.pushPose();
-        ps.translate(0.34, 0.77, 0.49);
+        ps.translate(0.34, 0.81, 0.48);
         ps.mulPose(Axis.XP.rotationDegrees(14.0f));
         ps.mulPose(Axis.ZP.rotationDegrees(-steer * 2.4f));
         CarMeshLoader.get("steering_wheel").render(ps, cockpitVc, light, 1f, 1f, 1f, 1f);

@@ -361,11 +361,12 @@ class ObjBuilder:
                 f0, f1, f2 = self.faces[fi]
                 self.faces[fi] = (f0, f2, f1)
 
-    def compute_smooth_normals(self):
-        # Weld coincident vertices by rounded position for silky-smooth Gouraud shading across curved panels
-        accum = {}
-        face_normals = []
-        for f in self.faces:
+    def save(self, path: Path, crease_deg: float = 34.0):
+        cos_thresh = math.cos(math.radians(crease_deg))
+        face_unit_norms = []
+        face_area_norms = []
+        vert_to_faces = {}
+        for fi, f in enumerate(self.faces):
             p0 = self.verts[f[0][0] - 1]
             p1 = self.verts[f[1][0] - 1]
             p2 = self.verts[f[2][0] - 1]
@@ -374,240 +375,251 @@ class ObjBuilder:
             nx = uy * vz - uz * vy
             ny = uz * vx - ux * vz
             nz = ux * vy - uy * vx
-            face_normals.append((nx, ny, nz))
+            l = math.sqrt(nx * nx + ny * ny + nz * nz)
+            face_area_norms.append((nx, ny, nz))
+            un = (nx / l, ny / l, nz / l) if l > 1e-8 else (0.0, 1.0, 0.0)
+            face_unit_norms.append(un)
             for vi, _ in f:
                 key = tuple(round(c, 4) for c in self.verts[vi - 1])
-                cur = accum.get(key, [0.0, 0.0, 0.0])
-                cur[0] += nx
-                cur[1] += ny
-                cur[2] += nz
-                accum[key] = cur
-        norms = []
-        for v in self.verts:
-            key = tuple(round(c, 4) for c in v)
-            nx, ny, nz = accum.get(key, [0.0, 1.0, 0.0])
-            l = math.sqrt(nx * nx + ny * ny + nz * nz)
-            if l < 1e-7:
-                norms.append((0.0, 1.0, 0.0))
-            else:
-                norms.append((nx / l, ny / l, nz / l))
-        return norms
+                vert_to_faces.setdefault(key, []).append(fi)
 
-    def save(self, path: Path):
-        norms = self.compute_smooth_normals()
-        lines = ["# Apex Supercars sculpted mesh"]
+        norms = []
+        face_norm_indices = []
+        for fi, f in enumerate(self.faces):
+            un0 = face_unit_norms[fi]
+            corner_nis = []
+            for vi, _ in f:
+                key = tuple(round(c, 4) for c in self.verts[vi - 1])
+                sx, sy, sz = 0.0, 0.0, 0.0
+                for nfi in vert_to_faces.get(key, (fi,)):
+                    un1 = face_unit_norms[nfi]
+                    if (un0[0] * un1[0] + un0[1] * un1[1] + un0[2] * un1[2]) >= cos_thresh:
+                        an = face_area_norms[nfi]
+                        sx += an[0]
+                        sy += an[1]
+                        sz += an[2]
+                l = math.sqrt(sx * sx + sy * sy + sz * sz)
+                nvec = (sx / l, sy / l, sz / l) if l > 1e-8 else un0
+                norms.append(nvec)
+                corner_nis.append(len(norms))
+            face_norm_indices.append(corner_nis)
+
+        lines = ["# Apex Supercars crease-sculpted mesh"]
         for x, y, z in self.verts:
             lines.append(f"v {x:.5f} {y:.5f} {z:.5f}")
         for u, v in self.uvs:
             lines.append(f"vt {u:.5f} {1.0 - v:.5f}")
         for nx, ny, nz in norms:
             lines.append(f"vn {nx:.5f} {ny:.5f} {nz:.5f}")
-        for (v0, u0), (v1, u1), (v2, u2) in self.faces:
-            lines.append(f"f {v0}/{u0}/{v0} {v1}/{u1}/{v1} {v2}/{u2}/{v2}")
+        for fi, ((v0, u0), (v1, u1), (v2, u2)) in enumerate(self.faces):
+            n0, n1, n2 = face_norm_indices[fi]
+            lines.append(f"f {v0}/{u0}/{n0} {v1}/{u1}/{n1} {v2}/{u2}/{n2}")
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 def build_supercar_meshes():
-    # Note: In our car local space:
-    # +Z = Front (+2.35), -Z = Rear (-2.30), +Y = Up, +X = Left, -X = Right
-    # 1. CHASSIS BODY (sculpted low-slung hypercar shell with recessed cabin well & curved fenders)
+    # 1. CHASSIS BODY: Razor-creased Apollo IE wedge geometry with flared fenders, deep pinched intake waist,
+    #    sunken cabin tub, and sharp wedge nose (no pill/circle silhouette!).
     body = ObjBuilder()
     z_stations = [
-        -2.22, -2.02, -1.75, -1.42, -1.05, -0.60, -0.15, 0.35, 0.85, 1.25, 1.55, 1.85, 2.12, 2.28
+        -2.24, -2.02, -1.72, -1.42, -1.04, -0.58, -0.10, 0.42, 0.90, 1.24, 1.56, 1.88, 2.16, 2.34
     ]
-    # Profile parameters at each Z: (half_width, deck_y, fender_peak_y, sill_y, belt_x_ratio)
     profiles = [
-        (0.94, 0.78, 0.84, 0.32, 0.92),  # -2.22 rear tail
-        (1.08, 0.82, 0.92, 0.24, 0.94),  # -2.02 rear deck
-        (1.16, 0.86, 0.98, 0.22, 0.96),  # -1.75 rear haunch
-        (1.18, 0.88, 1.00, 0.30, 0.96),  # -1.42 rear wheel arch peak
-        (1.10, 0.84, 0.93, 0.22, 0.92),  # -1.05 rear intake flare
-        (1.02, 0.72, 0.82, 0.19, 0.88),  # -0.60 sculpted waist
-        (1.00, 0.56, 0.78, 0.19, 0.86),  # -0.15 recessed cabin tub
-        (1.02, 0.58, 0.80, 0.19, 0.88),  # +0.35 recessed cowl tub
-        (1.08, 0.69, 0.84, 0.20, 0.92),  # +0.85 front fender rise
-        (1.14, 0.66, 0.86, 0.28, 0.95),  # +1.25 front arch
-        (1.12, 0.56, 0.80, 0.28, 0.95),  # +1.55 front wheel arch drop
-        (0.98, 0.44, 0.62, 0.20, 0.90),  # +1.85 nose dive
-        (0.78, 0.32, 0.44, 0.17, 0.84),  # +2.12 front tip taper
-        (0.48, 0.24, 0.28, 0.16, 0.70),  # +2.28 pointed apex nose
+        (0.96, 0.78, 0.86, 0.62, 0.24, 0.94),
+        (1.10, 0.82, 0.94, 0.68, 0.20, 0.96),
+        (1.18, 0.86, 1.00, 0.72, 0.20, 0.98),
+        (1.20, 0.88, 1.03, 0.74, 0.34, 0.98),
+        (1.08, 0.82, 0.93, 0.66, 0.20, 0.86),
+        (0.96, 0.64, 0.82, 0.56, 0.18, 0.76),
+        (0.96, 0.50, 0.79, 0.54, 0.18, 0.78),
+        (0.98, 0.54, 0.82, 0.58, 0.18, 0.84),
+        (1.08, 0.70, 0.86, 0.62, 0.20, 0.92),
+        (1.15, 0.65, 0.88, 0.60, 0.34, 0.96),
+        (1.12, 0.54, 0.79, 0.50, 0.30, 0.96),
+        (0.96, 0.42, 0.58, 0.38, 0.19, 0.90),
+        (0.74, 0.29, 0.39, 0.27, 0.16, 0.84),
+        (0.38, 0.20, 0.23, 0.19, 0.15, 0.72),
     ]
     sections = []
-    for z, (hw, dy, fy, sy, bx) in zip(z_stations, profiles):
+    for z, (hw, dy, fy, by, sy, wi) in zip(z_stations, profiles):
         pts = [
-            (0.0,         dy,              z),
-            (hw * 0.36,   dy + 0.02,       z),
-            (hw * 0.74,   fy,              z),
-            (hw * 0.96,   fy - 0.10,       z),
-            (hw * bx,     (fy + sy) * 0.52, z),
-            (hw * 0.94,   sy + 0.08,       z),
-            (hw * 0.82,   sy,              z),
-            (hw * 0.40,   0.16,            z),
-            (0.0,         0.15,            z),
-            (-hw * 0.40,  0.16,            z),
-            (-hw * 0.82,  sy,              z),
-            (-hw * 0.94,  sy + 0.08,       z),
-            (-hw * bx,    (fy + sy) * 0.52, z),
-            (-hw * 0.96,  fy - 0.10,       z),
-            (-hw * 0.74,  fy,              z),
-            (-hw * 0.36,  dy + 0.02,       z),
+            (0.0,        dy,              z),
+            (hw * 0.34,  dy + 0.03,       z),
+            (hw * 0.68,  fy,              z),
+            (hw * 0.96,  fy - 0.11,       z),
+            (hw * 1.00,  by,              z),
+            (hw * wi,    (by + sy) * 0.5, z),
+            (hw * 0.90,  sy,              z),
+            (hw * 0.42,  0.15,            z),
+            (0.0,        0.14,            z),
+            (-hw * 0.42, 0.15,            z),
+            (-hw * 0.90, sy,              z),
+            (-hw * wi,   (by + sy) * 0.5, z),
+            (-hw * 1.00, by,              z),
+            (-hw * 0.96, fy - 0.11,       z),
+            (-hw * 0.68, fy,              z),
+            (-hw * 0.34, dy + 0.03,       z),
         ]
         sections.append(pts)
     body.loft_sections(sections, u_range=(0.04, 0.46), v_range=(0.04, 0.46), closed_ring=True, cap_ends=True)
-    body.save(MODEL_DIR / "chassis_body.obj")
+    body.save(MODEL_DIR / "chassis_body.obj", crease_deg=30.0)
 
-    # 2. FIXED AERO CARBON (Front splitter, side skirts, rear diffuser, wing pylons - wing airfoil itself is separate!)
+    # 2. AERO CARBON (Splitter, front dive-plane canards, dorsal shark-fin, side intake boomerang blades, diffuser)
     aero = ObjBuilder()
     splitter_secs = [
-        [(-0.78, 0.15, 2.02), (0.78, 0.15, 2.02), (0.82, 0.11, 2.02), (-0.82, 0.11, 2.02)],
-        [(-0.62, 0.16, 2.26), (0.62, 0.16, 2.26), (0.65, 0.11, 2.26), (-0.65, 0.11, 2.26)],
-        [(-0.34, 0.16, 2.40), (0.34, 0.16, 2.40), (0.36, 0.12, 2.40), (-0.36, 0.12, 2.40)],
+        [(-0.84, 0.14, 1.98), (0.84, 0.14, 1.98), (0.88, 0.09, 1.98), (-0.88, 0.09, 1.98)],
+        [(-0.68, 0.15, 2.26), (0.68, 0.15, 2.26), (0.72, 0.10, 2.26), (-0.72, 0.10, 2.26)],
+        [(-0.32, 0.15, 2.46), (0.32, 0.15, 2.46), (0.35, 0.11, 2.46), (-0.35, 0.11, 2.46)],
     ]
     aero.loft_sections(splitter_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
 
+    fin_secs = [
+        [(-0.025, 1.14, -0.35), (0.025, 1.14, -0.35), (0.025, 1.24, -0.45), (-0.025, 1.24, -0.45)],
+        [(-0.022, 0.92, -1.15), (0.022, 0.92, -1.15), (0.022, 1.22, -1.25), (-0.022, 1.22, -1.25)],
+        [(-0.020, 0.84, -1.96), (0.020, 0.84, -1.96), (0.020, 1.24, -2.02), (-0.020, 1.24, -2.02)],
+    ]
+    aero.loft_sections(fin_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+
     for side in (1.0, -1.0):
+        canard = [
+            [(side * 0.72, 0.24, 2.12), (side * 0.94, 0.28, 2.02), (side * 0.94, 0.32, 2.02), (side * 0.72, 0.27, 2.12)],
+            [(side * 0.76, 0.25, 1.94), (side * 0.98, 0.32, 1.84), (side * 0.98, 0.36, 1.84), (side * 0.76, 0.28, 1.94)],
+        ]
+        aero.loft_sections(canard, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+
         blade = [
-            [(side * 0.96, 0.14, -1.05), (side * 1.12, 0.15, -1.05), (side * 1.14, 0.24, -1.05), (side * 1.00, 0.24, -1.05)],
-            [(side * 0.94, 0.14, -0.10), (side * 1.08, 0.15, -0.10), (side * 1.08, 0.22, -0.10), (side * 0.96, 0.22, -0.10)],
-            [(side * 0.96, 0.14,  0.90), (side * 1.10, 0.15,  0.90), (side * 1.10, 0.24,  0.90), (side * 0.98, 0.24,  0.90)],
+            [(side * 0.92, 0.12, -1.10), (side * 1.16, 0.14, -1.10), (side * 1.18, 0.23, -1.10), (side * 0.96, 0.23, -1.10)],
+            [(side * 0.86, 0.12, -0.10), (side * 1.08, 0.14, -0.10), (side * 1.08, 0.21, -0.10), (side * 0.90, 0.21, -0.10)],
+            [(side * 0.92, 0.12,  0.92), (side * 1.12, 0.14,  0.92), (side * 1.12, 0.23,  0.92), (side * 0.96, 0.23,  0.92)],
         ]
         aero.loft_sections(blade, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
-        fin = [
-            [(side * 0.96, 0.28, -0.55), (side * 1.13, 0.30, -0.55), (side * 1.15, 0.72, -0.78), (side * 0.96, 0.70, -0.78)],
-            [(side * 0.96, 0.28, -0.45), (side * 1.11, 0.30, -0.45), (side * 1.13, 0.72, -0.68), (side * 0.96, 0.70, -0.68)],
+
+        intake_fin = [
+            [(side * 0.84, 0.25, -0.45), (side * 1.14, 0.30, -0.52), (side * 1.16, 0.74, -0.86), (side * 0.88, 0.72, -0.86)],
+            [(side * 0.84, 0.25, -0.35), (side * 1.11, 0.30, -0.42), (side * 1.13, 0.74, -0.76), (side * 0.88, 0.72, -0.76)],
         ]
-        aero.loft_sections(fin, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+        aero.loft_sections(intake_fin, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
+
         pylon = [
             [(side * 0.36, 0.84, -1.78), (side * 0.41, 0.84, -1.78), (side * 0.41, 0.84, -2.08), (side * 0.36, 0.84, -2.08)],
             [(side * 0.36, 1.25, -1.94), (side * 0.41, 1.25, -1.94), (side * 0.41, 1.25, -2.14), (side * 0.36, 1.25, -2.14)],
         ]
         aero.loft_sections(pylon, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
 
-    # Rear diffuser fins
-    for dx in (-0.54, -0.30, 0.0, 0.30, 0.54):
+    for dx in (-0.58, -0.32, 0.0, 0.32, 0.58):
         dfin = [
-            [(dx - 0.025, 0.14, -2.26), (dx + 0.025, 0.14, -2.26), (dx + 0.025, 0.34, -2.22), (dx - 0.025, 0.34, -2.22)],
-            [(dx - 0.025, 0.14, -1.92), (dx + 0.025, 0.14, -1.92), (dx + 0.025, 0.24, -1.92), (dx - 0.025, 0.24, -1.92)],
+            [(dx - 0.025, 0.13, -2.28), (dx + 0.025, 0.13, -2.28), (dx + 0.025, 0.36, -2.24), (dx - 0.025, 0.36, -2.24)],
+            [(dx - 0.025, 0.13, -1.90), (dx + 0.025, 0.13, -1.90), (dx + 0.025, 0.24, -1.90), (dx - 0.025, 0.24, -1.90)],
         ]
         aero.loft_sections(dfin, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
-    aero.save(MODEL_DIR / "aero_carbon.obj")
+    aero.save(MODEL_DIR / "aero_carbon.obj", crease_deg=26.0)
 
-    # 2B. ACTIVE SWAN-NECK REAR WING (Pivoted at 0, 1.25, -2.02 for DRS & Airbrake animations!)
+    # 2B. ACTIVE SWAN-NECK REAR WING
     rw = ObjBuilder()
-    wing_x = [-1.18, -0.85, -0.42, 0.0, 0.42, 0.85, 1.18]
+    wing_x = [-1.22, -0.88, -0.44, 0.0, 0.44, 0.88, 1.22]
     wing_secs = []
     for wx in wing_x:
-        arch_y = 0.05 * math.cos(wx * 1.2)
-        sweep_z = -0.14 * (abs(wx) / 1.18) ** 1.6
+        arch_y = 0.06 * math.cos(wx * 1.15)
+        sweep_z = -0.16 * (abs(wx) / 1.22) ** 1.5
         wing_secs.append([
-            (wx, arch_y + 0.02, sweep_z + 0.22),
-            (wx, arch_y + 0.05, sweep_z),
-            (wx, arch_y + 0.09, sweep_z - 0.24),
-            (wx, arch_y + 0.05, sweep_z - 0.26),
+            (wx, arch_y + 0.02, sweep_z + 0.24),
+            (wx, arch_y + 0.06, sweep_z),
+            (wx, arch_y + 0.10, sweep_z - 0.26),
+            (wx, arch_y + 0.05, sweep_z - 0.28),
             (wx, arch_y + 0.01, sweep_z),
-            (wx, arch_y - 0.01, sweep_z + 0.20),
+            (wx, arch_y - 0.01, sweep_z + 0.22),
         ])
     rw.loft_sections(wing_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.48), closed_ring=True, cap_ends=True)
     for side in (-1.0, 1.0):
         endplate = [
-            [(side * 1.17, -0.15,  0.12), (side * 1.21, -0.15,  0.12), (side * 1.21,  0.13, -0.40), (side * 1.17,  0.13, -0.40)],
-            [(side * 1.17, -0.23, -0.33), (side * 1.21, -0.23, -0.33), (side * 1.21,  0.01, -0.42), (side * 1.17,  0.01, -0.42)],
+            [(side * 1.20, -0.16,  0.14), (side * 1.24, -0.16,  0.14), (side * 1.24,  0.15, -0.42), (side * 1.20,  0.15, -0.42)],
+            [(side * 1.20, -0.26, -0.35), (side * 1.24, -0.26, -0.35), (side * 1.24,  0.02, -0.44), (side * 1.20,  0.02, -0.44)],
         ]
         rw.loft_sections(endplate, u_range=(0.54, 0.96), v_range=(0.04, 0.48), closed_ring=True, cap_ends=True)
-    rw.save(MODEL_DIR / "rear_wing.obj")
+    rw.save(MODEL_DIR / "rear_wing.obj", crease_deg=28.0)
 
-    # 2C. DIHEDRAL BUTTERFLY DOORS (Left & Right, pivoted at +-0.96, 0.72, 0.54)
+    # 2C. DIHEDRAL BUTTERFLY DOORS
     for side_name, s in (("door_left", 1.0), ("door_right", -1.0)):
         dr = ObjBuilder()
-        # Main sculpted carbon+paint door skin stretching from pivot (z=0) back to z=-1.08
         door_secs = [
-            [(s * 0.02, -0.46,  0.00), (s * 0.12, -0.46,  0.00), (s * 0.14,  0.02,  0.00), (s * 0.02,  0.04,  0.00)],
-            [(s * 0.01, -0.48, -0.48), (s * 0.10, -0.48, -0.48), (s * 0.12,  0.00, -0.48), (s * 0.01,  0.03, -0.48)],
-            [(s * 0.02, -0.44, -1.06), (s * 0.13, -0.44, -1.06), (s * 0.15,  0.04, -1.06), (s * 0.02,  0.06, -1.06)],
+            [(s * 0.01, -0.44,  0.00), (s * 0.14, -0.44,  0.00), (s * 0.16,  0.04,  0.00), (s * 0.01,  0.05,  0.00)],
+            [(s * 0.00, -0.46, -0.48), (s * 0.12, -0.46, -0.48), (s * 0.14,  0.02, -0.48), (s * 0.00,  0.04, -0.48)],
+            [(s * 0.01, -0.42, -1.04), (s * 0.15, -0.42, -1.04), (s * 0.17,  0.05, -1.04), (s * 0.01,  0.06, -1.04)],
         ]
         dr.loft_sections(door_secs, u_range=(0.08, 0.42), v_range=(0.08, 0.42), closed_ring=True, cap_ends=True)
-        # Sculpted wing-mirror pod mounted near front edge of door
         mirror_secs = [
-            [(s * 0.10, 0.03, -0.02), (s * 0.28, 0.07, -0.08), (s * 0.28, 0.14, -0.08), (s * 0.10, 0.08, -0.02)],
-            [(s * 0.10, 0.03, -0.14), (s * 0.26, 0.07, -0.18), (s * 0.26, 0.14, -0.18), (s * 0.10, 0.08, -0.14)],
+            [(s * 0.10, 0.04, -0.02), (s * 0.30, 0.09, -0.09), (s * 0.30, 0.16, -0.09), (s * 0.10, 0.09, -0.02)],
+            [(s * 0.10, 0.04, -0.14), (s * 0.28, 0.09, -0.19), (s * 0.28, 0.16, -0.19), (s * 0.10, 0.09, -0.14)],
         ]
         dr.loft_sections(mirror_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
-        dr.save(MODEL_DIR / f"{side_name}.obj")
+        dr.save(MODEL_DIR / f"{side_name}.obj", crease_deg=28.0)
 
-    # 2D. ACTIVE ROOF INTAKE SCOOP (Pivoted at 0, 1.15, -0.30, flips slightly open on Nitro & Wall Climb)
+    # 2D. ACTIVE ROOF SCOOP
     rs = ObjBuilder()
     scoop_secs = [
-        [(-0.20, 0.00,  0.00), (0.20, 0.00,  0.00), (0.18, 0.07,  0.00), (-0.18, 0.07,  0.00)],
-        [(-0.17, 0.00, -0.45), (0.17, 0.00, -0.45), (0.14, 0.05, -0.45), (-0.14, 0.05, -0.45)],
+        [(-0.20, 0.00,  0.00), (0.20, 0.00,  0.00), (0.18, 0.08,  0.00), (-0.18, 0.08,  0.00)],
+        [(-0.17, 0.00, -0.46), (0.17, 0.00, -0.46), (0.14, 0.06, -0.46), (-0.14, 0.06, -0.46)],
     ]
     rs.loft_sections(scoop_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
-    rs.save(MODEL_DIR / "roof_scoop.obj")
+    rs.save(MODEL_DIR / "roof_scoop.obj", crease_deg=28.0)
 
     # 3. TEARDROP COCKPIT CANOPY GLASS
     glass = ObjBuilder()
     canopy_stations = [
-        (-0.88, 0.40, 0.82, 0.86),
-        (-0.50, 0.62, 0.78, 1.04),
-        (-0.10, 0.72, 0.74, 1.16),
-        ( 0.28, 0.72, 0.74, 1.15),
-        ( 0.65, 0.66, 0.72, 0.96),
-        ( 1.02, 0.50, 0.68, 0.72),
+        (-0.88, 0.38, 0.84, 0.88),
+        (-0.50, 0.62, 0.78, 1.07),
+        (-0.10, 0.72, 0.74, 1.18),
+        ( 0.30, 0.72, 0.74, 1.16),
+        ( 0.68, 0.65, 0.72, 0.97),
+        ( 1.04, 0.48, 0.68, 0.72),
     ]
     c_secs = []
     for z, cw, bot_y, top_y in canopy_stations:
         c_secs.append([
             (-cw,        bot_y,                        z),
             (-cw * 0.82, bot_y + (top_y - bot_y) * 0.62, z),
-            (-cw * 0.45, top_y - 0.02,                 z),
+            (-cw * 0.42, top_y - 0.02,                 z),
             (0.0,        top_y,                        z),
-            ( cw * 0.45, top_y - 0.02,                 z),
+            ( cw * 0.42, top_y - 0.02,                 z),
             ( cw * 0.82, bot_y + (top_y - bot_y) * 0.62, z),
             ( cw,        bot_y,                        z),
         ])
     glass.loft_sections(c_secs, u_range=(0.05, 0.45), v_range=(0.54, 0.96), closed_ring=False, cap_ends=True)
-    glass.save(MODEL_DIR / "canopy_glass.obj")
+    glass.save(MODEL_DIR / "canopy_glass.obj", crease_deg=40.0)
 
-    # 4. EMISSIVE LIGHTS & EXHAUST PIPES
+    # 4. EMISSIVE LIGHTS & TRIPLE EXHAUST PIPES
     lights = ObjBuilder()
     for side in (-1.0, 1.0):
         hl = [
-            [(side * 0.56, 0.36, 2.08), (side * 0.84, 0.50, 1.84), (side * 0.86, 0.54, 1.82), (side * 0.58, 0.39, 2.06)],
-            [(side * 0.55, 0.35, 2.11), (side * 0.83, 0.49, 1.87), (side * 0.85, 0.53, 1.85), (side * 0.57, 0.38, 2.09)],
+            [(side * 0.52, 0.35, 2.12), (side * 0.84, 0.52, 1.84), (side * 0.87, 0.57, 1.81), (side * 0.55, 0.39, 2.10)],
+            [(side * 0.51, 0.34, 2.15), (side * 0.83, 0.51, 1.87), (side * 0.86, 0.56, 1.84), (side * 0.54, 0.38, 2.13)],
         ]
         lights.loft_sections(hl, u_range=(0.55, 0.95), v_range=(0.54, 0.64), closed_ring=True, cap_ends=True)
         tl = [
-            [(side * 0.25, 0.64, -2.23), (side * 0.84, 0.72, -2.14), (side * 0.86, 0.75, -2.14), (side * 0.25, 0.67, -2.23)],
-            [(side * 0.25, 0.64, -2.26), (side * 0.84, 0.72, -2.17), (side * 0.86, 0.75, -2.17), (side * 0.25, 0.67, -2.26)],
+            [(side * 0.22, 0.65, -2.24), (side * 0.88, 0.74, -2.14), (side * 0.90, 0.79, -2.14), (side * 0.22, 0.69, -2.24)],
+            [(side * 0.22, 0.65, -2.27), (side * 0.88, 0.74, -2.17), (side * 0.90, 0.79, -2.17), (side * 0.22, 0.69, -2.27)],
         ]
         lights.loft_sections(tl, u_range=(0.55, 0.95), v_range=(0.72, 0.82), closed_ring=True, cap_ends=True)
-    for ex, ey in ((0.0, 0.48), (-0.11, 0.43), (0.11, 0.43)):
-        r = 0.048
-        ring_a = [(ex + r * math.cos(a), ey + r * math.sin(a), -2.22) for a in [i * math.pi / 4 for i in range(8)]]
-        ring_b = [(ex + r * math.cos(a), ey + r * math.sin(a), -2.33) for a in [i * math.pi / 4 for i in range(8)]]
+    for ex, ey in ((0.0, 0.50), (-0.11, 0.44), (0.11, 0.44)):
+        r = 0.050
+        ring_a = [(ex + r * math.cos(a), ey + r * math.sin(a), -2.23) for a in [i * math.pi / 4 for i in range(8)]]
+        ring_b = [(ex + r * math.cos(a), ey + r * math.sin(a), -2.35) for a in [i * math.pi / 4 for i in range(8)]]
         lights.loft_sections([ring_a, ring_b], u_range=(0.55, 0.75), v_range=(0.88, 0.96), closed_ring=True, cap_ends=True)
-    lights.save(MODEL_DIR / "emissive_lights.obj")
+    lights.save(MODEL_DIR / "emissive_lights.obj", crease_deg=25.0)
 
-    # 4B. EXHAUST NITRO FLAME CONES (Pivoted at 0, 0.46, -2.33, scaled dynamically during Nitro C & shifts!)
+    # 4B. EXHAUST NITRO FLAME CONES
     flames = ObjBuilder()
-    for ex, ey in ((0.0, 0.02), (-0.11, -0.03), (0.11, -0.03)):
-        r0 = 0.042
-        r1 = 0.012
+    for ex, ey in ((0.0, 0.04), (-0.11, -0.02), (0.11, -0.02)):
+        r0 = 0.044
+        r1 = 0.010
         ring_0 = [(ex + r0 * math.cos(a), ey + r0 * math.sin(a),  0.00) for a in [i * math.pi / 4 for i in range(8)]]
-        ring_1 = [(ex + r1 * math.cos(a), ey + r1 * math.sin(a), -0.65) for a in [i * math.pi / 4 for i in range(8)]]
+        ring_1 = [(ex + r1 * math.cos(a), ey + r1 * math.sin(a), -0.75) for a in [i * math.pi / 4 for i in range(8)]]
         flames.loft_sections([ring_0, ring_1], u_range=(0.56, 0.92), v_range=(0.54, 0.64), closed_ring=True, cap_ends=True)
-    flames.save(MODEL_DIR / "exhaust_flames.obj")
+    flames.save(MODEL_DIR / "exhaust_flames.obj", crease_deg=45.0)
 
-    # 5. WHEEL (Centered at 0,0,0, rotating around X axis, radius = 0.38, width = 0.32)
+    # 5. WHEEL
     wheel = ObjBuilder()
     n_ang = 24
-    prof = [
-        (-0.14, 0.25),
-        (-0.16, 0.33),
-        (-0.14, 0.38),
-        ( 0.00, 0.385),
-        ( 0.14, 0.38),
-        ( 0.16, 0.33),
-        ( 0.14, 0.25),
-    ]
+    prof = [(-0.14, 0.25), (-0.16, 0.33), (-0.14, 0.38), (0.00, 0.385), (0.14, 0.38), (0.16, 0.33), (0.14, 0.25)]
     t_secs = []
     for ai in range(n_ang + 1):
         ang = ai * 2.0 * math.pi / n_ang
@@ -638,9 +650,9 @@ def build_supercar_meshes():
                     [(in_x, y1 - dy, z1 - dz), (face_x, y1 - dy, z1 - dz), (face_x, y1 + dy, z1 + dz), (in_x, y1 + dy, z1 + dz)],
                 ]
                 wheel.loft_sections(spoke, u_range=(0.55, 0.95), v_range=(0.05, 0.58), closed_ring=True, cap_ends=True)
-    wheel.save(MODEL_DIR / "wheel.obj")
+    wheel.save(MODEL_DIR / "wheel.obj", crease_deg=35.0)
 
-    # 5B. GLOWING BRAKE ROTOR RING (Rendered emissive inside wheels when braking with Shift!)
+    # 5B. GLOWING BRAKE ROTORS
     rotor = ObjBuilder()
     disc_secs = []
     for ai in range(17):
@@ -648,47 +660,59 @@ def build_supercar_meshes():
         cy, cz = math.cos(ang), math.sin(ang)
         disc_secs.append([(-0.04, 0.21 * cy, 0.21 * cz), (0.04, 0.21 * cy, 0.21 * cz), (0.04, 0.08 * cy, 0.08 * cz), (-0.04, 0.08 * cy, 0.08 * cz)])
     rotor.loft_sections(disc_secs, u_range=(0.55, 0.95), v_range=(0.68, 0.82), closed_ring=True, cap_ends=False)
-    rotor.save(MODEL_DIR / "brake_rotors.obj")
+    rotor.save(MODEL_DIR / "brake_rotors.obj", crease_deg=35.0)
 
-    # 6. FIRST-PERSON COCKPIT INTERIOR (elevated dashboard + glowing cluster + A-pillars + seats)
+    # 6. FULL ENCLOSED COCKPIT INTERIOR (Dash binnacle, digital cluster, racing seats, console, A-pillars, rearview mirror)
     cockpit = ObjBuilder()
     dash_secs = [
-        [(-0.68, 0.58, 0.60), (-0.68, 0.76, 0.70), (-0.68, 0.74, 0.92), (-0.68, 0.44, 0.86)],
-        [( 0.00, 0.60, 0.64), ( 0.00, 0.78, 0.74), ( 0.00, 0.75, 0.95), ( 0.00, 0.46, 0.88)],
-        [( 0.34, 0.62, 0.60), ( 0.34, 0.84, 0.70), ( 0.34, 0.80, 0.92), ( 0.34, 0.46, 0.86)],
-        [( 0.68, 0.58, 0.60), ( 0.68, 0.76, 0.70), ( 0.68, 0.74, 0.92), ( 0.68, 0.44, 0.86)],
+        [(-0.74, 0.62, 0.58), (-0.74, 0.84, 0.68), (-0.74, 0.82, 0.95), (-0.74, 0.44, 0.88)],
+        [( 0.00, 0.64, 0.64), ( 0.00, 0.86, 0.74), ( 0.00, 0.82, 0.98), ( 0.00, 0.46, 0.90)],
+        [( 0.34, 0.66, 0.58), ( 0.34, 0.93, 0.68), ( 0.34, 0.87, 0.95), ( 0.34, 0.46, 0.88)],
+        [( 0.74, 0.62, 0.58), ( 0.74, 0.84, 0.68), ( 0.74, 0.82, 0.95), ( 0.74, 0.44, 0.88)],
     ]
     cockpit.loft_sections(dash_secs, u_range=(0.54, 0.96), v_range=(0.04, 0.46), closed_ring=True, cap_ends=True)
 
     cockpit.add_quad(
-        (0.20, 0.705, 0.585), (0.48, 0.705, 0.585),
-        (0.48, 0.825, 0.605), (0.20, 0.825, 0.605),
+        (0.18, 0.75, 0.56), (0.50, 0.75, 0.56),
+        (0.50, 0.89, 0.58), (0.18, 0.89, 0.58),
         (0.08, 0.56), (0.92, 0.56), (0.92, 0.92), (0.08, 0.92)
     )
     console_secs = [
-        [(-0.10, 0.30, -0.30), (0.10, 0.30, -0.30), (0.11, 0.52, -0.30), (-0.11, 0.52, -0.30)],
-        [(-0.12, 0.30,  0.66), (0.12, 0.30,  0.66), (0.13, 0.60,  0.66), (-0.13, 0.60,  0.66)],
+        [(-0.12, 0.32, -0.45), (0.12, 0.32, -0.45), (0.13, 0.60, -0.45), (-0.13, 0.60, -0.45)],
+        [(-0.13, 0.32,  0.66), (0.13, 0.32,  0.66), (0.14, 0.68,  0.66), (-0.14, 0.68,  0.66)],
     ]
     cockpit.loft_sections(console_secs, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=True)
 
+    for sx in (-0.36, 0.34):
+        seat_back = [
+            [(sx - 0.22, 0.36, -0.26), (sx + 0.22, 0.36, -0.26), (sx + 0.24, 0.92, -0.44), (sx - 0.24, 0.92, -0.44)],
+            [(sx - 0.22, 0.36, -0.18), (sx + 0.22, 0.36, -0.18), (sx + 0.24, 0.92, -0.36), (sx - 0.24, 0.92, -0.36)],
+        ]
+        cockpit.loft_sections(seat_back, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=True)
+
     for side in (-1.0, 1.0):
         pillar = [
-            [(side * 0.64, 0.70, 0.88), (side * 0.70, 0.70, 0.88), (side * 0.70, 0.74, 0.82), (side * 0.64, 0.74, 0.82)],
-            [(side * 0.52, 1.12, 0.28), (side * 0.58, 1.12, 0.28), (side * 0.58, 1.16, 0.22), (side * 0.52, 1.16, 0.22)],
+            [(side * 0.64, 0.72, 0.88), (side * 0.72, 0.72, 0.88), (side * 0.72, 0.77, 0.81), (side * 0.64, 0.77, 0.81)],
+            [(side * 0.50, 1.13, 0.28), (side * 0.58, 1.13, 0.28), (side * 0.58, 1.18, 0.22), (side * 0.50, 1.18, 0.22)],
         ]
         cockpit.loft_sections(pillar, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=True)
     header = [
-        [(-0.56, 1.11, 0.22), (-0.56, 1.16, 0.22), (-0.56, 1.16, 0.30), (-0.56, 1.11, 0.30)],
-        [( 0.56, 1.11, 0.22), ( 0.56, 1.16, 0.22), ( 0.56, 1.16, 0.30), ( 0.56, 1.11, 0.30)],
+        [(-0.56, 1.12, 0.22), (-0.56, 1.18, 0.22), (-0.56, 1.18, 0.31), (-0.56, 1.12, 0.31)],
+        [( 0.56, 1.12, 0.22), ( 0.56, 1.18, 0.22), ( 0.56, 1.18, 0.31), ( 0.56, 1.12, 0.31)],
     ]
     cockpit.loft_sections(header, u_range=(0.05, 0.45), v_range=(0.05, 0.45), closed_ring=True, cap_ends=True)
-    cockpit.save(MODEL_DIR / "cockpit_interior.obj")
+    mirror = [
+        [(-0.12, 1.06, 0.32), (0.12, 1.06, 0.32), (0.12, 1.12, 0.32), (-0.12, 1.12, 0.32)],
+        [(-0.11, 1.06, 0.36), (0.11, 1.06, 0.36), (0.11, 1.12, 0.36), (-0.11, 1.12, 0.36)],
+    ]
+    cockpit.loft_sections(mirror, u_range=(0.54, 0.96), v_range=(0.04, 0.46), closed_ring=True, cap_ends=True)
+    cockpit.save(MODEL_DIR / "cockpit_interior.obj", crease_deg=26.0)
 
     # 7. STEERING WHEEL
     sw = ObjBuilder()
     n_sw = 20
     rim_r = 0.145
-    tube_r = 0.017
+    tube_r = 0.018
     sw_secs = []
     for ai in range(n_sw + 1):
         ang = ai * 2.0 * math.pi / n_sw
@@ -716,7 +740,7 @@ def build_supercar_meshes():
         [(-0.03, -0.03,  0.05), (0.03, -0.03,  0.05), (0.03, 0.03,  0.05), (-0.03, 0.03,  0.05)],
     ]
     sw.loft_sections(hub, u_range=(0.54, 0.96), v_range=(0.04, 0.44), closed_ring=True, cap_ends=True)
-    sw.save(MODEL_DIR / "steering_wheel.obj")
+    sw.save(MODEL_DIR / "steering_wheel.obj", crease_deg=35.0)
 
 
 # ==============================================================================
@@ -863,9 +887,9 @@ def main():
     print("Painting textures...")
     paint_car_texture(
         TEX_ENT_DIR / "car_crimson.png",
-        primary=(178, 20, 38),
-        highlight=(238, 62, 74),
-        shadow=(72, 10, 20),
+        primary=(148, 12, 24),
+        highlight=(212, 34, 46),
+        shadow=(46, 5, 10),
         accent=(235, 42, 54),
     )
     paint_car_texture(

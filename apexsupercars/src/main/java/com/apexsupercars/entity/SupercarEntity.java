@@ -110,6 +110,11 @@ public class SupercarEntity extends Entity {
     public float prevNitroGlow = 0f;
     public float brakeGlow = 0f;
     public float prevBrakeGlow = 0f;
+    private int lerpSteps = 0;
+    private double lerpX;
+    private double lerpY;
+    private double lerpZ;
+    private double lerpYRot;
 
     public SupercarEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -201,6 +206,15 @@ public class SupercarEntity extends Entity {
         prevBrakeGlow = brakeGlow;
 
         if (level().isClientSide) {
+            if (this.lerpSteps > 0) {
+                double nx = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
+                double ny = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
+                double nz = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
+                float dy = Mth.wrapDegrees((float) this.lerpYRot - this.getYRot());
+                this.setYRot(this.getYRot() + dy / this.lerpSteps);
+                this.setPos(nx, ny, nz);
+                this.lerpSteps--;
+            }
             float spd = getSpeed();
             wheelSpin += spd / SupercarPhysics.WHEEL_RADIUS;
             suspensionBob = (float) (Math.sin(wheelSpin * 0.5) * Math.min(0.025, Math.abs(spd) * 0.012));
@@ -628,6 +642,20 @@ public class SupercarEntity extends Entity {
     @Override
     public boolean canCollideWith(Entity other) {
         return (other.canBeCollidedWith() || other.isPushable()) && !isPassengerOfSameVehicle(other);
+    }
+
+    @Override
+    public boolean isControlledByLocalInstance() {
+        return !this.level().isClientSide;
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
+        this.lerpX = x;
+        this.lerpY = y;
+        this.lerpZ = z;
+        this.lerpYRot = yRot;
+        this.lerpSteps = Math.max(1, Math.min(steps, 3));
     }
 
     @Override

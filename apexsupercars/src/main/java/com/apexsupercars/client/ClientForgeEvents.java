@@ -161,6 +161,17 @@ public final class ClientForgeEvents {
         float pt = (float) event.getPartialTick();
 
         if (!cam.isDetached()) {
+            // Position 1st-person camera directly inside cockpit behind steering wheel & digital cluster
+            Vec3 carPos = car.getPosition(pt);
+            float carYaw = Mth.rotLerp(pt, car.yRotO, car.getYRot());
+            double rad = Math.toRadians(carYaw);
+            double lx = 0.34;
+            double lz = 0.04;
+            double wx = lx * Math.cos(rad) - lz * Math.sin(rad);
+            double wz = lx * Math.sin(rad) + lz * Math.cos(rad);
+            double eyeY = 0.99 + Mth.lerp(pt, car.prevSuspensionBob, car.suspensionBob);
+            applyCameraPosition(cam, carPos.add(wx, eyeY, wz));
+            event.setPitch(Mth.clamp(event.getPitch() + car.getCarPitch() * 0.45f, -65f, 65f));
             event.setRoll(car.getCarRoll() * 0.25f);
             chaseInit = false;
             return;
