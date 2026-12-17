@@ -1,0 +1,53 @@
+MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_21_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_17_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_11_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_25_X64}' (Maven Toolchains) used for java installations does not exist
+
+> Task :downloadMcpConfig
+--
+[15:44:27] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[15:44:28] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[15:44:28] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[15:44:28] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[15:44:28] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[15:44:28] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[15:44:28] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[15:44:33] [Server thread/INFO] [minecraft/DedicatedServer]: Done (4.133s)! For help, type "help"
+[15:44:33] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [blockbody]
+[15:44:33] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[15:44:33] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST REGISTRIES ok
+[15:44:33] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST BLOCK EVALUATOR ok
+[15:44:33] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST BODY STATE & HEARTS ok
+[15:44:33] [Server thread/ERROR] [ne.mi.ev.EventBus/EVENTBUS]: Exception caught during firing event: Cannot invoke "com.blockbody.body.BodyState.isJustRollingHead()" because "state" is null
+	Index: 1
+	Listeners:
+		0: NORMAL
+		1: ASM: com.blockbody.server.BodyGameplayHandler@2a4ba6ed onEntitySize(Lnet/minecraftforge/event/entity/EntityEvent$Size;)V
+java.lang.NullPointerException: Cannot invoke "com.blockbody.body.BodyState.isJustRollingHead()" because "state" is null
+	at TRANSFORMER/blockbody@1.0.0/com.blockbody.server.BodyGameplayHandler.onEntitySize(BodyGameplayHandler.java:160)
+	at TRANSFORMER/blockbody@1.0.0/com.blockbody.server.__BodyGameplayHandler_onEntitySize_Size.invoke(.dynamic)
+	at MC-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.ASMEventHandler.invoke(ASMEventHandler.java:73)
+	at MC-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:315)
+	at MC-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:296)
+	at TRANSFORMER/forge@47.3.0/net.minecraftforge.event.ForgeEventFactory.getEntitySizeForge(ForgeEventFactory.java:799)
+--
+[15:44:33] [Server thread/ERROR] [co.bl.BlockBodyMod/]: SELFTEST FAIL: Cannot invoke "com.blockbody.body.BodyState.isJustRollingHead()" because "state" is null
+java.lang.NullPointerException: Cannot invoke "com.blockbody.body.BodyState.isJustRollingHead()" because "state" is null
+	at com.blockbody.server.BodyGameplayHandler.onEntitySize(BodyGameplayHandler.java:160) ~[%23186!/:?] {re:classloading}
+	at com.blockbody.server.__BodyGameplayHandler_onEntitySize_Size.invoke(.dynamic) ~[%23186!/:?] {re:classloading,pl:eventbus:B}
+	at net.minecraftforge.eventbus.ASMEventHandler.invoke(ASMEventHandler.java:73) ~[eventbus-6.0.5.jar%23106!/:?] {}
+	at net.minecraftforge.eventbus.EventBus.post(EventBus.java:315) ~[eventbus-6.0.5.jar%23106!/:?] {}
+	at net.minecraftforge.eventbus.EventBus.post(EventBus.java:296) ~[eventbus-6.0.5.jar%23106!/:?] {}
+	at net.minecraftforge.event.ForgeEventFactory.getEntitySizeForge(ForgeEventFactory.java:799) ~[forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23180%23187!/:?] {re:classloading}
+--
+	at net.minecraft.world.entity.player.Player.<init>(Player.java:177) ~[forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23181!/:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:blockbody.mixins.json:PlayerMixin,pl:mixin:A}
+	at net.minecraft.server.level.ServerPlayer.<init>(ServerPlayer.java:249) ~[forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23181!/:?] {re:classloading,pl:accesstransformer:B}
+	at net.minecraftforge.common.util.FakePlayer.<init>(FakePlayer.java:84) ~[forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23180%23187!/:?] {re:classloading}
+	at net.minecraftforge.common.util.FakePlayerFactory.lambda$get$0(FakePlayerFactory.java:38) ~[forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23180%23187!/:?] {re:classloading}
+	at java.util.HashMap.computeIfAbsent(HashMap.java:1220) ~[?:?] {}
+	at net.minecraftforge.common.util.FakePlayerFactory.get(FakePlayerFactory.java:38) ~[forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23180%23187!/:?] {re:classloading}
+	at net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(FakePlayerFactory.java:26) ~[forge-1.20.1-47.3.0_mapped_official_1.20.1.jar%23180%23187!/:?] {re:classloading}
+--
+exit 0
