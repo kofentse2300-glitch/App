@@ -41,6 +41,14 @@ public final class ClientScreenOpener {
         Minecraft.getInstance().setScreen(new ToonStudioScreen(target));
     }
 
+    public static void openStudioForEntity(int entityId) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        if (mc.level.getEntity(entityId) instanceof LivingEntity living) {
+            openStudio(living);
+        }
+    }
+
     public static void openStudioForLookedOrSelf() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
