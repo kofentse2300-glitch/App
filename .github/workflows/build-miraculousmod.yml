@@ -6,13 +6,17 @@ on:
     paths: [ 'miraculousmod/**', '.github/workflows/build-miraculousmod.yml' ]
   workflow_dispatch:
 
+concurrency:
+  group: build-miraculousmod-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: miraculousmod
@@ -26,7 +30,6 @@ jobs:
         with:
           gradle-version: '8.1.1'
           build-root-directory: miraculousmod
-
       - name: Validate assets and animations
         id: assets
         run: |
@@ -34,14 +37,12 @@ jobs:
           python3 tools/validate_assets.py > assets.log 2>&1
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat assets.log
-
       - name: Compile and run unit tests
         id: compile
         run: |
           set +e
-          gradle build --no-daemon --stacktrace > compile.log 2>&1
+          timeout 480 gradle build --no-daemon --stacktrace > compile.log 2>&1
           echo "code=$?" >> "$GITHUB_OUTPUT"
-
       - name: Run live Forge 1.20.1 dedicated server self-test
         id: selftest
         if: steps.compile.outputs.code == '0'
@@ -50,38 +51,41 @@ jobs:
           mkdir -p run
           echo "eula=true" > run/eula.txt
           printf 'level-type=minecraft\\:flat\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\n' > run/server.properties
-          timeout 480 gradle runServer -Pselftest=true --no-daemon > server.log 2>&1
+          timeout 360 gradle runServer -Pselftest=true --no-daemon > server.log 2>&1
           echo "exit $?" >> server.log
           grep -q "SELFTEST OK:" server.log && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
-
       - name: Upload jar as an artifact
         if: steps.compile.outputs.code == '0'
         uses: actions/upload-artifact@v4
         with:
           name: miraculousmod-1.20.1-forge
           path: miraculousmod/build/libs/miraculousmod-*.jar
-
       - name: Save results to the branch
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           rm -rf ci && mkdir -p ci
           cp assets.log ci/assets.log 2>/dev/null || true
           if [ -f compile.log ]; then
-            grep -E -B2 -A6 'error:|FAILED|PASSED|What went wrong|BUILD|Exception|MiraculousDataTest|ComboEngineTest' compile.log | head -500 > ci/compile.log
+            grep -E -B2 -A6 'error:|FAILED|PASSED|What went wrong|BUILD|Exception|MiraculousDataTest|ComboEngineTest' compile.log | head -500 > ci/compile.log || true
+            if [ ! -s ci/compile.log ]; then tail -200 compile.log > ci/compile.log; fi
           fi
           if [ -f server.log ]; then
-            grep -E -A6 'SELFTEST|Exception|ERROR|FATAL|Done \(|^exit ' server.log | head -500 > ci/server.log
+            grep -E -A6 'SELFTEST|Exception|ERROR|FATAL|Done \(|^exit ' server.log | head -500 > ci/server.log || true
           fi
           cp build/libs/miraculousmod-*.jar ci/ 2>/dev/null || true
+          ls -lh ci/
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -f miraculousmod/ci
           git commit -m "ci: miraculousmod build results [skip ci]" || exit 0
-          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && break; sleep 5; done
-
-      - name: Fail the run if the build or asset check failed
-        if: steps.assets.outputs.code != '0' || steps.compile.outputs.code != '0'
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin "$GITHUB_REF_NAME" && git push && break
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+      - name: Fail the run if the build, asset check, or self-test failed
+        if: steps.assets.outputs.code != '0' || steps.compile.outputs.code != '0' || (steps.compile.outputs.code == '0' && steps.selftest.outputs.ok != 'true')
         run: |
-          echo "Build failed — see miraculousmod/ci/compile.log on the branch"
+          echo "Check failed — see miraculousmod/ci/ logs on the branch"
           exit 1
