@@ -1,0 +1,19 @@
+> Task :test
+
+PortalMathTest > floorToWallFlingConservesFullSpeed() PASSED
+
+PortalMathTest > obliqueNearPlaneClipsBackingWallAndKeepsFrontWorld() PASSED
+
+PortalMathTest > facingOppositeWallsActLikeIdentityDoorway() PASSED
+
+PortalMathTest > all36FaceCombinationsAreProperRotationsAndInvertible() PASSED
+
+PortalMathTest > sideBySideSameWallFlips180Horizontally() PASSED
+
+PortalMathTest > highSpeedSweptSegmentCatchesPortalCrossingWithoutTunneling() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 1m 30s
+13 actionable tasks: 13 executed

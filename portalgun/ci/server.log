@@ -1,0 +1,39 @@
+MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_25_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_11_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_17_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_21_X64}' (Maven Toolchains) used for java installations does not exist
+
+> Task :downloadMcpConfig
+--
+[08:04:28] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[08:04:29] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[08:04:29] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[08:04:29] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[08:04:29] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[08:04:29] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[08:04:29] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[08:04:32] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.151s)! For help, type "help"
+[08:04:32] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [portalgun]
+[08:04:32] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST PLACE BLUE ok at (0.5, 65.0, -3.0)
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST UNLINKED SOLID ok
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST PLACE ORANGE ok at (4.0, 65.0, 0.5)
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST OVERLAP REJECT ok
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST MIXIN CARVE ok
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST MIXIN ISINWALL ok
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST WALL TRAVERSE ok: pos=(3.7800000000000002, 64.0, 0.5) vel=(-0.5, 0.0, 0.0) (no portal effect)
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST FLOOR-TO-WALL FLING ok: item vel=(-2.2, 0.0, 0.0) (conserved 2.2 b/t!)
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST GUN FIRE BLUE ok
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST BACKING-BREAK COLLAPSE CHECK ok
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST RELOAD (R) ok: cleared 2 portals, gun reset to idle
+[08:04:32] [Server thread/INFO] [co.po.se.PortalGunSelfTest/]: SELFTEST OK: all Portal Gun placement, Mixin collision carving, isInWall, wall-to-wall, floor-to-wall fling, zero-nausea, firing, support-check, and reload tests passed
+[08:04:32] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[08:04:32] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[08:04:32] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[08:04:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[08:04:35] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[08:04:35] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+--
+exit 0
