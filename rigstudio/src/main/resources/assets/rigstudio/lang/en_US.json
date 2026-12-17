@@ -1,0 +1,12 @@
+{
+  "item.rigstudio.rigging_wand": "Rigging Wand",
+  "item.rigstudio.rigging_wand.tooltip": "Right-click a mob to rig & open Studio Mode. Right-click air to rig yourself.",
+  "key.categories.rigstudio": "RigStudio",
+  "key.rigstudio.open_studio": "Open Studio Mode (Target / Self)",
+  "key.rigstudio.open_studio_self": "Open Studio Mode (Self)",
+  "key.rigstudio.toggle_play": "Play / Stop Active Animation",
+  "key.rigstudio.slot_1": "Play Animation Slot 1",
+  "key.rigstudio.slot_2": "Play Animation Slot 2",
+  "key.rigstudio.slot_3": "Play Animation Slot 3",
+  "screen.rigstudio.title": "RigStudio"
+}

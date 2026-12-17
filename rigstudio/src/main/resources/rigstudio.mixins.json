@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.rigstudio.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "rigstudio.refmap.json",
+  "mixins": [],
+  "client": [
+    "client.CameraMixin",
+    "client.LivingEntityRendererMixin",
+    "client.ModelPartAccessor",
+    "client.QuadrupedModelAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
