@@ -239,29 +239,37 @@ def paint_vfx_ring(path: Path):
     write_png(path, w, h, px)
 
 
+def paint_white_tex(path: Path):
+    px = make_canvas(16, 16, (255, 255, 255, 255))
+    write_png(path, 16, 16, px)
+
+
 # ---------------------------------------------------------------------------
 # GeckoLib 3D Models (.geo.json, format_version 1.12.0)
 # ---------------------------------------------------------------------------
 def build_gum_gum_geo():
     cubes = []
-    # Core rounded sphere built from layered tapered boxes + angled meridian ribs + spiral curls
-    cubes.append({"origin": [-3.0, 1.0, -3.0], "size": [6, 6, 6], "uv": [4, 4]})
-    cubes.append({"origin": [-3.4, 1.8, -2.4], "size": [6.8, 4.4, 4.8], "uv": [6, 8]})
-    cubes.append({"origin": [-2.4, 1.8, -3.4], "size": [4.8, 4.4, 6.8], "uv": [8, 6]})
-    cubes.append({"origin": [-2.4, 0.6, -2.4], "size": [4.8, 6.8, 4.8], "uv": [10, 10]})
-    # 4 rotated swirl ribs around fruit equator for unmistakable organic silhouette
-    for idx, angle in enumerate([0, 45, 90, 135]):
+    # Multi-layered smooth melon sphere + 8 meridian facets + 6 sculpted spiral ridges
+    cubes.append({"origin": [-3.0, 1.0, -3.0], "size": [6.0, 6.0, 6.0], "uv": [4, 4]})
+    cubes.append({"origin": [-3.45, 1.75, -2.45], "size": [6.9, 4.5, 4.9], "uv": [6, 8]})
+    cubes.append({"origin": [-2.45, 1.75, -3.45], "size": [4.9, 4.5, 6.9], "uv": [8, 6]})
+    cubes.append({"origin": [-2.45, 0.55, -2.45], "size": [4.9, 6.9, 4.9], "uv": [10, 10]})
+    cubes.append({"origin": [-2.85, 1.35, -2.85], "size": [5.7, 5.3, 5.7], "pivot": [0, 4.0, 0], "rotation": [0, 45, 0], "uv": [6, 6]})
+    # 6 angled swirl ribs around fruit equator for unmistakable Devil Fruit silhouette
+    for idx, angle in enumerate([0, 30, 60, 90, 120, 150]):
         cubes.append({
-            "origin": [-2.8, 2.5, -2.8],
-            "size": [5.6, 3.0, 5.6],
+            "origin": [-2.95, 2.75, -2.95],
+            "size": [5.9, 2.5, 5.9],
             "pivot": [0, 4.0, 0],
-            "rotation": [12 if idx % 2 == 0 else -12, angle, 10 if idx < 2 else -10],
+            "rotation": [16 if idx % 2 == 0 else -16, angle, 12 if idx < 3 else -12],
             "uv": [4, 48]
         })
+    # Signature Gomu Gomu no Mi curled S-vine stem & tendril leaf
     stem_cubes = [
-        {"origin": [-0.55, 7.2, -0.55], "size": [1.1, 2.4, 1.1], "pivot": [0, 7.2, 0], "rotation": [0, 0, 8], "uv": [46, 4]},
-        {"origin": [-2.1, 9.2, -0.55], "size": [3.8, 1.0, 1.1], "pivot": [0, 9.7, 0], "rotation": [0, 12, -14], "uv": [46, 8]},
-        {"origin": [1.2, 8.6, -0.45], "size": [1.1, 1.4, 0.9], "pivot": [1.7, 9.3, 0], "rotation": [0, 0, 28], "uv": [48, 12]},
+        {"origin": [-0.55, 7.2, -0.55], "size": [1.1, 2.2, 1.1], "pivot": [0, 7.2, 0], "rotation": [0, 0, 8], "uv": [46, 4]},
+        {"origin": [-1.8, 9.0, -0.55], "size": [3.4, 1.0, 1.1], "pivot": [0, 9.5, 0], "rotation": [0, 14, -14], "uv": [46, 8]},
+        {"origin": [1.1, 8.3, -0.45], "size": [1.2, 1.5, 0.9], "pivot": [1.7, 9.1, 0], "rotation": [0, 0, 34], "uv": [48, 12]},
+        {"origin": [-2.5, 8.4, -0.45], "size": [1.3, 1.2, 0.9], "pivot": [-1.9, 9.0, 0], "rotation": [0, 10, -38], "uv": [48, 16]},
     ]
     return {
         "format_version": "1.12.0",
@@ -284,36 +292,33 @@ def build_gum_gum_geo():
 
 def build_straw_hat_geo():
     # Parented to armorHead (pivot [0, 24, 0]). Head box is [-4, 24, -4] size [8, 8, 8].
-    # Build a sculpted multi-segment rounded brim + sloped crown + red ribbon + hanging cord!
+    # Raised cleanly above eyes (brim sits at y=30.8..31.5) with 16-segment curved radial brim + domed crown + red ribbon knot!
     crown_cubes = [
-        # Lower crown base
-        {"origin": [-4.4, 30.2, -4.4], "size": [8.8, 2.2, 8.8], "uv": [4, 4]},
-        # Mid tapered crown
-        {"origin": [-4.0, 32.2, -4.0], "size": [8.0, 1.8, 8.0], "uv": [8, 8]},
-        # Rounded top dome
-        {"origin": [-3.2, 33.7, -3.2], "size": [6.4, 1.2, 6.4], "uv": [10, 12]},
-        # Rotated octagonal bevels so the dome reads circular from all angles
-        {"origin": [-3.6, 32.0, -3.6], "size": [7.2, 2.1, 7.2], "pivot": [0, 33.0, 0], "rotation": [0, 45, 0], "uv": [6, 6]},
-        # Iconic crimson cloth ribbon band
-        {"origin": [-4.6, 30.4, -4.6], "size": [9.2, 1.35, 9.2], "uv": [4, 34]},
-        {"origin": [-4.2, 30.45, -4.2], "size": [8.4, 1.3, 8.4], "pivot": [0, 31.0, 0], "rotation": [0, 45, 0], "uv": [8, 36]},
+        {"origin": [-4.35, 31.0, -4.35], "size": [8.7, 2.2, 8.7], "uv": [4, 4]},
+        {"origin": [-3.95, 33.0, -3.95], "size": [7.9, 1.7, 7.9], "uv": [8, 8]},
+        {"origin": [-3.1, 34.4, -3.1], "size": [6.2, 1.15, 6.2], "uv": [10, 12]},
+        {"origin": [-3.55, 32.8, -3.55], "size": [7.1, 2.0, 7.1], "pivot": [0, 33.8, 0], "rotation": [0, 45, 0], "uv": [6, 6]},
+        # Iconic crimson cloth ribbon band + rear fold knot
+        {"origin": [-4.55, 31.2, -4.55], "size": [9.1, 1.35, 9.1], "uv": [4, 34]},
+        {"origin": [-4.15, 31.25, -4.15], "size": [8.3, 1.3, 8.3], "pivot": [0, 31.8, 0], "rotation": [0, 45, 0], "uv": [8, 36]},
+        {"origin": [-1.2, 31.1, 4.1], "size": [2.4, 1.5, 0.9], "uv": [14, 38]},
     ]
-    # Curved 12-petal radial brim wrapping smoothly around the crown (gentle downward droop!)
+    # Smooth 16-segment curved radial brim + subtle stitched rim curve
     brim_cubes = []
-    for i in range(12):
-        angle = i * 30.0
+    for i in range(16):
+        angle = i * 22.5
         brim_cubes.append({
-            "origin": [-2.2, 29.8, -8.2],
-            "size": [4.4, 0.75, 4.4],
-            "pivot": [0, 30.2, 0],
-            "rotation": [10.0, angle, 0.0],
+            "origin": [-1.8, 30.7, -8.3],
+            "size": [3.6, 0.65, 4.3],
+            "pivot": [0, 31.05, 0],
+            "rotation": [9.5, angle, 0.0],
             "uv": [4, 14]
         })
-    # Chin cord hanging cleanly down behind/under the brim
+    # Chin cord hanging cleanly behind/under the brim
     cord_cubes = [
-        {"origin": [-4.5, 25.0, 1.8], "size": [0.7, 5.2, 0.7], "pivot": [-4.1, 30.0, 2.1], "rotation": [14, 0, -10], "uv": [6, 52]},
-        {"origin": [3.8, 25.0, 1.8], "size": [0.7, 5.2, 0.7], "pivot": [4.1, 30.0, 2.1], "rotation": [14, 0, 10], "uv": [10, 52]},
-        {"origin": [-3.8, 24.4, 2.8], "size": [7.6, 0.7, 0.8], "pivot": [0, 24.7, 3.2], "rotation": [28, 0, 0], "uv": [16, 54]},
+        {"origin": [-4.5, 25.4, 1.8], "size": [0.7, 5.4, 0.7], "pivot": [-4.1, 30.8, 2.1], "rotation": [14, 0, -10], "uv": [6, 52]},
+        {"origin": [3.8, 25.4, 1.8], "size": [0.7, 5.4, 0.7], "pivot": [4.1, 30.8, 2.1], "rotation": [14, 0, 10], "uv": [10, 52]},
+        {"origin": [-3.8, 24.8, 2.8], "size": [7.6, 0.7, 0.8], "pivot": [0, 25.1, 3.2], "rotation": [28, 0, 0], "uv": [16, 54]},
     ]
     return {
         "format_version": "1.12.0",
@@ -329,27 +334,30 @@ def build_straw_hat_geo():
             "bones": [
                 {"name": "bipedHead", "pivot": [0, 24, 0]},
                 {"name": "armorHead", "parent": "bipedHead", "pivot": [0, 24, 0]},
-                {"name": "hat_pivot", "parent": "armorHead", "pivot": [0, 30.5, 0], "cubes": crown_cubes + brim_cubes},
-                {"name": "hat_cord", "parent": "hat_pivot", "pivot": [0, 29.8, 2.0], "cubes": cord_cubes}
+                {"name": "hat_pivot", "parent": "armorHead", "pivot": [0, 31.2, 0], "cubes": crown_cubes + brim_cubes},
+                {"name": "hat_cord", "parent": "hat_pivot", "pivot": [0, 30.6, 2.0], "cubes": cord_cubes}
             ]
         }]
     }
 
 
 def build_rubber_attack_geo():
-    # Sculpted rounded fist + articulated knuckles + beveled fingers (layered rotated parts so silhouette is curved, not blocky!)
+    # Articulated rounded fist with 4 curled fingers, beveled palm, wrist cuff, and tucked thumb
     fist_cubes = [
-        # Wrist cuff
-        {"origin": [-2.6, -2.6, 2.0], "size": [5.2, 5.2, 4.0], "uv": [6, 6]},
-        # Rounded palm core
-        {"origin": [-3.6, -3.4, -3.2], "size": [7.2, 6.8, 6.4], "uv": [4, 4]},
-        # 45-deg bevel shell for rounded non-blocky contour
-        {"origin": [-3.0, -3.0, -2.8], "size": [6.0, 6.0, 5.6], "pivot": [0, 0, 0], "rotation": [0, 0, 45], "uv": [8, 8]},
-        # Front knuckle ridge
-        {"origin": [-3.8, -2.2, -4.6], "size": [7.6, 4.0, 2.6], "pivot": [0, 0, -3.2], "rotation": [12, 0, 0], "uv": [6, 10]},
-        # Curled thumb guard
-        {"origin": [2.2, -3.6, -2.4], "size": [2.4, 3.2, 4.2], "pivot": [3.2, -2.0, -0.5], "rotation": [10, -18, 22], "uv": [8, 14]},
+        {"origin": [-2.5, -2.5, 2.2], "size": [5.0, 5.0, 3.8], "uv": [6, 6]},
+        {"origin": [-3.5, -3.3, -3.0], "size": [7.0, 6.6, 6.0], "uv": [4, 4]},
+        {"origin": [-2.9, -2.9, -2.6], "size": [5.8, 5.8, 5.2], "pivot": [0, 0, 0], "rotation": [0, 0, 45], "uv": [8, 8]},
+        {"origin": [2.1, -3.5, -2.2], "size": [2.3, 3.0, 4.0], "pivot": [3.2, -2.0, -0.5], "rotation": [10, -18, 22], "uv": [8, 14]},
     ]
+    for i in range(4):
+        fx = -3.4 + i * 1.85
+        fist_cubes.append({
+            "origin": [fx, -2.2, -4.5],
+            "size": [1.55, 3.8, 2.4],
+            "pivot": [fx + 0.77, 0, -3.2],
+            "rotation": [14, 0, 0],
+            "uv": [6, 10]
+        })
     return {
         "format_version": "1.12.0",
         "minecraft:geometry": [{
@@ -916,6 +924,7 @@ def main():
     paint_straw_hat_armor_sheet(ASSETS / "textures/armor/straw_hat.png")
     paint_rubber_attack_sheet(ASSETS / "textures/entity/rubber_attack.png")
     paint_vfx_ring(ASSETS / "textures/misc/vfx_ring.png")
+    paint_white_tex(ASSETS / "textures/misc/white.png")
 
     (ASSETS / "geo").mkdir(parents=True, exist_ok=True)
     (ASSETS / "geo/gum_gum_fruit.geo.json").write_text(json.dumps(build_gum_gum_geo(), indent=2))

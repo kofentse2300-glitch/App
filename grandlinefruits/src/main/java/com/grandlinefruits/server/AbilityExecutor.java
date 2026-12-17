@@ -5,7 +5,6 @@ import com.grandlinefruits.ability.AttackStyle;
 import com.grandlinefruits.ability.ComboDefinition;
 import com.grandlinefruits.ability.DevilFruitAbility;
 import com.grandlinefruits.ability.GearForm;
-import com.grandlinefruits.capability.DevilFruitData;
 import com.grandlinefruits.capability.DevilFruitProvider;
 import com.grandlinefruits.entity.RubberAttackEntity;
 import com.grandlinefruits.network.NetworkHandler;
@@ -68,7 +67,8 @@ public final class AbilityExecutor {
 
             data.triggerCooldown(ability, now);
             ServerLevel level = player.serverLevel();
-            Vec3 look = player.getLookAngle().normalize();
+            Vec3 rawLook = player.getLookAngle();
+            Vec3 look = rawLook.lengthSqr() > 1.0E-5 ? rawLook.normalize() : new Vec3(0, 0, 1);
 
             // Movement impulses for Rocket / Whip / Gigant / Bajrang
             if (ability.getStyle() == AttackStyle.ROCKET) {
@@ -93,12 +93,13 @@ public final class AbilityExecutor {
                     Vec3 spread = look.add(
                             (level.random.nextDouble() - 0.5) * 0.26,
                             (level.random.nextDouble() - 0.5) * 0.20,
-                            (level.random.nextDouble() - 0.5) * 0.26).normalize();
-                    level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, spread, side, 8 + i * 2));
+                            (level.random.nextDouble() - 0.5) * 0.26);
+                    Vec3 normSpread = spread.lengthSqr() > 1.0E-5 ? spread.normalize() : look;
+                    level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, normSpread, side, 8 + i * 2, i == 0));
                 }
             } else if (ability.getStyle() == AttackStyle.BAZOOKA) {
-                level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, look, -0.75f, 14));
-                level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, look, 0.75f, 14));
+                level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, look, -0.75f, 14, true));
+                level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, look, 0.75f, 14, false));
             } else {
                 int ticks = switch (ability.getStyle()) {
                     case BAJRANG -> 26;
@@ -106,7 +107,7 @@ public final class AbilityExecutor {
                     case CULVERIN -> 16;
                     default -> 12;
                 };
-                level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, look, 0.65f, ticks));
+                level.addFreshEntity(RubberAttackEntity.fromAbility(level, player, ability, look, 0.65f, ticks, true));
             }
 
             level.playSound(null, player.blockPosition(),
@@ -128,7 +129,8 @@ public final class AbilityExecutor {
 
             ComboDefinition combo = data.advanceCombo(now);
             ServerLevel level = player.serverLevel();
-            Vec3 look = player.getLookAngle().normalize();
+            Vec3 rawLook = player.getLookAngle();
+            Vec3 look = rawLook.lengthSqr() > 1.0E-5 ? rawLook.normalize() : new Vec3(0, 0, 1);
 
             float lunge = combo.getLungeSpeed();
             if (lunge > 0.0f) {

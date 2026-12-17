@@ -6,6 +6,7 @@ import com.grandlinefruits.ability.DevilFruitAbility;
 import com.grandlinefruits.registry.ModEntities;
 import com.grandlinefruits.registry.ModSounds;
 import com.grandlinefruits.world.TerrainDestruction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -64,7 +65,8 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
     private float craterRadius = 0.0f;
     private float knockback = 1.2f;
     private boolean impactedTerrain = false;
-    private Vec3 startAnchor = Vec3.ZERO;
+    private boolean canCarveCrater = true;
+    private Vec3 startAnchor = null;
 
     public RubberAttackEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -72,7 +74,13 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
     }
 
     public static RubberAttackEntity fromAbility(Level level, Player owner, DevilFruitAbility ability, Vec3 dir, float sideOffset, int maxTicks) {
+        return fromAbility(level, owner, ability, dir, sideOffset, maxTicks, true);
+    }
+
+    public static RubberAttackEntity fromAbility(Level level, Player owner, DevilFruitAbility ability, Vec3 dir,
+                                                 float sideOffset, int maxTicks, boolean canCarveCrater) {
         RubberAttackEntity e = new RubberAttackEntity(ModEntities.RUBBER_ATTACK.get(), level);
+        e.canCarveCrater = canCarveCrater;
         e.configureCommon(owner, ability.getStyle(), dir, sideOffset, maxTicks,
                 ability.getRange(), ability.getDamage(), ability.getHitRadius(),
                 ability.getCraterRadius(), ability.getKnockback(),
@@ -82,6 +90,7 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
 
     public static RubberAttackEntity fromCombo(Level level, Player owner, ComboDefinition combo, Vec3 dir, float sideOffset) {
         RubberAttackEntity e = new RubberAttackEntity(ModEntities.RUBBER_ATTACK.get(), level);
+        e.canCarveCrater = false;
         float range = switch (combo.getForm()) {
             case NO_GEAR -> 4.8f;
             case GEAR_2 -> 6.0f;
@@ -128,29 +137,34 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
         this.hitRadius = hitRadius;
         this.craterRadius = craterRadius;
         this.knockback = knockback;
-        this.startAnchor = computeAnchor(owner, sideOffset);
+        this.startAnchor = computeAnchor(owner, sideOffset, style);
         this.setPos(startAnchor.x, startAnchor.y, startAnchor.z);
     }
 
-    private static Vec3 computeAnchor(Entity owner, float sideOffset) {
-        Vec3 forward = owner.getLookAngle().normalize();
+    private static Vec3 computeAnchor(Entity owner, float sideOffset, AttackStyle style) {
+        Vec3 look = owner.getLookAngle();
+        Vec3 forward = look.lengthSqr() > 1.0E-5 ? look.normalize() : new Vec3(0, 0, 1);
         Vec3 right = forward.cross(new Vec3(0, 1, 0));
         if (right.lengthSqr() < 1.0E-4) right = new Vec3(1, 0, 0);
         else right = right.normalize();
-        return owner.getEyePosition().add(0, -0.25, 0).add(right.scale(sideOffset * 0.42));
+        double yOff = (style == AttackStyle.WHIP) ? owner.getEyeHeight() * 0.52 : owner.getEyeHeight() - 0.25;
+        return owner.position().add(0, yOff, 0).add(right.scale(sideOffset * 0.42));
     }
 
     public Vec3 getLiveOwnerAnchor(float partialTick) {
         Entity owner = level().getEntity(entityData.get(OWNER_ENTITY_ID));
         if (owner != null) {
-            Vec3 base = owner.getPosition(partialTick).add(0, owner.getEyeHeight() - 0.28, 0);
-            Vec3 forward = owner.getLookAngle().normalize();
+            AttackStyle style = getStyle();
+            double yOff = (style == AttackStyle.WHIP) ? owner.getEyeHeight() * 0.52 : owner.getEyeHeight() - 0.28;
+            Vec3 base = owner.getPosition(partialTick).add(0, yOff, 0);
+            Vec3 look = owner.getLookAngle();
+            Vec3 forward = look.lengthSqr() > 1.0E-5 ? look.normalize() : new Vec3(0, 0, 1);
             Vec3 right = forward.cross(new Vec3(0, 1, 0));
             if (right.lengthSqr() < 1.0E-4) right = new Vec3(1, 0, 0);
             else right = right.normalize();
             return base.add(right.scale(entityData.get(SIDE_OFFSET) * 0.42));
         }
-        return startAnchor;
+        return startAnchor != null ? startAnchor : this.position();
     }
 
     @Override
@@ -174,6 +188,9 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (this.startAnchor == null) {
+            this.startAnchor = this.position();
+        }
         int maxTicks = Math.max(2, entityData.get(MAX_TICKS));
         if (this.tickCount > maxTicks) {
             if (!level().isClientSide) discard();
@@ -184,11 +201,10 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
         Vec3 dir = getDir();
         float range = entityData.get(RANGE);
         AttackStyle style = getStyle();
-        float progress = (float) this.tickCount / (float) maxTicks;
+        float progress = Mth.clamp((float) this.tickCount / (float) maxTicks, 0.0f, 1.0f);
 
         Vec3 nextPos;
         if (style == AttackStyle.BAJRANG) {
-            // Descend from the sky down onto the target zone!
             Vec3 targetCenter = anchor.add(dir.scale(Math.min(range * 0.55, 14.0)));
             double height = Mth.lerp(Math.min(1.0, progress * 1.45), 18.0, -0.5);
             nextPos = new Vec3(targetCenter.x, targetCenter.y + height, targetCenter.z);
@@ -198,15 +214,14 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
             double yOff = progress < 0.45f ? Mth.lerp(progress / 0.45f, 1.0, 6.0) : Mth.lerp((progress - 0.45f) / 0.55f, 6.0, -1.0);
             nextPos = targetCenter.add(0, yOff + arc * 0.5, 0);
         } else if (style == AttackStyle.WHIP) {
-            // Wide sweeping 180-degree rubber whip arc!
             double angle = Mth.lerp(progress, -Math.PI * 0.6, Math.PI * 0.6);
             Vec3 right = dir.cross(new Vec3(0, 1, 0));
             if (right.lengthSqr() < 1e-4) right = new Vec3(1, 0, 0);
             else right = right.normalize();
-            Vec3 sweep = dir.scale(Math.cos(angle)).add(right.scale(Math.sin(angle))).normalize();
+            Vec3 sweep = dir.scale(Math.cos(angle)).add(right.scale(Math.sin(angle)));
+            sweep = sweep.lengthSqr() > 1e-5 ? sweep.normalize() : dir;
             nextPos = anchor.add(sweep.scale(range * 0.68));
         } else if (style == AttackStyle.CULVERIN) {
-            // Elastic serpentine zig-zag python reach!
             double ext = Math.sin(Math.min(1.0, progress * 1.15) * Math.PI);
             Vec3 right = dir.cross(new Vec3(0, 1, 0));
             if (right.lengthSqr() < 1e-4) right = new Vec3(1, 0, 0);
@@ -216,7 +231,6 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
         } else if (style == AttackStyle.LIGHTNING_SPEAR) {
             nextPos = anchor.add(dir.scale(range * progress));
         } else {
-            // Snap out fast (peak at ~45%), hold briefly, snap back to shoulder!
             float ext = progress < 0.45f ? (progress / 0.45f) : (1.0f - (progress - 0.45f) / 0.55f);
             ext = (float) Math.pow(Mth.clamp(ext, 0.0f, 1.0f), 0.72);
             nextPos = anchor.add(dir.scale(range * ext));
@@ -225,8 +239,38 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
         Vec3 prevPos = position();
         this.setPos(nextPos.x, nextPos.y, nextPos.z);
 
-        if (!level().isClientSide && level() instanceof ServerLevel sl) {
+        if (level().isClientSide) {
+            spawnClientTrailParticles(nextPos, dir, progress);
+        } else if (level() instanceof ServerLevel sl) {
             performHitCheck(sl, prevPos, nextPos, progress);
+        }
+    }
+
+    private void spawnClientTrailParticles(Vec3 pos, Vec3 dir, float progress) {
+        if (this.tickCount % 2 != 0 && progress < 0.42f) return;
+        float sc = Math.min(2.2f, getScale());
+        if (hasFlame()) {
+            for (int i = 0; i < 2; i++) {
+                double ox = (random.nextDouble() - 0.5) * 0.7 * sc;
+                double oy = (random.nextDouble() - 0.5) * 0.7 * sc;
+                double oz = (random.nextDouble() - 0.5) * 0.7 * sc;
+                level().addParticle(ParticleTypes.FLAME, pos.x + ox, pos.y + oy, pos.z + oz,
+                        -dir.x * 0.08, 0.04, -dir.z * 0.08);
+            }
+        }
+        if (hasLightning()) {
+            level().addParticle(ParticleTypes.ELECTRIC_SPARK,
+                    pos.x + (random.nextDouble() - 0.5) * 1.1 * sc,
+                    pos.y + (random.nextDouble() - 0.5) * 1.1 * sc,
+                    pos.z + (random.nextDouble() - 0.5) * 1.1 * sc,
+                    0, 0.03, 0);
+        }
+        if (isNika() || getScale() >= 1.8f) {
+            level().addParticle(ParticleTypes.CLOUD,
+                    pos.x + (random.nextDouble() - 0.5) * 0.8 * sc,
+                    pos.y + (random.nextDouble() - 0.5) * 0.6 * sc,
+                    pos.z + (random.nextDouble() - 0.5) * 0.8 * sc,
+                    0, 0.02, 0);
         }
     }
 
@@ -246,7 +290,7 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
 
             Vec3 kbDir = to.subtract(from);
             if (kbDir.lengthSqr() < 1e-4) kbDir = getDir();
-            kbDir = kbDir.normalize();
+            kbDir = kbDir.lengthSqr() > 1e-5 ? kbDir.normalize() : new Vec3(0, 0, 1);
             target.push(kbDir.x * knockback, Math.max(0.28, kbDir.y * knockback + 0.35), kbDir.z * knockback);
             target.hurtMarked = true;
 
@@ -258,7 +302,7 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
             }
         }
 
-        if (!impactedTerrain && craterRadius > 0.4f) {
+        if (canCarveCrater && !impactedTerrain && craterRadius > 0.4f) {
             boolean impactMoment = switch (style) {
                 case BAJRANG, OVERHEAD_SLAM, GIGANT -> progress >= 0.62f;
                 case LIGHTNING_SPEAR -> {
@@ -296,7 +340,11 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
     }
     public int getMaxTicks() { return entityData.get(MAX_TICKS); }
     public float getScale() { return entityData.get(SCALE); }
-    public Vec3 getDir() { return new Vec3(entityData.get(DIR_X), entityData.get(DIR_Y), entityData.get(DIR_Z)); }
+    public float getSideOffset() { return entityData.get(SIDE_OFFSET); }
+    public Vec3 getDir() {
+        Vec3 raw = new Vec3(entityData.get(DIR_X), entityData.get(DIR_Y), entityData.get(DIR_Z));
+        return raw.lengthSqr() > 1.0E-5 ? raw.normalize() : new Vec3(0, 0, 1);
+    }
     public boolean hasHaki() { return entityData.get(FLAG_HAKI); }
     public boolean hasFlame() { return entityData.get(FLAG_FLAME); }
     public boolean isNika() { return entityData.get(FLAG_NIKA); }
@@ -309,6 +357,7 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
         this.hitRadius = tag.getFloat("hitRadius");
         this.craterRadius = tag.getFloat("craterRadius");
         this.knockback = tag.getFloat("knockback");
+        this.canCarveCrater = !tag.contains("canCarveCrater") || tag.getBoolean("canCarveCrater");
     }
 
     @Override
@@ -317,6 +366,7 @@ public class RubberAttackEntity extends Entity implements GeoEntity {
         tag.putFloat("hitRadius", hitRadius);
         tag.putFloat("craterRadius", craterRadius);
         tag.putFloat("knockback", knockback);
+        tag.putBoolean("canCarveCrater", canCarveCrater);
     }
 
     @Override

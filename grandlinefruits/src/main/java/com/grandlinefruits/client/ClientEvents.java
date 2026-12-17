@@ -12,7 +12,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.InputEvent;
@@ -38,7 +37,10 @@ public final class ClientEvents {
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
-        PlayerAnimationController.registerLayers();
+        event.enqueueWork(() -> {
+            PlayerAnimationController.registerLayers();
+            StrawHatItem.isHatHoldingClient = ClientFruitState::isHatIdleActive;
+        });
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -67,25 +69,26 @@ public final class ClientEvents {
 
         CinematicsManager.tick();
 
-        // Keybinds
-        boolean shift = player.isShiftKeyDown();
-        if (ModKeybinds.TRANSFORM.consumeClick()) {
-            NetworkHandler.CHANNEL.sendToServer(new TransformGearPacket(shift));
-        }
-        if (ModKeybinds.ABILITY_R.consumeClick()) {
-            NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.R.ordinal(), shift));
-        }
-        if (ModKeybinds.ABILITY_G.consumeClick()) {
-            NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.G.ordinal(), shift));
-        }
-        if (ModKeybinds.ABILITY_Z.consumeClick()) {
-            NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.Z.ordinal(), shift));
-        }
-        if (ModKeybinds.ABILITY_C.consumeClick()) {
-            NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.C.ordinal(), shift));
-        }
-        if (ModKeybinds.ABILITY_X.consumeClick()) {
-            NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.X.ordinal(), shift));
+        if (mc.getConnection() != null) {
+            boolean shift = player.isShiftKeyDown();
+            if (ModKeybinds.TRANSFORM.consumeClick()) {
+                NetworkHandler.CHANNEL.sendToServer(new TransformGearPacket(shift));
+            }
+            if (ModKeybinds.ABILITY_R.consumeClick()) {
+                NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.R.ordinal(), shift));
+            }
+            if (ModKeybinds.ABILITY_G.consumeClick()) {
+                NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.G.ordinal(), shift));
+            }
+            if (ModKeybinds.ABILITY_Z.consumeClick()) {
+                NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.Z.ordinal(), shift));
+            }
+            if (ModKeybinds.ABILITY_C.consumeClick()) {
+                NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.C.ordinal(), shift));
+            }
+            if (ModKeybinds.ABILITY_X.consumeClick()) {
+                NetworkHandler.CHANNEL.sendToServer(new UseAbilityPacket(AbilitySlot.X.ordinal(), shift));
+            }
         }
 
         // Luffy Locomotion & Iconic Straw Hat Idle
@@ -120,7 +123,7 @@ public final class ClientEvents {
         }
         PlayerAnimationController.updateLocomotion(player, targetLoco);
 
-        // Subtle restrained Gear 2 steam / Gear 5 cloud aura (never particle spam!)
+        // Restrained mobile-friendly Gear aura particles
         if (hasFruit && player.tickCount % 5 == 0) {
             GearForm form = ClientFruitState.get().getCurrentForm();
             if (form == GearForm.GEAR_2) {
@@ -129,6 +132,12 @@ public final class ClientEvents {
                         player.getY() + 0.9,
                         player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.7,
                         0, 0.04, 0);
+            } else if (form == GearForm.GEAR_5 && player.tickCount % 10 == 0) {
+                player.level().addParticle(ParticleTypes.ELECTRIC_SPARK,
+                        player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.9,
+                        player.getY() + 1.1,
+                        player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.9,
+                        0, 0.02, 0);
             }
         }
     }
@@ -136,9 +145,8 @@ public final class ClientEvents {
     @SubscribeEvent
     public void onLeftClick(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null) return;
+        if (mc.player == null || mc.screen != null || mc.getConnection() == null) return;
         if (event.isAttack() && ClientFruitState.get().hasGumGumFruit()) {
-            // Trigger form-specific left-click combo whenever bare-handed or holding Fruit/Hat
             NetworkHandler.CHANNEL.sendToServer(new ComboAttackPacket());
         }
     }
@@ -147,7 +155,7 @@ public final class ClientEvents {
     public void onRenderPlayerPost(RenderPlayerEvent.Post event) {
         var player = event.getEntity();
         Minecraft mc = Minecraft.getInstance();
-        if (player != mc.player) return;
+        if (player == null || player != mc.player) return;
 
         var data = ClientFruitState.get();
         if (!data.hasGumGumFruit()) return;
@@ -155,28 +163,19 @@ public final class ClientEvents {
         PoseStack ps = event.getPoseStack();
         float timeSec = (player.tickCount + event.getPartialTick()) / 20.0f;
         GearForm form = data.getCurrentForm();
+        boolean inCutscene = CinematicsManager.isInCutscene();
+        float cutsceneP = inCutscene ? CinematicsManager.getCutsceneProgress(event.getPartialTick()) : 0f;
 
-        // Gear 5 floating white Hagoromo cloud scarf!
-        if (form == GearForm.GEAR_5) {
-            ps.pushPose();
-            SmoothMeshRenderer.drawHagoromoCloud(ps, timeSec, 1.32f, 1.0f);
-            ps.popPose();
-        }
-
-        // Clean anime transformation rim ring during cutscene
-        if (CinematicsManager.isInCutscene()) {
-            float p = CinematicsManager.getCutsceneProgress(event.getPartialTick());
-            int col = form.getPrimaryColor();
-            int cr = (col >> 16) & 0xFF, cg = (col >> 8) & 0xFF, cb = col & 0xFF;
-            ps.pushPose();
-            SmoothMeshRenderer.drawSweepingRibbon(ps, new Vec3(0, 0.95, 0), new Vec3(0, 0, 1),
-                    1.1f + p * 0.8f, 0.28f, 20, cr, cg, cb, (int) (200 * Math.sin(p * Math.PI)));
-            ps.popPose();
-        }
+        ps.pushPose();
+        SmoothMeshRenderer.drawFormAndCutsceneAura(
+                event.getMultiBufferSource(), ps, form, timeSec, cutsceneP, inCutscene);
+        ps.popPose();
     }
 
     @SubscribeEvent
     public void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
         float pt = (float) event.getPartialTick();
         event.setYaw(event.getYaw() + CinematicsManager.getYawOffset(pt));
         event.setPitch(event.getPitch() + CinematicsManager.getPitchOffset(pt));
@@ -185,6 +184,8 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public void onComputeFov(ViewportEvent.ComputeFov event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
         double delta = CinematicsManager.getFovDelta((float) event.getPartialTick());
         if (Math.abs(delta) > 0.01) {
             event.setFOV(event.getFOV() + delta);
@@ -194,6 +195,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         CinematicsManager.restoreCamera();
+        PlayerAnimationController.clearCache();
         ClientFruitState.reset();
     }
 }

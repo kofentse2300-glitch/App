@@ -21,9 +21,12 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 public class StrawHatItem extends ArmorItem implements GeoItem {
+    public static volatile BooleanSupplier isHatHoldingClient = () -> false;
+
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("animation.straw_hat.idle");
     private static final RawAnimation HOLD_ANIM = RawAnimation.begin().thenLoop("animation.straw_hat.hat_hold");
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -44,6 +47,7 @@ public class StrawHatItem extends ArmorItem implements GeoItem {
     }
 
     public static boolean isWearing(Player player) {
+        if (player == null) return false;
         ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
         return head.getItem() instanceof StrawHatItem;
     }
@@ -51,7 +55,7 @@ public class StrawHatItem extends ArmorItem implements GeoItem {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "hat_idle", 4, state -> {
-            if (ClientRendererHooks.isLocalOrHatHolding(state)) {
+            if (isHatHoldingClient.getAsBoolean()) {
                 return state.setAndContinue(HOLD_ANIM);
             }
             return state.setAndContinue(IDLE_ANIM);

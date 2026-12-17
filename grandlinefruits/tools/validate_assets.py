@@ -25,9 +25,9 @@ for path in ROOT.rglob("*.json"):
 # Validate PNGs
 for png in ["textures/item/gum_gum_fruit.png", "textures/entity/gum_gum_fruit_3d.png",
             "textures/item/straw_hat.png", "textures/armor/straw_hat.png",
-            "textures/entity/rubber_attack.png", "textures/misc/vfx_ring.png"]:
+            "textures/entity/rubber_attack.png", "textures/misc/vfx_ring.png", "textures/misc/white.png"]:
     p = ASSETS / png
-    if not p.exists() or p.stat().st_size < 100 or not p.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+    if not p.exists() or p.stat().st_size < 40 or not p.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
         errors.append(f"Invalid or missing PNG: {p}")
 
 # Validate OGG sounds

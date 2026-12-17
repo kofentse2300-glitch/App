@@ -7,10 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 
 public final class CinematicsManager {
+    private static CameraType savedCameraType = null;
+    private static GearForm cutsceneForm = GearForm.NO_GEAR;
     private static int cutsceneTicksLeft = 0;
     private static int cutsceneTotalTicks = 1;
-    private static GearForm cutsceneForm = GearForm.NO_GEAR;
-    private static CameraType savedCameraType = null;
 
     private static CameraProfile activeProfile = CameraProfile.NONE;
     private static int profileTicksLeft = 0;
@@ -19,8 +19,9 @@ public final class CinematicsManager {
 
     public static void startCutscene(GearForm form) {
         Minecraft mc = Minecraft.getInstance();
-        cutsceneForm = form;
-        cutsceneTotalTicks = Math.max(10, form.getCutsceneTicks());
+        if (mc == null || mc.options == null) return;
+        cutsceneForm = form != null ? form : GearForm.NO_GEAR;
+        cutsceneTotalTicks = Math.max(10, cutsceneForm.getCutsceneTicks());
         cutsceneTicksLeft = cutsceneTotalTicks;
         if (savedCameraType == null) {
             savedCameraType = mc.options.getCameraType();
@@ -33,7 +34,7 @@ public final class CinematicsManager {
     public static void startAttackCamera(CameraProfile profile) {
         if (profile == null || profile == CameraProfile.NONE) return;
         activeProfile = profile;
-        profileTicksLeft = profile.getDurationTicks();
+        profileTicksLeft = Math.max(1, profile.getDurationTicks());
     }
 
     public static void tick() {
@@ -52,18 +53,23 @@ public final class CinematicsManager {
     }
 
     public static void restoreCamera() {
-        if (savedCameraType != null) {
-            Minecraft.getInstance().options.setCameraType(savedCameraType);
-            savedCameraType = null;
+        Minecraft mc = Minecraft.getInstance();
+        if (savedCameraType != null && mc != null && mc.options != null) {
+            mc.options.setCameraType(savedCameraType);
         }
+        savedCameraType = null;
         cutsceneTicksLeft = 0;
+        activeProfile = CameraProfile.NONE;
+        profileTicksLeft = 0;
     }
 
     public static boolean isInCutscene() { return cutsceneTicksLeft > 0; }
     public static GearForm getCutsceneForm() { return cutsceneForm; }
+
     public static float getCutsceneProgress(float partialTick) {
         if (cutsceneTicksLeft <= 0) return 1.0f;
-        return 1.0f - (cutsceneTicksLeft - partialTick) / (float) cutsceneTotalTicks;
+        float denom = (float) Math.max(1, cutsceneTotalTicks);
+        return Mth.clamp(1.0f - (cutsceneTicksLeft - partialTick) / denom, 0.0f, 1.0f);
     }
 
     public static float getYawOffset(float partialTick) {
@@ -72,7 +78,7 @@ public final class CinematicsManager {
             return Mth.sin(p * Mth.PI) * 26.0f;
         }
         if (profileTicksLeft > 0) {
-            float p = (profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks());
+            float p = Mth.clamp((profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks()), 0f, 1f);
             if (activeProfile == CameraProfile.CULVERIN_WHIP) {
                 return Mth.sin(p * Mth.PI * 2.0f) * 4.5f;
             }
@@ -88,7 +94,7 @@ public final class CinematicsManager {
             return -6.0f * Mth.sin(p * Mth.PI);
         }
         if (profileTicksLeft > 0) {
-            float p = (profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks());
+            float p = Mth.clamp((profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks()), 0f, 1f);
             return switch (activeProfile) {
                 case BAJRANG_SKY -> -14.0f * Mth.sin(p * Mth.PI);
                 case OVERHEAD_AXE -> -8.0f * Mth.sin(p * Mth.PI);
@@ -100,7 +106,7 @@ public final class CinematicsManager {
 
     public static float getRollOffset(float partialTick) {
         if (profileTicksLeft > 0) {
-            float p = (profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks());
+            float p = Mth.clamp((profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks()), 0f, 1f);
             return (float) (Math.sin((profileTicksLeft - partialTick) * 4.3) * activeProfile.getShakeIntensity() * 1.8 * p);
         }
         return 0.0f;
@@ -112,7 +118,7 @@ public final class CinematicsManager {
             return -10.0 * Math.sin(p * Math.PI);
         }
         if (profileTicksLeft > 0) {
-            float p = (profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks());
+            float p = Mth.clamp((profileTicksLeft - partialTick) / (float) Math.max(1, activeProfile.getDurationTicks()), 0f, 1f);
             return activeProfile.getFovDelta() * Math.sin(p * Math.PI);
         }
         return 0.0;
