@@ -12,8 +12,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class MiraculousDataTest {
     @Test
-    void allEightMiraculousesHaveUniqueIdsAbilitiesPhrasesAndAnims() {
+    void allEightMiraculousesHaveUniqueIdsAbilitiesPhrasesAnd88Anims() {
         assertEquals(8, MiraculousType.values().length);
+        assertEquals(48, MiraculousType.CUTSCENE_TICKS);
         Set<String> ids = new HashSet<>();
         Set<String> abilities = new HashSet<>();
         Set<String> phrases = new HashSet<>();
@@ -26,9 +27,11 @@ public class MiraculousDataTest {
             assertTrue(abilities.add(t.getAbilityRName()), "Duplicate R " + t.getAbilityRName());
             assertTrue(abilities.add(t.getAbilityZName()), "Duplicate Z " + t.getAbilityZName());
             assertTrue(abilities.add(t.getAbilityGName()), "Duplicate G " + t.getAbilityGName());
+
             assertTrue(anims.add(t.getTransformAnim()));
             assertTrue(anims.add(t.getRunAnim()));
             assertTrue(anims.add(t.getAirAnim()));
+            assertTrue(anims.add(t.getFlipAnim()));
             assertTrue(anims.add(t.getAbilityAnim('r')));
             assertTrue(anims.add(t.getAbilityAnim('z')));
             assertTrue(anims.add(t.getAbilityAnim('g')));
@@ -37,10 +40,13 @@ public class MiraculousDataTest {
                 assertTrue(anims.add(t.getComboAnim(i)));
                 assertTrue(comboNames.add(t.getComboStepNames().get(i - 1)));
             }
-            assertTrue(t.getCooldownRTicks() > 0 && t.getCooldownZTicks() > 0 && t.getCooldownGTicks() > 0);
+            assertTrue(t.getCooldownRTicks() > 0 && t.getCooldownRTicks() <= 20, "Snappy R cooldown: " + t.getId());
+            assertTrue(t.getCooldownZTicks() > 0 && t.getCooldownZTicks() <= 60, "Snappy Z cooldown: " + t.getId());
+            assertTrue(t.getCooldownGTicks() > 0 && t.getCooldownGTicks() <= 140, "Snappy G cooldown: " + t.getId());
+            assertTrue(t.getStepHeightBonus() >= 0.5, "Step height bonus: " + t.getId());
         }
         assertEquals(24, abilities.size());
-        assertEquals(80, anims.size());
+        assertEquals(88, anims.size());
         assertEquals(32, comboNames.size());
     }
 

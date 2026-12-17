@@ -3,7 +3,9 @@ package com.miraculousmod.client.vfx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.miraculousmod.client.ClientState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
@@ -22,7 +24,8 @@ public final class MiraculousVfxRenderer {
 
     public static void renderAll(PoseStack ps, float partialTick) {
         List<VfxInstance> list = ClientVfxManager.all();
-        if (list.isEmpty()) return;
+        boolean hasSwing = ClientState.swingActive;
+        if (list.isEmpty() && !hasSwing) return;
 
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
@@ -32,6 +35,9 @@ public final class MiraculousVfxRenderer {
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
 
+        if (hasSwing && mc.player != null) {
+            renderActiveSwingTether(vc, ps, mc.player, partialTick);
+        }
         for (VfxInstance v : list) {
             float t = Mth.clamp((v.age + partialTick) / v.maxTicks, 0f, 1f);
             float alpha = (t < 0.15f) ? (t / 0.15f) : (1.0f - (t - 0.15f) / 0.85f);
@@ -41,6 +47,29 @@ public final class MiraculousVfxRenderer {
 
         ps.popPose();
         buf.endBatch(RenderType.lightning());
+    }
+
+    private static void renderActiveSwingTether(VertexConsumer vc, PoseStack ps, LocalPlayer player, float pt) {
+        Vec3 anchor = ClientState.swingAnchor;
+        if (anchor == null) return;
+        double px = Mth.lerp(pt, player.xo, player.getX());
+        double py = Mth.lerp(pt, player.yo, player.getY()) + 1.24;
+        double pz = Mth.lerp(pt, player.zo, player.getZ());
+        float yawRad = (float) Math.toRadians(Mth.lerp(pt, player.yRotO, player.getYRot()));
+        double handX = px - Math.cos(yawRad) * 0.34;
+        double handZ = pz - Math.sin(yawRad) * 0.34;
+        int outerCol = ClientState.swingIsBee ? 0xFFE65C : 0xFF1E4D;
+        Matrix4f m = ps.last().pose();
+        drawBeam(vc, m, handX, py, handZ, anchor.x, anchor.y, anchor.z, 0.088f, outerCol, 0.78f);
+        drawBeam(vc, m, handX, py, handZ, anchor.x, anchor.y, anchor.z, 0.032f, 0xFFFFFF, 0.98f);
+        ps.pushPose();
+        ps.translate(anchor.x, anchor.y, anchor.z);
+        float spin = (player.tickCount + pt) * 28f;
+        ps.mulPose(Axis.YP.rotationDegrees(spin));
+        ps.mulPose(Axis.XP.rotationDegrees(62f));
+        drawRing(vc, ps.last().pose(), 16, 0.16f, 0.44f, outerCol, 0.94f);
+        drawRing(vc, ps.last().pose(), 12, 0.0f, 0.19f, 0xFFFFFF, 0.96f);
+        ps.popPose();
     }
 
     private static void renderOne(VertexConsumer vc, PoseStack ps, VfxInstance v, float t, float alpha) {
@@ -101,14 +130,19 @@ public final class MiraculousVfxRenderer {
                 drawGeodesicDome(vc, ps.last().pose(), r, v.c1, v.c2, a);
             }
             case HEX_COCOON -> {
-                float r = v.scale * 0.65f;
-                float a = (t < 0.92f ? 0.72f : ((1f - t) / 0.08f) * 0.72f);
-                ps.translate(0, v.scale * 0.7f, 0);
-                ps.mulPose(Axis.YP.rotationDegrees(t * 260f));
-                drawGeodesicDome(vc, ps.last().pose(), r, v.c1, v.c2, a);
-                ps.mulPose(Axis.XP.rotationDegrees(180f));
-                drawGeodesicDome(vc, ps.last().pose(), r, v.c1, v.c2, a * 0.8f);
-                drawRing(vc, ps.last().pose(), 6, r * 1.05f, r * 1.24f, 0xFFFFFF, a * 0.85f);
+                float r = v.scale * 0.68f;
+                float a = (t < 0.90f ? 0.80f : ((1f - t) / 0.10f) * 0.80f);
+                ps.translate(0, v.scale * 0.68f, 0);
+                float spin = t * 420f;
+                for (int i = -1; i <= 1; i++) {
+                    ps.pushPose();
+                    ps.translate(0, i * v.scale * 0.42f, 0);
+                    ps.mulPose(Axis.YP.rotationDegrees(spin * (i == 0 ? -1.2f : 1.0f)));
+                    ps.mulPose(Axis.XP.rotationDegrees(i * 18f));
+                    drawRing(vc, ps.last().pose(), 6, r * 0.90f, r * 1.08f, v.c1, a);
+                    drawRing(vc, ps.last().pose(), 6, r * 0.96f, r * 1.02f, 0xFFFFFF, a);
+                    ps.popPose();
+                }
             }
             case TETHER_LINE -> {
                 ps.popPose();

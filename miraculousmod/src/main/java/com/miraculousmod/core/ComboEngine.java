@@ -1,20 +1,20 @@
 package com.miraculousmod.core;
 
 /**
- * Pure-Java continuous combo chain & combo cooldown state machine.
- * Players chain 4-hit Right-Click combos, weave R/Z/G skills to keep the combo continuous
- * and trim cooldowns, and enter a crisp combo cooldown after a 4th-hit Finisher or stamina cap.
+ * Pure-Java snappy continuous combo chain & combo cooldown state machine.
+ * Players chain fast 4-hit Right-Click combos, weave R/Z/G skills to keep the combo
+ * looping seamlessly and shave off cooldowns, with a super-short finisher recovery.
  */
 public final class ComboEngine {
     public static final int STEPS_PER_CHAIN = 4;
-    public static final int DECAY_WINDOW_TICKS = 48;       // 2.4s between swings
-    public static final int SKILL_DECAY_WINDOW_TICKS = 68; // 3.4s after weaving an ability
-    public static final int BASE_COMBO_COOLDOWN_TICKS = 44; // 2.2s finisher recovery
-    public static final int MIN_COMBO_COOLDOWN_TICKS = 22;  // 1.1s rewarded by skill weaving
-    public static final int MAX_CONTINUOUS_STAMINA = 12;
+    public static final int DECAY_WINDOW_TICKS = 64;       // 3.2s generous window between swings
+    public static final int SKILL_DECAY_WINDOW_TICKS = 84; // 4.2s after weaving an ability
+    public static final int BASE_COMBO_COOLDOWN_TICKS = 10; // 0.5s crisp finisher recovery (down from 44)
+    public static final int MIN_COMBO_COOLDOWN_TICKS = 4;   // 0.2s when weaving skills (down from 22)
+    public static final int MAX_CONTINUOUS_STAMINA = 24;
 
-    private static final int[] STEP_LOCK_TICKS = { 6, 6, 7, 10 };
-    private static final float[] STEP_DAMAGE_MULT = { 1.00f, 1.14f, 1.30f, 1.68f };
+    private static final int[] STEP_LOCK_TICKS = { 3, 3, 4, 5 };
+    private static final float[] STEP_DAMAGE_MULT = { 1.00f, 1.15f, 1.32f, 1.72f };
 
     public enum Status { EXECUTED, ON_COOLDOWN, SWING_BUSY }
 
@@ -41,10 +41,9 @@ public final class ComboEngine {
             if (comboCooldownTicks == 0) {
                 staminaUsed = 0;
                 wovenSkills = 0;
-                // Keep chain alive briefly after combo cooldown finishes so skilled players can stay continuous!
-                if (chainCount > 0 && decayTicks < 34) {
-                    decayTicks = 34;
-                    decayMaxTicks = 34;
+                if (chainCount > 0 && decayTicks < 46) {
+                    decayTicks = 46;
+                    decayMaxTicks = 46;
                 }
             }
         }
@@ -69,24 +68,22 @@ public final class ComboEngine {
         int executedZeroBased = stepIndex;
         int stepNumber = executedZeroBased + 1;
         boolean finisher = (stepNumber == STEPS_PER_CHAIN);
-
         chainCount++;
         staminaUsed++;
         swingLockTicks = STEP_LOCK_TICKS[executedZeroBased];
         decayTicks = DECAY_WINDOW_TICKS;
         decayMaxTicks = DECAY_WINDOW_TICKS;
 
-        float chainBonus = Math.min(0.60f, (chainCount - 1) * 0.03f);
+        float chainBonus = Math.min(0.65f, (chainCount - 1) * 0.03f);
         float mult = STEP_DAMAGE_MULT[executedZeroBased] * (1.0f + chainBonus);
 
         boolean triggeredCd = false;
         if (finisher || staminaUsed >= MAX_CONTINUOUS_STAMINA) {
             stepIndex = 0;
-            int cd = Math.max(MIN_COMBO_COOLDOWN_TICKS, BASE_COMBO_COOLDOWN_TICKS - wovenSkills * 6);
+            int cd = Math.max(MIN_COMBO_COOLDOWN_TICKS, BASE_COMBO_COOLDOWN_TICKS - wovenSkills * 2);
             comboCooldownTicks = cd;
             comboCooldownMaxTicks = cd;
-            // Ensure decay doesn't wipe the combo counter during the mandatory cooldown itself
-            decayTicks = Math.max(decayTicks, cd + 32);
+            decayTicks = Math.max(decayTicks, cd + 44);
             decayMaxTicks = decayTicks;
             triggeredCd = true;
         } else {
@@ -95,31 +92,23 @@ public final class ComboEngine {
         return new SwingOutcome(Status.EXECUTED, stepNumber, finisher, chainCount, mult, triggeredCd);
     }
 
-    /**
-     * Called when the player casts R, Z, or G. Extends the continuous combo chain,
-     * lets the player keep climbing ranks, and shaves ticks off an active combo cooldown.
-     */
     public void weaveSkill(boolean heavyUltimate) {
         chainCount++;
-        wovenSkills = Math.min(4, wovenSkills + 1);
+        wovenSkills = Math.min(3, wovenSkills + 1);
         swingLockTicks = 0;
         decayTicks = Math.max(decayTicks, SKILL_DECAY_WINDOW_TICKS + (heavyUltimate ? 20 : 0));
         decayMaxTicks = decayTicks;
         if (comboCooldownTicks > 0) {
-            int shave = heavyUltimate ? 16 : 8;
+            int shave = heavyUltimate ? 8 : 4;
             comboCooldownTicks = Math.max(0, comboCooldownTicks - shave);
             if (comboCooldownTicks == 0) {
-                staminaUsed = Math.max(0, staminaUsed - 4);
+                staminaUsed = Math.max(0, staminaUsed - 6);
             }
-        } else {
-            // Weaving resets step index from 3 -> 0 so you can loop combos continuously before stamina cap
-            if (stepIndex >= STEPS_PER_CHAIN - 1 && staminaUsed < MAX_CONTINUOUS_STAMINA - 2) {
-                stepIndex = 0;
-            }
+        } else if (stepIndex >= STEPS_PER_CHAIN - 1 && staminaUsed < MAX_CONTINUOUS_STAMINA - 2) {
+            stepIndex = 0;
         }
     }
 
-    /** Called on a direct Left-Click melee hit to reward aggressive combo uptime. */
     public void registerDirectHit() {
         chainCount++;
         decayTicks = Math.max(decayTicks, DECAY_WINDOW_TICKS);

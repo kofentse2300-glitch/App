@@ -7,8 +7,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ComboEngineTest {
     @Test
-    void fourHitChainTriggersComboCooldownAndPreservesRankDuringWindow() {
+    void fourHitChainTriggersShortComboCooldownAndPreservesRank() {
         ComboEngine engine = new ComboEngine();
+        assertTrue(ComboEngine.BASE_COMBO_COOLDOWN_TICKS <= 12, "Combo cooldown should stay snappy");
+        assertTrue(ComboEngine.MIN_COMBO_COOLDOWN_TICKS <= 5, "Woven combo cooldown should stay snappy");
+
         for (int expected = 1; expected <= 4; expected++) {
             var out = engine.trySwing();
             assertEquals(ComboEngine.Status.EXECUTED, out.status(), "Step " + expected + " should execute");
@@ -17,21 +20,17 @@ public class ComboEngineTest {
             assertEquals(expected, out.chainCount());
             if (expected < 4) {
                 assertFalse(out.triggeredCooldown());
-                // Immediate swing next tick should be busy
                 assertEquals(ComboEngine.Status.SWING_BUSY, engine.trySwing().status());
-                for (int t = 0; t < 8; t++) engine.tick();
+                for (int t = 0; t < 5; t++) engine.tick();
             } else {
                 assertTrue(out.triggeredCooldown());
                 assertEquals(ComboEngine.BASE_COMBO_COOLDOWN_TICKS, engine.getComboCooldownTicks());
             }
         }
         assertEquals(ComboEngine.Status.ON_COOLDOWN, engine.trySwing().status());
-
-        // Tick through cooldown: chain counter stays alive for immediate continuation
         for (int t = 0; t < ComboEngine.BASE_COMBO_COOLDOWN_TICKS; t++) engine.tick();
         assertEquals(0, engine.getComboCooldownTicks());
         assertEquals(4, engine.getChainCount());
-
         var next = engine.trySwing();
         assertEquals(ComboEngine.Status.EXECUTED, next.status());
         assertEquals(5, next.chainCount());
@@ -43,19 +42,18 @@ public class ComboEngineTest {
         ComboEngine engine = new ComboEngine();
         for (int i = 0; i < 3; i++) {
             assertEquals(ComboEngine.Status.EXECUTED, engine.trySwing().status());
-            for (int t = 0; t < 8; t++) engine.tick();
+            for (int t = 0; t < 5; t++) engine.tick();
         }
-        // Weave a skill before finisher -> resets step back to 1 for continuous combo loop!
         engine.weaveSkill(false);
         assertEquals(4, engine.getChainCount());
         assertEquals(1, engine.getNextStep());
         assertEquals(0, engine.getComboCooldownTicks());
 
-        // Finish a chain after weaving -> shorter combo cooldown
         for (int i = 0; i < 4; i++) {
             assertEquals(ComboEngine.Status.EXECUTED, engine.trySwing().status());
-            for (int t = 0; t < 8; t++) engine.tick();
+            if (i < 3) for (int t = 0; t < 5; t++) engine.tick();
         }
+        assertTrue(engine.getComboCooldownTicks() > 0);
         assertTrue(engine.getComboCooldownTicks() < ComboEngine.BASE_COMBO_COOLDOWN_TICKS);
         int cdBefore = engine.getComboCooldownTicks();
         engine.weaveSkill(true);

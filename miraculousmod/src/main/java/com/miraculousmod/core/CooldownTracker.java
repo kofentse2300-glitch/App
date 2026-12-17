@@ -2,7 +2,7 @@ package com.miraculousmod.core;
 
 public final class CooldownTracker {
     private final int[] remaining = new int[3];
-    private final int[] max = new int[] { 40, 120, 360 };
+    private final int[] max = new int[] { 10, 36, 100 };
 
     public void tick() {
         for (int i = 0; i < 3; i++) {

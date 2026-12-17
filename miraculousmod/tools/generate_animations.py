@@ -662,6 +662,202 @@ def make_all():
         (0.56, "inout", {"body": ([28, -22, 0], [0, 0.8, 0]), "rightArm": [-146, -24, 34], "leftArm": [-76, 32, -16], "rightLeg": [-42, 0, 12], "leftLeg": [32, 0, -10]}),
     ])
 
+
+    # =========================================================================
+    # OVERHAULED 2.4s (48t) HIGH-MOTION 0.05s-BAKED TRANSFORMATION CUTSCENES
+    # =========================================================================
+    add("transform_ladybug", 2.4, False, [
+        (0.00, "linear", {}),
+        # Snap tap on right earring with sassy head tilt & coiled knee dip
+        (0.28, "snap", {"body": ([8, -18, -8], [0, -2.2, 0]), "head": [8, -22, -14], "rightArm": [-128, -36, -14], "leftArm": [22, 16, -38], "rightLeg": [-16, 0, 10], "leftLeg": [14, 0, -8]}),
+        (0.46, "in",   {"body": ([18, -32, -10], [0, -3.5, 0]), "torso": [10, -14, -6], "rightArm": [-134, -40, -12], "leftArm": [30, 18, -44], "rightLeg": [-28, 0, 12], "leftLeg": [22, 0, -10]}),
+        # Explosive soaring double-spin suit reveal!
+        (0.95, "out",  {"body": ([-18, 340, 12], [0, 9.5, 0]), "torso": [-12, 18, 6], "rightArm": [-28, 0, 98], "leftArm": [-28, 0, -98], "rightLeg": [-58, 0, 16], "leftLeg": [38, 0, -14]}),
+        (1.38, "in",   {"body": ([10, 720, -6], [0, 5.2, 0]), "rightArm": [-116, 48, -18], "leftArm": [-116, -48, 18], "rightLeg": [-32, 0, 10], "leftLeg": [24, 0, -10], "head": [-12, 0, 0]}),
+        # Iconic twin-hand mask wipe flash across eyes (Beat 3 close-up!)
+        (1.68, "snap", {"body": ([4, 720, 0], [0, 0.5, 0]), "torso": [-10, 0, 0], "rightArm": [-106, -64, 42], "leftArm": [-106, 64, -42], "head": [-4, 0, 0], "rightLeg": [-14, 0, 8], "leftLeg": [12, 0, -8]}),
+        # Explosive landing squat -> bouncing hip-pop hero salute!
+        (1.96, "back", {"body": ([6, 702, -8], [0, -1.6, 0]), "torso": [-10, 24, 8], "head": [4, -18, 10], "rightArm": [-156, 12, 34], "leftArm": [28, 42, -52], "rightLeg": [-28, -14, 14], "leftLeg": [22, 12, -10]}),
+        (2.40, "inout", {"body": [0, 720, 0]}),
+    ], step=0.05)
+
+    add("transform_cat", 2.4, False, [
+        (0.00, "linear", {}),
+        # Dramatic punch-out showing the Cat Ring
+        (0.30, "snap", {"body": ([12, -28, 6], [0, -2.5, 0]), "torso": [8, -28, 0], "rightArm": [-112, 22, 14], "leftArm": [28, 0, -34], "head": [8, 22, -10], "rightLeg": [-20, 0, 12], "leftLeg": [18, 0, -10]}),
+        # Coiled panther spring & twin-claw X-slash across face
+        (0.55, "in",   {"body": ([28, 18, 0], [0, -4.5, 0]), "rightArm": [-96, 62, -26], "leftArm": [-96, -62, 26], "rightLeg": [-42, 0, 16], "leftLeg": [28, 0, -14]}),
+        (1.02, "out",  {"body": ([22, -360, -14], [0, 8.8, 0]), "rightArm": [-52, -78, 86], "leftArm": [-52, 78, -86], "rightLeg": [-64, 0, 22], "leftLeg": [44, 0, -20]}),
+        # Corkscrew slam landing into iconic low feral crouch
+        (1.48, "snap", {"body": ([44, -720, 0], [0, -5.2, 0]), "torso": [18, 0, 0], "rightArm": [-28, 0, 62], "leftArm": [-28, 0, -62], "rightLeg": [-62, 0, 22], "leftLeg": [-38, 0, -22], "head": [-28, 0, 0]}),
+        # Slick mask-claw wipe & arched feral grin salute
+        (1.74, "snap", {"body": ([20, -720, 6], [0, -2.4, 0]), "rightArm": [-112, -52, 34], "leftArm": [-74, 48, -28], "head": [-14, 16, 10]}),
+        (2.04, "back", {"body": ([16, -700, 6], [0, -1.5, 0]), "torso": [12, -28, 0], "rightArm": [-134, -22, 42], "leftArm": [-52, 38, -32], "rightLeg": [-28, 0, 14], "leftLeg": [24, 0, -14], "head": [-10, 22, 10]}),
+        (2.40, "inout", {"body": [0, -720, 0]}),
+    ], step=0.05)
+
+    add("transform_fox", 2.4, False, [
+        (0.00, "linear", {}),
+        # Touch fox-tail pendant & whip turn
+        (0.32, "snap", {"body": ([6, 22, 8], [0, -1.8, 0]), "rightArm": [-108, 36, -24], "leftArm": [-108, -36, 24], "head": [10, 14, -8]}),
+        (0.56, "in",   {"body": ([-10, 48, -10], [0, -3.2, 0]), "rightArm": [36, 0, 48], "leftArm": [-36, 0, -48], "rightLeg": [-32, 0, 14], "leftLeg": [26, 0, -12]}),
+        # High acrobatic aerial back-twist & pounce spin!
+        (1.06, "out",  {"body": ([-36, 360, 18], [0, 10.2, 0]), "rightArm": [-148, 22, 62], "leftArm": [32, -20, -68], "rightLeg": [-68, 0, 18], "leftLeg": [54, 0, -18]}),
+        (1.48, "in",   {"body": ([14, 720, -8], [0, 3.8, 0]), "rightArm": [-96, 42, 24], "leftArm": [-96, -42, -24]}),
+        # Flute-to-lips mask wipe flourish!
+        (1.74, "snap", {"body": ([4, 720, 0], [0, 0.0, 0]), "rightArm": [-104, -56, 38], "leftArm": [-104, 56, -38], "head": [-6, -12, 8]}),
+        # Iconic Rena Rouge cheeky fox-pounce landing pose!
+        (2.02, "back", {"body": ([22, 698, -6], [0, -2.6, 0]), "torso": [12, 26, 0], "rightArm": [-118, 44, -22], "leftArm": [-112, -32, 34], "rightLeg": [-42, -16, 16], "leftLeg": [32, 14, -14], "head": [-14, -20, 10]}),
+        (2.40, "inout", {"body": [0, 720, 0]}),
+    ], step=0.05)
+
+    add("transform_turtle", 2.4, False, [
+        (0.00, "linear", {}),
+        # Slam fist against Turtle Bracelet!
+        (0.30, "snap", {"body": ([14, 24, 0], [0, -2.6, 0]), "rightArm": [-92, 54, -22], "leftArm": [-88, -42, 26], "head": [12, -16, 0], "rightLeg": [-22, 0, 14], "leftLeg": [20, 0, -14]}),
+        (0.56, "in",   {"body": ([24, -18, 0], [0, -4.0, 0]), "rightArm": [42, 0, 52], "leftArm": [42, 0, -52], "rightLeg": [-38, 0, 18], "leftLeg": [-38, 0, -18]}),
+        # Powerful heavy spinning shell-tuck leap!
+        (1.06, "out",  {"body": ([180, 180, 0], [0, 8.2, 0]), "rightArm": [-82, 48, 0], "leftArm": [-82, -48, 0], "rightLeg": [-78, 0, 14], "leftLeg": [-78, 0, -14]}),
+        (1.48, "snap", {"body": ([360, 360, 0], [0, -4.5, 0]), "rightArm": [-28, -42, 58], "leftArm": [-28, 42, -58], "rightLeg": [-48, 0, 22], "leftLeg": [32, 0, -22], "head": [-20, 0, 0]}),
+        # Visor snap & pull shield tight
+        (1.74, "snap", {"body": ([360, 360, 0], [0, -1.5, 0]), "rightArm": [-108, -48, 32], "leftArm": [-96, 48, -28], "head": [-4, 0, 0]}),
+        # Rock-solid heroic buckler-brace stance!
+        (2.04, "back", {"body": ([368, 340, -4], [0, -2.2, 0]), "torso": [8, 28, 0], "rightArm": [-94, 18, 18], "leftArm": [-124, -24, -36], "rightLeg": [-34, -12, 18], "leftLeg": [28, 12, -16], "head": [-6, -22, 4]}),
+        (2.40, "inout", {"body": [360, 360, 0]}),
+    ], step=0.05)
+
+    add("transform_bee", 2.4, False, [
+        (0.00, "linear", {}),
+        # Dramatic hair-flip & snap Bee Comb into bun!
+        (0.30, "snap", {"body": ([-8, -22, 8], [0, -1.2, 0]), "rightArm": [-158, 16, 18], "leftArm": [26, 28, -46], "head": [-14, -18, -12]}),
+        (0.54, "in",   {"body": ([12, -38, -8], [0, -2.8, 0]), "rightArm": [-148, 24, 28], "leftArm": [34, 22, -52]}),
+        # Blinding spinning-top pirouette rocket upward!
+        (1.02, "out",  {"body": ([0, 540, 12], [0, 10.0, 0]), "rightArm": [-168, 0, 22], "leftArm": [-28, 0, -88], "rightLeg": [-52, 0, 18], "leftLeg": [12, 0, -8]}),
+        (1.42, "in",   {"body": ([8, 720, -6], [0, 4.8, 0]), "rightArm": [-92, 0, 92], "leftArm": [-92, 0, -92]}),
+        # Royal two-finger mask sweep
+        (1.70, "snap", {"body": ([0, 720, 0], [0, 0.4, 0]), "rightArm": [-108, -62, 40], "leftArm": [-108, 62, -40], "head": [-8, 0, 0]}),
+        # Haughty royal stinger-point landing pose!
+        (2.02, "back", {"body": ([-6, 704, -6], [0, -1.0, 0]), "torso": [-8, 24, 6], "rightArm": [-146, 16, 36], "leftArm": [22, 48, -56], "rightLeg": [-20, -14, 10], "leftLeg": [26, 12, -12], "head": [-6, -18, 8]}),
+        (2.40, "inout", {"body": [0, 720, 0]}),
+    ], step=0.05)
+
+    add("transform_butterfly", 2.4, False, [
+        (0.00, "linear", {}),
+        # Press open palm solemnly to Butterfly Brooch
+        (0.34, "inout", {"body": ([4, 16, 0], [0, -1.0, 0]), "rightArm": [-96, 48, -22], "leftArm": [18, -12, -26], "head": [12, -10, 0]}),
+        # Fling arms wide — sweeping dark-wings levitation rise!
+        (0.66, "snap", {"body": ([-12, -18, 0], [0, 2.5, 0]), "rightArm": [-72, -38, 96], "leftArm": [-72, 38, -96], "head": [-18, 0, 0]}),
+        (1.18, "inout", {"body": ([-18, 360, 0], [0, 9.6, 0]), "rightArm": [-112, -22, 108], "leftArm": [-112, 22, -108], "rightLeg": [-14, 0, 8], "leftLeg": [14, 0, -8]}),
+        # Silver visor shroud swipe
+        (1.66, "snap", {"body": ([0, 360, 0], [0, 2.0, 0]), "rightArm": [-114, 58, -18], "leftArm": [-114, -58, 18], "head": [10, 0, 0]}),
+        # Imperious cane-raise commanding silhouette!
+        (2.02, "back", {"body": ([-6, 344, 0], [0, 0.0, 0]), "torso": [-8, 22, 0], "rightArm": [-162, 12, 24], "leftArm": [26, 22, -48], "rightLeg": [-16, 0, 10], "leftLeg": [18, 0, -10], "head": [-8, -16, 6]}),
+        (2.40, "inout", {"body": [0, 360, 0]}),
+    ], step=0.05)
+
+    add("transform_peacock", 2.4, False, [
+        (0.00, "linear", {}),
+        # Graceful swipe across Peacock Brooch with poised tilt
+        (0.32, "inout", {"body": ([4, -18, 6], [0, -1.2, 0]), "rightArm": [-98, 42, -20], "leftArm": [-48, -28, -58], "head": [10, 16, 10]}),
+        # Balletic sweeping fan-waltz soaring ascent!
+        (0.82, "out",  {"body": ([-16, -240, -12], [0, 8.8, 0]), "rightArm": [-142, 0, 74], "leftArm": [-68, 0, -96], "rightLeg": [-46, 0, 18], "leftLeg": [38, 0, -16]}),
+        (1.36, "in",   {"body": ([10, -720, 8], [0, 5.2, 0]), "rightArm": [-118, 36, 42], "leftArm": [-118, -36, -42]}),
+        # Veil-and-mask sweep behind feathered fan
+        (1.70, "snap", {"body": ([0, -720, 0], [0, 0.6, 0]), "rightArm": [-106, -54, 34], "leftArm": [-102, 54, -34], "head": [-6, 12, -8]}),
+        # Aristocratic open-fan empress bow pose!
+        (2.04, "back", {"body": ([-8, -700, 6], [0, -1.0, 0]), "torso": [-10, -24, -6], "rightArm": [-128, -28, 68], "leftArm": [-92, 42, -74], "rightLeg": [-18, 0, 10], "leftLeg": [28, 0, -14], "head": [-8, 18, -8]}),
+        (2.40, "inout", {"body": [0, -720, 0]}),
+    ], step=0.05)
+
+    add("transform_dragon", 2.4, False, [
+        (0.00, "linear", {}),
+        # Razor-sharp salute to Dragon Choker
+        (0.26, "snap", {"body": ([10, 26, 0], [0, -2.4, 0]), "rightArm": [-114, 48, -18], "leftArm": [24, 0, -42], "head": [8, -20, 0], "rightLeg": [-24, 0, 12], "leftLeg": [20, 0, -12]}),
+        (0.50, "in",   {"body": ([26, 48, -10], [0, -4.0, 0]), "rightArm": [-48, -58, 72], "leftArm": [-48, 58, -72]}),
+        # Fierce whirlwind ascending dragon-spin slash!
+        (1.00, "out",  {"body": ([-24, -360, 16], [0, 10.0, 0]), "rightArm": [-162, 0, 48], "leftArm": [-68, 0, -92], "rightLeg": [-66, 0, 20], "leftLeg": [46, 0, -18]}),
+        (1.42, "snap", {"body": ([18, -720, -12], [0, 4.0, 0]), "rightArm": [-92, 68, -28], "leftArm": [36, -24, -56]}),
+        # Twin-finger lightning mask swipe!
+        (1.70, "snap", {"body": ([6, -720, 0], [0, 0.0, 0]), "rightArm": [-106, -58, 38], "leftArm": [-106, 58, -38], "head": [-6, 0, 0]}),
+        # Iconic low Eastern Jian sword-guard dragon stance!
+        (2.02, "back", {"body": ([20, -692, -6], [0, -3.0, 0]), "torso": [12, 34, 0], "rightArm": [-144, -22, 54], "leftArm": [-92, 46, -22], "rightLeg": [-48, -18, 18], "leftLeg": [38, 16, -16], "head": [-14, -28, 6]}),
+        (2.40, "inout", {"body": [0, -720, 0]}),
+    ], step=0.05)
+
+    # Dynamic hold-R Spider-Man & Top-Zip swing poses!
+    add("ability_ladybug_r", 1.25, False, [
+        (0.00, "linear", {}),
+        (0.12, "snap",  {"body": ([-22, -26, 8], [0, 2.0, 0]), "rightArm": [-168, 6, 12], "leftArm": [32, 0, -58], "rightLeg": [-62, 0, 14], "leftLeg": [38, 0, -10], "head": [-18, 14, -6]}),
+        (0.75, "inout", {"body": ([28, -12, -8], [0, 1.0, 0]), "rightArm": [-172, 0, 8], "leftArm": [46, 0, -64], "rightLeg": [-74, 0, 16], "leftLeg": [48, 0, -12], "head": [-22, 8, 4]}),
+        (1.25, "out",   {"body": ([18, 0, 0], [0, 0.0, 0]), "rightArm": [-148, 0, 14], "leftArm": [28, 0, -42], "rightLeg": [-44, 0, 10], "leftLeg": [32, 0, -8]}),
+    ], step=0.05)
+
+    add("ability_bee_r", 1.15, False, [
+        (0.00, "linear", {}),
+        (0.10, "snap",  {"body": ([32, 18, -14], [0, 2.0, 0]), "rightArm": [-162, -10, 16], "leftArm": [38, 0, -62], "rightLeg": [-56, 0, 16], "leftLeg": [44, 0, -12], "head": [-20, -12, 8]}),
+        (0.70, "inout", {"body": ([42, 8, 10], [0, 1.2, 0]), "rightArm": [-168, -4, 10], "leftArm": [48, 0, -68], "rightLeg": [-64, 0, 18], "leftLeg": [52, 0, -14], "head": [-24, -6, -6]}),
+        (1.15, "out",   {"body": ([20, 0, 0], [0, 0.0, 0]), "rightArm": [-142, 0, 16], "leftArm": [30, 0, -42], "rightLeg": [-38, 0, 10], "leftLeg": [30, 0, -8]}),
+    ], step=0.05)
+
+    # =========================================================================
+    # 8 UNIQUE 360-DEGREE AIR-JUMP FLIP ANIMATIONS (0.05s baked!)
+    # =========================================================================
+    add("flip_ladybug", 0.50, False, [
+        (0.00, "linear", {"body": ([18, 0, 0], [0, 0, 0]), "rightLeg": [-42, 0, 8], "leftLeg": [-36, 0, -8]}),
+        (0.14, "in",     {"body": ([128, 0, 6], [0, 4.0, 0]), "rightArm": [-58, 42, 22], "leftArm": [-58, -42, -22], "rightLeg": [-92, 0, 12], "leftLeg": [-86, 0, -12], "head": [28, 0, 0]}),
+        (0.32, "linear", {"body": ([278, 0, -4], [0, 3.0, 0]), "rightArm": [-42, 0, 68], "leftArm": [-42, 0, -68], "rightLeg": [-78, 0, 14], "leftLeg": [-64, 0, -14]}),
+        (0.50, "out",    {"body": ([360, 0, 0], [0, 0, 0])}),
+    ], step=0.05)
+
+    add("flip_cat", 0.50, False, [
+        (0.00, "linear", {"body": ([24, -18, 0], [0, 0, 0])}),
+        (0.14, "in",     {"body": ([138, 120, 18], [0, 4.5, 0]), "rightArm": [-34, 48, 36], "leftArm": [-34, -48, -36], "rightLeg": [-88, 0, 18], "leftLeg": [-72, 0, -16], "head": [24, 0, 0]}),
+        (0.32, "linear", {"body": ([286, 265, -14], [0, 3.0, 0]), "rightArm": [-68, -42, 74], "leftArm": [-68, 42, -74], "rightLeg": [-62, 0, 20], "leftLeg": [-44, 0, -18]}),
+        (0.50, "out",    {"body": ([360, 360, 0], [0, 0, 0])}),
+    ], step=0.05)
+
+    add("flip_fox", 0.55, False, [
+        (0.00, "linear", {"body": ([-22, 0, 0], [0, 0, 0])}),
+        (0.16, "in",     {"body": ([-136, 0, 26], [0, 4.8, 0]), "rightArm": [-156, 0, 56], "leftArm": [-156, 0, -56], "rightLeg": [-76, 0, 16], "leftLeg": [-84, 0, -16], "head": [-28, 0, 0]}),
+        (0.36, "linear", {"body": ([-288, 0, -18], [0, 3.2, 0]), "rightArm": [-88, 0, 82], "leftArm": [-88, 0, -82], "rightLeg": [-52, 0, 14], "leftLeg": [28, 0, -12]}),
+        (0.55, "out",    {"body": ([-360, 0, 0], [0, 0, 0])}),
+    ], step=0.05)
+
+    add("flip_turtle", 0.50, False, [
+        (0.00, "linear", {"body": ([28, 0, 0], [0, 0, 0])}),
+        (0.15, "in",     {"body": ([142, 0, 0], [0, 3.6, 0]), "rightArm": [-88, 62, 0], "leftArm": [-88, -62, 0], "rightLeg": [-106, 0, 10], "leftLeg": [-106, 0, -10], "head": [38, 0, 0]}),
+        (0.33, "linear", {"body": ([292, 0, 0], [0, 2.4, 0]), "rightArm": [-82, 54, 0], "leftArm": [-82, -54, 0], "rightLeg": [-92, 0, 12], "leftLeg": [-92, 0, -12]}),
+        (0.50, "out",    {"body": ([360, 0, 0], [0, 0, 0])}),
+    ], step=0.05)
+
+    add("flip_bee", 0.50, False, [
+        (0.00, "linear", {"body": ([14, 0, 18], [0, 0, 0])}),
+        (0.14, "in",     {"body": ([-12, 0, 142], [0, 4.2, 0]), "rightArm": [-128, 0, 38], "leftArm": [36, 0, -52], "rightLeg": [-58, 0, 18], "leftLeg": [38, 0, -14]}),
+        (0.32, "linear", {"body": ([16, 0, 288], [0, 2.8, 0]), "rightArm": [-142, 0, 26], "leftArm": [42, 0, -48], "rightLeg": [-48, 0, 14], "leftLeg": [44, 0, -14]}),
+        (0.50, "out",    {"body": ([0, 0, 360], [0, 0, 0])}),
+    ], step=0.05)
+
+    add("flip_butterfly", 0.55, False, [
+        (0.00, "linear", {"body": ([-14, 24, 0], [0, 0, 0])}),
+        (0.16, "in",     {"body": ([-28, 152, 12], [0, 4.6, 0]), "rightArm": [-148, 0, 48], "leftArm": [-72, 0, -96], "rightLeg": [-32, 0, 14], "leftLeg": [26, 0, -12], "head": [-16, 0, 0]}),
+        (0.36, "linear", {"body": ([14, 294, -8], [0, 2.8, 0]), "rightArm": [-122, 0, 62], "leftArm": [-48, 0, -84], "rightLeg": [-24, 0, 10], "leftLeg": [20, 0, -10]}),
+        (0.55, "out",    {"body": ([0, 360, 0], [0, 0, 0])}),
+    ], step=0.05)
+
+    add("flip_peacock", 0.55, False, [
+        (0.00, "linear", {"body": ([-18, -16, 0], [0, 0, 0])}),
+        (0.16, "in",     {"body": ([-148, -110, -20], [0, 4.8, 0]), "rightArm": [-96, 0, 96], "leftArm": [-96, 0, -96], "rightLeg": [-68, 0, 22], "leftLeg": [46, 0, -20], "head": [-22, 0, 0]}),
+        (0.36, "linear", {"body": ([-292, -60, 14], [0, 3.0, 0]), "rightArm": [-128, 22, 72], "leftArm": [-128, -22, -72], "rightLeg": [-48, 0, 16], "leftLeg": [38, 0, -14]}),
+        (0.55, "out",    {"body": ([-360, 0, 0], [0, 0, 0])}),
+    ], step=0.05)
+
+    add("flip_dragon", 0.50, False, [
+        (0.00, "linear", {"body": ([16, -24, -12], [0, 0, 0])}),
+        (0.14, "in",     {"body": ([144, -148, -28], [0, 4.8, 0]), "rightArm": [-152, -24, 62], "leftArm": [-68, 38, -74], "rightLeg": [-84, 0, 28], "leftLeg": [48, 0, -22], "head": [20, 0, 0]}),
+        (0.32, "linear", {"body": ([290, -286, 18], [0, 3.0, 0]), "rightArm": [-118, 18, 52], "leftArm": [-84, 42, -32], "rightLeg": [-62, 0, 20], "leftLeg": [42, 0, -16]}),
+        (0.50, "out",    {"body": ([360, -360, 0], [0, 0, 0])}),
+    ], step=0.05)
+
     return anims
 
 def main():

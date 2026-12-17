@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -26,8 +27,6 @@ import org.apache.logging.log4j.Logger;
 
 /**
  * Headless dedicated Forge server self-test (ONLY active with -Dmiraculous.selftest=true).
- * Exercises all 8 Miraculouses on a live ServerLevel with a real FakePlayer and live Zombies:
- * transform cutscene -> armor equip -> 4-hit combo + combo cooldown -> R/Z/G abilities -> detransform + armor restore.
  */
 public final class MiraculousSelfTest {
     private static final Logger LOG = LogManager.getLogger("miraculous-selftest");
@@ -49,8 +48,8 @@ public final class MiraculousSelfTest {
         ServerLevel level = server.overworld();
         level.resetEmptyTime();
         if (ticks != 20) return;
-
         done = true;
+
         int failures = 0;
         try {
             BlockPos sp = level.getSharedSpawnPos();
@@ -59,7 +58,7 @@ public final class MiraculousSelfTest {
             player.moveTo(origin.x, origin.y, origin.z, 0f, 0f);
             player.setYHeadRot(0f);
 
-            // Verify Miracle Box gives all 8 jewels
+            // 0. Verify Miracle Box gives all 8 jewels
             int countBefore = 0;
             player.getInventory().clearContent();
             player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.MIRACLE_BOX.get()));
@@ -74,14 +73,17 @@ public final class MiraculousSelfTest {
                 LOG.info("SELFTEST BOX ok: granted all 8 jewels");
             }
 
-            // Equip diamond helmet to verify armor backup & restore
+            // Prepare a test stone block for Cataclysm -> Miraculous Ladybug! restoration check
+            BlockPos testBlock = sp.offset(6, 2, 0);
+            level.setBlock(testBlock, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+
+            // 1. Test all 8 Miraculouses
             for (MiraculousType type : MiraculousType.values()) {
                 player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
                 player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
                 player.setItemSlot(EquipmentSlot.LEGS, ItemStack.EMPTY);
                 player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
 
-                // Spawn fresh Zombie directly in front of player
                 Zombie dummy = EntityType.ZOMBIE.create(level);
                 if (dummy != null) {
                     dummy.setPos(origin.x, origin.y, origin.z + 2.2);
@@ -89,16 +91,23 @@ public final class MiraculousSelfTest {
                     level.addFreshEntity(dummy);
                 }
 
-                // 1. Trigger transformation cutscene
+                // Trigger 48-tick transformation cutscene
                 MiraculousManager.beginTransform(player, type);
                 PlayerMiraculousState st = MiraculousManager.get(player);
                 if (!st.isInCutscene()) {
                     LOG.error("SELFTEST FAIL [{}]: cutscene did not start", type.getId());
                     failures++;
                 }
-                // Tick through all 64 ticks of cutscene
-                for (int i = 0; i < MiraculousType.CUTSCENE_TICKS + 1; i++) {
-                    MiraculousManager.onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+                if (type == MiraculousType.BEE) {
+                    // Verify Space-skip after tick 14 completes transform cleanly
+                    for (int i = 0; i < MiraculousType.CUTSCENE_SKIP_TICK + 1; i++) {
+                        MiraculousManager.onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+                    }
+                    MiraculousManager.skipCutscene(player);
+                } else {
+                    for (int i = 0; i < MiraculousType.CUTSCENE_TICKS + 1; i++) {
+                        MiraculousManager.onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+                    }
                 }
                 if (st.getActiveType() != type || !(player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof MiraculousSuitItem)) {
                     LOG.error("SELFTEST FAIL [{}]: suit did not equip after cutscene", type.getId());
@@ -107,23 +116,33 @@ public final class MiraculousSelfTest {
                     LOG.info("SELFTEST TRANSFORM {} ok", type.getId());
                 }
 
-                // 2. Execute 4-hit Right-Click combo chain & verify combo cooldown triggers
+                // Verify air-jump flip notification
+                st.setAirJumpsUsed(0);
+                if (!MovementSystem.notifyAirJump(player)) {
+                    LOG.error("SELFTEST FAIL [{}]: notifyAirJump failed", type.getId());
+                    failures++;
+                }
+
+                // Verify snappy 4-hit Right-Click combo chain & short combo cooldown
                 float hpBefore = dummy != null ? dummy.getHealth() : 0f;
                 int executed = 0;
                 for (int step = 1; step <= 4; step++) {
                     ComboEngine.SwingOutcome out = CombatSystem.performComboSwing(player, type);
                     if (out.status() == ComboEngine.Status.EXECUTED) executed++;
-                    for (int t = 0; t < 11; t++) st.getCombo().tick();
+                    if (step < 4) {
+                        for (int t = 0; t < 5; t++) st.getCombo().tick();
+                    }
                 }
-                if (executed != 4 || st.getCombo().getComboCooldownTicks() <= 0) {
-                    LOG.error("SELFTEST FAIL [{}]: combo executed={} cd={}", type.getId(), executed, st.getCombo().getComboCooldownTicks());
+                int cd = st.getCombo().getComboCooldownTicks();
+                if (executed != 4 || cd <= 0 || cd > ComboEngine.BASE_COMBO_COOLDOWN_TICKS) {
+                    LOG.error("SELFTEST FAIL [{}]: combo executed={} cd={}", type.getId(), executed, cd);
                     failures++;
                 } else {
-                    LOG.info("SELFTEST COMBO {} ok (4/4 hits, cd={}, dummyHp {}->{})",
-                        type.getId(), st.getCombo().getComboCooldownTicks(), hpBefore, dummy != null ? dummy.getHealth() : -1);
+                    LOG.info("SELFTEST COMBO {} ok (4/4 hits, cd={}t, dummyHp {}->{})",
+                        type.getId(), cd, hpBefore, dummy != null ? dummy.getHealth() : -1);
                 }
 
-                // 3. Test R, Z, G abilities (and Dragon stance shift + Cataclysm/Venom/Shelter/Mirage/Senti/Shield)
+                // Test R, Z, G canon-accurate abilities
                 for (int slot = 0; slot < 3; slot++) {
                     st.getCooldowns().clearAll();
                     boolean ok = AbilitySystem.triggerAbility(player, slot);
@@ -132,6 +151,15 @@ public final class MiraculousSelfTest {
                         failures++;
                     } else {
                         LOG.info("SELFTEST MOVE {} slot={} ok", type.getId(), slot);
+                    }
+                }
+
+                if (type == MiraculousType.CAT) {
+                    st.setCataclysmArmedTicks(40);
+                    AbilitySystem.detonateCataclysmBlock(player, st, testBlock);
+                    if (!level.getBlockState(testBlock).isAir()) {
+                        LOG.error("SELFTEST FAIL [cat]: Cataclysm did not crumble test block");
+                        failures++;
                     }
                 }
                 if (type == MiraculousType.DRAGON && st.getDragonStance() == DragonStance.WIND) {
@@ -160,10 +188,9 @@ public final class MiraculousSelfTest {
                     }
                 }
 
-                // Tick world effects briefly
                 MiraculousManager.tickWorldEffects(server);
 
-                // 4. Detransform & verify Diamond Helmet restored
+                // Detransform & verify Diamond Helmet restored
                 MiraculousManager.toggleTransform(player, type);
                 for (int i = 0; i < MiraculousType.DETRANSFORM_TICKS + 1; i++) {
                     MiraculousManager.onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
@@ -171,15 +198,26 @@ public final class MiraculousSelfTest {
                 if (st.getActiveType() != null || !player.getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET)) {
                     LOG.error("SELFTEST FAIL [{}]: detransform/restore failed (head={})", type.getId(), player.getItemBySlot(EquipmentSlot.HEAD));
                     failures++;
-                } else {
-                    LOG.info("SELFTEST DETRANSFORM {} ok (armor restored)", type.getId());
                 }
-
                 if (dummy != null && dummy.isAlive()) dummy.discard();
             }
 
+            // 2. Verify Ladybug "Miraculous Ladybug!" restores the Cataclysm-broken block!
+            MiraculousManager.beginTransform(player, MiraculousType.LADYBUG);
+            for (int i = 0; i < MiraculousType.CUTSCENE_TICKS + 1; i++) {
+                MiraculousManager.onPlayerTick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+            }
+            AbilitySystem.triggerAbility(player, 2); // Lucky Charm
+            AbilitySystem.triggerAbility(player, 2); // Armed follow-up: Miraculous Ladybug!
+            if (!level.getBlockState(testBlock).is(Blocks.STONE_BRICKS)) {
+                LOG.error("SELFTEST FAIL: Miraculous Ladybug did not restore Cataclysm block (got {})", level.getBlockState(testBlock));
+                failures++;
+            } else {
+                LOG.info("SELFTEST REPAIR ok: Miraculous Ladybug restored Cataclysm stone bricks");
+            }
+
             if (failures == 0) {
-                LOG.info("SELFTEST OK: all 8 Miraculouses passed transform, 4-hit combo, R/Z/G abilities, entity spawns, and armor restore");
+                LOG.info("SELFTEST OK: all 8 Miraculouses passed 48t transform/skip, air-jump flip, 4-hit combo, canon R/Z/G, Cataclysm repair, entities, and armor restore");
             } else {
                 LOG.error("SELFTEST FAILED with {} errors", failures);
             }

@@ -79,7 +79,7 @@ public record S2CSyncStatePacket(
     public static void handle(S2CSyncStatePacket m, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             MiraculousType type = MiraculousType.byOrdinal(m.activeOrdinal);
-            ClientState.setRemoteActive(m.playerId, type);
+            ClientState.setRemoteActive(m.playerId, type, m.armedFlags);
             if (m.isSelf) {
                 ClientState.updateLocal(type, DragonStance.byIndex(m.stanceIndex),
                     m.cdR, m.maxR, m.cdZ, m.maxZ, m.cdG, m.maxG,

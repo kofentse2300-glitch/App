@@ -11,85 +11,86 @@ public enum MiraculousType {
         "ladybug", "Ladybug", "Tikki", "Creation", "Ladybug Earrings", "Yo-Yo",
         "Tikki, Spots On!", "Spots Off!",
         0xE6193C, 0xFF5C8A, 0x16141C,
-        "Yo-Yo Grapple", 40,
-        "Spinning Shield", 140,
-        "Lucky Charm", 360,
-        5.5f, 1.32, 0.56, 2,
+        "Yo-Yo Sky-Swing", 6,
+        "Yo-Yo Shield & Purify", 36,
+        "Lucky Charm", 100,
+        5.8f, 1.48, 0.68, 3, 1.0,
         List.of("Crimson Whip Flick", "Rising Crescent Spin", "Twin-Orbit Cyclone", "Spot-Strike Slam")
     ),
     CAT(
         "cat", "Cat Noir", "Plagg", "Destruction", "Cat Ring", "Baton",
         "Plagg, Claws Out!", "Claws In!",
         0x1D202B, 0x39FF7A, 0xF2C94C,
-        "Baton Pole-Vault", 45,
-        "Cyclone Rush", 120,
-        "Cataclysm", 380,
-        6.2f, 1.46, 0.64, 2,
+        "Baton Pole-Vault", 10,
+        "Baton Shield-Spin", 34,
+        "Cataclysm", 105,
+        6.5f, 1.62, 0.76, 3, 1.0,
         List.of("Panther Backhand", "Twin-Stick Cross-Slash", "Helicopter Sweep Kick", "Feral Pounce Crusher")
     ),
     FOX(
         "fox", "Rena Rouge", "Trixx", "Illusion", "Fox Necklace", "Flute",
         "Trixx, Let's Pounce!", "Let's Rest!",
         0xE86A17, 0xFFB84D, 0xF7F2E8,
-        "Phantom Fox-Dash", 60,
-        "Disorienting Chord", 150,
-        "Mirage", 340,
-        5.0f, 1.40, 0.60, 2,
+        "Fox-Leap & Decoy", 10,
+        "Illusion Cloak", 42,
+        "Mirage", 95,
+        5.4f, 1.56, 0.74, 3, 1.0,
         List.of("Amber Jab", "Fox-Step Back-Spin", "Flurry of Nine Notes", "Crescendo Somersault")
     ),
     TURTLE(
         "turtle", "Carapace", "Wayzz", "Protection", "Turtle Bracelet", "Shield",
         "Wayzz, Shell On!", "Shell Off!",
         0x228048, 0x4CFFA0, 0xA6E26B,
-        "Ricochet Shield", 70,
-        "Aegis Counter-Pulse", 130,
-        "Shelter", 380,
-        6.0f, 1.22, 0.50, 1,
+        "Shield Throw / Surf", 12,
+        "Shell Guard", 32,
+        "Shell-ter", 110,
+        6.2f, 1.38, 0.62, 2, 0.65,
         List.of("Buckler Bash", "Edge-Cleaver Arc", "Spinning Shell Ram", "Aegis Meteor Slam")
     ),
     BEE(
         "bee", "Queen Bee", "Pollen", "Subjection", "Bee Comb", "Spinning Top",
         "Pollen, Buzz On!", "Buzz Off!",
         0xF2B705, 0xFFE65C, 0x18161C,
-        "Hive-Zip Dash", 48,
-        "Pollen Vortex", 125,
-        "Venom", 360,
-        5.4f, 1.36, 0.58, 2,
+        "Top Tether-Zip", 8,
+        "Top Spin-Shield", 34,
+        "Venom", 100,
+        5.8f, 1.50, 0.70, 3, 0.65,
         List.of("Stinger Whip", "Gyro Ricochet", "Hornet Hover-Spin", "Royal Guillotine Drop")
     ),
     BUTTERFLY(
         "butterfly", "Hawk Moth", "Nooroo", "Transmission", "Butterfly Brooch", "Cane",
         "Nooroo, Dark Wings Rise!", "Dark Wings Fall!",
         0x5A2E85, 0xC96BFF, 0xE5E0F5,
-        "Dark-Wings Step", 65,
-        "Akuma Swarm", 135,
-        "Evilize", 400,
-        5.8f, 1.28, 0.54, 1,
+        "Dark-Wings Lunge", 12,
+        "Akuma Swarm", 38,
+        "Akumatize", 120,
+        6.0f, 1.42, 0.66, 2, 0.65,
         List.of("Cane-Pommel Strike", "Hidden Rapier Thrust", "Crescent Flourish", "Sovereign Impale")
     ),
     PEACOCK(
         "peacock", "Mayura", "Duusu", "Emotion", "Peacock Brooch", "Fan",
         "Duusu, Spread My Feathers!", "Fall My Feathers!",
         0x1B3B8C, 0x1CCAD8, 0xFF4FD8,
-        "Feather-Gale Vault", 55,
-        "Amok Barrage", 120,
-        "Amokize", 440,
-        5.2f, 1.34, 0.62, 2,
+        "Feather-Glide Vault", 10,
+        "Amok Plume Fan", 34,
+        "Amokize", 130,
+        5.6f, 1.48, 0.70, 3, 0.65,
         List.of("Plume Slice", "Waltz Reverse-Cut", "Gale of Feathers", "Empress Fan-Tempest")
     ),
     DRAGON(
         "dragon", "Ryuko", "Longg", "Perfection", "Dragon Choker", "Dragon Sword",
         "Longg, Bring The Storm!", "Open Sky!",
         0xC41628, 0xFFD15C, 0x5CE1E6,
-        "Elemental Surge", 58,
-        "Shift Dragon Stance", 30,
-        "Tri-Dragon Tempest", 420,
-        6.4f, 1.38, 0.58, 2,
+        "Elemental Form", 14,
+        "Switch Element", 6,
+        "Elemental Storm", 125,
+        6.6f, 1.54, 0.72, 3, 1.0,
         List.of("Cloud-Parting Slash", "Flowing River Cut", "Thunder-Fang Thrust", "Sovereign Dragon Fang")
     );
 
-    public static final int CUTSCENE_TICKS = 64;
-    public static final int DETRANSFORM_TICKS = 22;
+    public static final int CUTSCENE_TICKS = 48;    // 2.4s punchy high-motion reveal
+    public static final int DETRANSFORM_TICKS = 14; // 0.7s snappy release
+    public static final int CUTSCENE_SKIP_TICK = 14;
 
     private final String id;
     private final String heroName;
@@ -112,6 +113,7 @@ public enum MiraculousType {
     private final double sprintSpeedMultiplier;
     private final double bonusJumpVelocity;
     private final int maxAirJumps;
+    private final double stepHeightBonus;
     private final List<String> comboStepNames;
 
     MiraculousType(
@@ -122,7 +124,7 @@ public enum MiraculousType {
         String abilityZName, int cooldownZTicks,
         String abilityGName, int cooldownGTicks,
         float baseComboDamage, double sprintSpeedMultiplier, double bonusJumpVelocity, int maxAirJumps,
-        List<String> comboStepNames
+        double stepHeightBonus, List<String> comboStepNames
     ) {
         this.id = id;
         this.heroName = heroName;
@@ -145,6 +147,7 @@ public enum MiraculousType {
         this.sprintSpeedMultiplier = sprintSpeedMultiplier;
         this.bonusJumpVelocity = bonusJumpVelocity;
         this.maxAirJumps = maxAirJumps;
+        this.stepHeightBonus = stepHeightBonus;
         this.comboStepNames = comboStepNames;
     }
 
@@ -169,11 +172,13 @@ public enum MiraculousType {
     public double getSprintSpeedMultiplier() { return sprintSpeedMultiplier; }
     public double getBonusJumpVelocity() { return bonusJumpVelocity; }
     public int getMaxAirJumps() { return maxAirJumps; }
+    public double getStepHeightBonus() { return stepHeightBonus; }
     public List<String> getComboStepNames() { return comboStepNames; }
 
     public String getTransformAnim() { return "transform_" + id; }
     public String getRunAnim() { return "run_" + id; }
     public String getAirAnim() { return "air_" + id; }
+    public String getFlipAnim() { return "flip_" + id; }
     public String getComboAnim(int oneBasedStep) { return "combo_" + id + "_" + Math.max(1, Math.min(4, oneBasedStep)); }
     public String getAbilityAnim(char key) { return "ability_" + id + "_" + Character.toLowerCase(key); }
 
@@ -182,7 +187,7 @@ public enum MiraculousType {
             case 0 -> cooldownRTicks;
             case 1 -> cooldownZTicks;
             case 2 -> cooldownGTicks;
-            default -> 20;
+            default -> 10;
         };
     }
 

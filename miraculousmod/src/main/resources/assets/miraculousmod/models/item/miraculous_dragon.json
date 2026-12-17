@@ -1,6 +1,1 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "miraculousmod:item/miraculous_dragon"
-  }
-}
+{"parent":"item/generated","textures":{"layer0":"miraculousmod:item/miraculous_dragon"}}
