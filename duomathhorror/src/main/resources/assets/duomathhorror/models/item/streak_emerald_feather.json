@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "duomathhorror:item/streak_emerald_feather"
+  }
+}

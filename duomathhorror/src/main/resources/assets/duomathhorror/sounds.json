@@ -1,0 +1,8 @@
+{
+  "quiz_chime": { "sounds": ["minecraft:block/note_block/bell"] },
+  "streak_reward": { "sounds": ["minecraft:entity/player/levelup"] },
+  "angry_crack": { "sounds": ["minecraft:entity/skeleton/hurt"] },
+  "hunt_squelch": { "sounds": ["minecraft:entity/slime/squish"] },
+  "jumpscare_screech": { "sounds": ["minecraft:entity/enderman/scream"] },
+  "apology_bell": { "sounds": ["minecraft:block/bell/use"] }
+}

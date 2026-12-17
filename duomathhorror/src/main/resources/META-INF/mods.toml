@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="duomathhorror"
+version="1.0.0"
+displayName="DuoMath Horror"
+authors="DuoMathStudio"
+description='''Uncanny 59-bone Duolingo owl horror encounter with individual feather bones, 1-minute math checks, 30s hide warnings, 2-minute hunts, and Phase Grimoire.'''
+
+[[dependencies.duomathhorror]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.duomathhorror]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
