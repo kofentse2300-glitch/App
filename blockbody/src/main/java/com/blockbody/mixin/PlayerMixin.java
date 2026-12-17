@@ -14,22 +14,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Player.class)
 public abstract class PlayerMixin implements IBodyHolder {
     @Unique
-    private final BodyState blockbody$bodyState = new BodyState();
+    private BodyState blockbody$bodyState;
 
     @Override
     public BodyState blockbody$getBodyState() {
-        return blockbody$bodyState;
+        if (this.blockbody$bodyState == null) {
+            this.blockbody$bodyState = new BodyState();
+        }
+        return this.blockbody$bodyState;
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void blockbody$saveBody(CompoundTag tag, CallbackInfo ci) {
-        tag.put("BlockBodyData", blockbody$bodyState.save());
+        tag.put("BlockBodyData", this.blockbody$getBodyState().save());
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void blockbody$loadBody(CompoundTag tag, CallbackInfo ci) {
         if (tag.contains("BlockBodyData", Tag.TAG_COMPOUND)) {
-            blockbody$bodyState.load(tag.getCompound("BlockBodyData"));
+            this.blockbody$getBodyState().load(tag.getCompound("BlockBodyData"));
         }
     }
 }
