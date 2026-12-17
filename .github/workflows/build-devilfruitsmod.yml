@@ -1,0 +1,97 @@
+name: build-devilfruitsmod
+
+on:
+  push:
+    branches: [ arcane-relics ]
+    paths: [ 'devilfruitsmod/**', '.github/workflows/build-devilfruitsmod.yml' ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-devilfruitsmod-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: devilfruitsmod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.1.1'
+          build-root-directory: devilfruitsmod
+
+      - name: Validate assets and animations
+        id: assets
+        run: |
+          set +e
+          python3 tools/validate_assets.py > assets.log 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat assets.log
+
+      - name: Compile and run unit tests
+        id: compile
+        run: |
+          set +e
+          timeout 480 gradle build --no-daemon --stacktrace > compile.log 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Run live Forge 1.20.1 dedicated server self-test
+        id: selftest
+        if: steps.compile.outputs.code == '0'
+        run: |
+          set +e
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'level-type=minecraft\\:flat\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\n' > run/server.properties
+          timeout 360 gradle runServer -Pselftest=true --no-daemon > server.log 2>&1
+          echo "exit $?" >> server.log
+          grep -q "SELFTEST OK:" server.log && ! grep -q "ScheduledTaskQueue task failed" server.log && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+
+      - name: Upload jar as an artifact
+        if: steps.compile.outputs.code == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: devilfruitsmod-1.20.1-forge
+          path: devilfruitsmod/build/libs/devilfruitsmod-*.jar
+
+      - name: Save results to the branch
+        if: ${{ !cancelled() }}
+        run: |
+          rm -rf ci && mkdir -p ci
+          cp assets.log ci/assets.log 2>/dev/null || true
+          if [ -f compile.log ]; then
+            grep -E -B2 -A6 'error:|FAILED|PASSED|What went wrong|BUILD|Exception|AbilityAndComboTest' compile.log | head -500 > ci/compile.log || true
+            if [ ! -s ci/compile.log ]; then tail -200 compile.log > ci/compile.log; fi
+          fi
+          if [ -f server.log ]; then
+            grep -E -A6 'SELFTEST|Exception|ERROR|FATAL|Done \(|^exit |ScheduledTaskQueue' server.log | head -500 > ci/server.log || true
+          fi
+          cp build/libs/devilfruitsmod-*.jar ci/ 2>/dev/null || true
+          ls -lh ci/
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f devilfruitsmod/ci
+          git commit -m "ci: devilfruitsmod build results [skip ci]" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin "$GITHUB_REF_NAME" && git push && break
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+
+      - name: Fail the run if the build, asset check, or self-test failed
+        if: steps.assets.outputs.code != '0' || steps.compile.outputs.code != '0' || (steps.compile.outputs.code == '0' && steps.selftest.outputs.ok != 'true')
+        run: |
+          echo "Check failed — see devilfruitsmod/ci/ logs on the branch"
+          exit 1

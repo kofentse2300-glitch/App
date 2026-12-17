@@ -1,0 +1,19 @@
+{
+  "itemGroup.devilfruitsmod.main": "Grand Line: Devil Fruits",
+  "item.devilfruitsmod.gum_gum_fruit": "Gum-Gum Fruit (Hito Hito no Mi, Model: Nika)",
+  "item.devilfruitsmod.straw_hat": "Straw Hat",
+  "key.category.devilfruitsmod": "Grand Line: Devil Fruits",
+  "key.devilfruitsmod.transform": "Transform / Next Gear",
+  "key.devilfruitsmod.ability_r": "Ability 1 (R)",
+  "key.devilfruitsmod.ability_g": "Ability 2 (G)",
+  "key.devilfruitsmod.ability_z": "Ability 3 (Z)",
+  "key.devilfruitsmod.ability_c": "Ability 4 (C)",
+  "key.devilfruitsmod.ability_x": "Ability 5 (X)",
+  "key.devilfruitsmod.ability_v": "Ultimate / Finisher (V)",
+  "form.devilfruitsmod.base": "No Gear",
+  "form.devilfruitsmod.gear_2": "Gear 2",
+  "form.devilfruitsmod.gear_3": "Gear 3",
+  "form.devilfruitsmod.gear_4_bounce": "Gear 4: Bounce-Man",
+  "form.devilfruitsmod.gear_4_snake": "Gear 4: Snake-Man",
+  "form.devilfruitsmod.gear_5": "Gear 5: Nika"
+}

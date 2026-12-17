@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WRW",
+    "S S"
+  ],
+  "key": {
+    "W": { "item": "minecraft:wheat" },
+    "R": { "item": "minecraft:red_wool" },
+    "S": { "item": "minecraft:string" }
+  },
+  "result": {
+    "item": "devilfruitsmod:straw_hat",
+    "count": 1
+  }
+}

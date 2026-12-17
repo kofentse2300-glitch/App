@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AVA",
+    "AGA",
+    "ABA"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "V": { "item": "minecraft:vine" },
+    "G": { "item": "minecraft:golden_apple" },
+    "B": { "item": "minecraft:slime_ball" }
+  },
+  "result": {
+    "item": "devilfruitsmod:gum_gum_fruit",
+    "count": 1
+  }
+}
