@@ -1,0 +1,6 @@
+Inspecting build/libs/rigstudio-1.20.1-forge-1.0.0.jar
+OK: rigstudio.refmap.json
+OK: rigstudio.mixins.json
+OK: META-INF/mods.toml
+OK: assets/rigstudio/textures/item/rigging_wand.png
+OK: rigstudio_logo.png

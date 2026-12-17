@@ -1,0 +1,33 @@
+MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_17_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_11_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_21_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_25_X64}' (Maven Toolchains) used for java installations does not exist
+
+> Task :downloadMcpConfig
+--
+[21:02:32] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[21:02:33] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[21:02:33] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[21:02:33] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[21:02:33] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[21:02:33] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[21:02:33] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[21:02:37] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.503s)! For help, type "help"
+[21:02:37] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [rigstudio]
+[21:02:37] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[21:02:37] [Server thread/INFO] [RigStudio/]: SELFTEST REGISTRIES ok
+[21:02:37] [Server thread/INFO] [RigStudio/]: SELFTEST NBT ok
+[21:02:37] [Server thread/INFO] [RigStudio/]: SELFTEST PRESETS & SERIALIZER ok
+[21:02:37] [Server thread/INFO] [RigStudio/]: SELFTEST GEMINI PARSER ok
+[21:02:37] [Server thread/INFO] [RigStudio/]: SELFTEST COMMANDS ok
+[21:02:37] [Server thread/INFO] [RigStudio/]: SELFTEST OK: all RigStudio dedicated server checks passed
+[21:02:37] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[21:02:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[21:02:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[21:02:38] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:02:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+--
+exit 0

@@ -1,0 +1,21 @@
+> Task :test
+
+RigStudioCoreTest > serializerRoundTripPreservesTracksAndClampsOutliers() PASSED
+
+RigStudioCoreTest > clipInterpolationAndLoopWrap() PASSED
+
+RigStudioCoreTest > geminiResponseParserHandlesFencesAndRemapsBones() PASSED
+
+RigStudioCoreTest > builtInPresetsAreValid() PASSED
+
+RigStudioCoreTest > rigStateNbtRoundTrip() PASSED
+
+RigStudioCoreTest > boneMirrorAndNormalization() PASSED
+
+RigStudioCoreTest > easingBoundariesAndMonotonicity() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 2m 4s
+13 actionable tasks: 13 executed
