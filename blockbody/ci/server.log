@@ -1,32 +1,32 @@
 MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
-Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_11_X64}' (Maven Toolchains) used for java installations does not exist
-Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_25_X64}' (Maven Toolchains) used for java installations does not exist
 Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_21_X64}' (Maven Toolchains) used for java installations does not exist
 Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_17_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_11_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_25_X64}' (Maven Toolchains) used for java installations does not exist
 
 > Task :downloadMcpConfig
 --
-[15:47:42] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
-[15:47:43] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[15:47:43] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[15:47:43] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
-[15:47:43] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
-[15:47:43] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
-[15:47:43] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[16:09:21] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[16:09:21] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[16:09:22] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[16:09:22] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[16:09:22] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[16:09:22] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[16:09:22] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
 --
-[15:47:47] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.353s)! For help, type "help"
-[15:47:47] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [blockbody]
-[15:47:47] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[15:47:47] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST REGISTRIES ok
-[15:47:47] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST BLOCK EVALUATOR ok
-[15:47:47] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST BODY STATE & HEARTS ok
-[15:47:47] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST INVENTORY & DIMENSIONS ok
-[15:47:47] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST OK: all BlockBody menus, block evaluations, heart scaling, NBT roundtrip, inventory slots, and rolling head dimensions passed
-[15:47:47] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[15:47:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[15:47:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[15:47:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[15:47:49] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[15:47:49] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[16:09:26] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.759s)! For help, type "help"
+[16:09:26] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [blockbody]
+[16:09:26] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[16:09:26] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST REGISTRIES ok
+[16:09:26] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST BLOCK EVALUATOR ok
+[16:09:26] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST BODY STATE & HEARTS ok
+[16:09:26] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST INVENTORY & DIMENSIONS ok
+[16:09:26] [Server thread/INFO] [co.bl.BlockBodyMod/]: SELFTEST OK: all BlockBody menus, block evaluations, heart scaling, NBT roundtrip, inventory slots, and rolling head dimensions passed
+[16:09:26] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[16:09:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[16:09:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[16:09:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[16:09:28] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[16:09:28] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
 --
 exit 0
