@@ -13,5 +13,5 @@ AbilityAndComboTest > stateNbtPersistenceRoundTrip() PASSED
 > Task :check
 > Task :build
 
-BUILD SUCCESSFUL in 1m 31s
+BUILD SUCCESSFUL in 1m 43s
 9 actionable tasks: 9 executed
