@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "name": "anim_lightning_grab",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 18,
+    "stopTick": 21,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inBack",
+        "torso": {
+          "pitch": 6,
+          "yaw": -30
+        },
+        "rightArm": {
+          "pitch": 42,
+          "roll": 18,
+          "bend": -25,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -24,
+          "roll": -18,
+          "bend": -18,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "outExpo",
+        "body": {
+          "y": 0.25,
+          "z": 0.0
+        },
+        "torso": {
+          "pitch": 16,
+          "yaw": 34
+        },
+        "rightArm": {
+          "pitch": -148,
+          "yaw": -8,
+          "roll": 6,
+          "bend": 0,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -40,
+          "yaw": 8,
+          "roll": -6,
+          "bend": 0,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 10,
+          "yaw": 22.1
+        },
+        "rightArm": {
+          "pitch": -125.8,
+          "roll": 8
+        },
+        "leftArm": {
+          "pitch": -34.0,
+          "roll": -8
+        }
+      },
+      {
+        "tick": 18,
+        "easing": "inOutSine",
+        "body": {
+          "y": 0,
+          "z": 0
+        },
+        "torso": {
+          "pitch": 0,
+          "yaw": 0
+        },
+        "rightArm": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 0,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 0,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

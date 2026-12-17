@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "name": "luffy_walk",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 20,
+    "stopTick": 20,
+    "isLoop": true,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 4,
+          "yaw": -5,
+          "roll": 0
+        },
+        "rightArm": {
+          "pitch": 22,
+          "yaw": 0,
+          "roll": 8,
+          "bend": 12,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -20,
+          "yaw": 0,
+          "roll": -8,
+          "bend": 12,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -26,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 10,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 26,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 15,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 6,
+          "yaw": 5,
+          "roll": 0
+        },
+        "rightArm": {
+          "pitch": -20,
+          "yaw": 0,
+          "roll": 8,
+          "bend": 12,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 22,
+          "yaw": 0,
+          "roll": -8,
+          "bend": 12,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": 26,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 15,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": -26,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 10,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 4,
+          "yaw": -5,
+          "roll": 0
+        },
+        "rightArm": {
+          "pitch": 22,
+          "yaw": 0,
+          "roll": 8,
+          "bend": 12,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -20,
+          "yaw": 0,
+          "roll": -8,
+          "bend": 12,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -26,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 10,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 26,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 15,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

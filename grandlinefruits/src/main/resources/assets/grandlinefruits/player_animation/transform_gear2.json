@@ -1,0 +1,148 @@
+{
+  "version": 3,
+  "name": "transform_gear2",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 28,
+    "stopTick": 31,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "outCubic",
+        "body": {
+          "y": -0.22
+        },
+        "head": {
+          "pitch": 22
+        },
+        "torso": {
+          "pitch": 32
+        },
+        "rightArm": {
+          "pitch": -28,
+          "roll": 10,
+          "bend": -45,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 22,
+          "roll": -24,
+          "bend": -30,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -48,
+          "bend": 65,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 32,
+          "bend": 45,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 14,
+        "easing": "inOutSine",
+        "body": {
+          "y": -0.28
+        },
+        "head": {
+          "pitch": 26
+        },
+        "torso": {
+          "pitch": 38
+        },
+        "rightArm": {
+          "pitch": -18,
+          "roll": 6,
+          "bend": -60,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 34,
+          "roll": -28,
+          "bend": -35,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -54,
+          "bend": 72,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 38,
+          "bend": 52,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "outBack",
+        "body": {
+          "y": 0.05
+        },
+        "head": {
+          "pitch": -12
+        },
+        "torso": {
+          "pitch": -8
+        },
+        "rightArm": {
+          "pitch": 24,
+          "roll": 44
+        },
+        "leftArm": {
+          "pitch": 24,
+          "roll": -44
+        },
+        "rightLeg": {
+          "pitch": -14,
+          "bend": 15,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 14,
+          "bend": 15,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 28,
+        "easing": "inOutSine",
+        "body": {
+          "y": 0
+        },
+        "head": {
+          "pitch": 0
+        },
+        "torso": {
+          "pitch": 4
+        },
+        "rightArm": {
+          "pitch": 0,
+          "roll": 0
+        },
+        "leftArm": {
+          "pitch": 0,
+          "roll": 0
+        },
+        "rightLeg": {
+          "pitch": 0,
+          "bend": 0,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 0,
+          "bend": 0,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

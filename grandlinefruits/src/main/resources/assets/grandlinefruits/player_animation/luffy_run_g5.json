@@ -1,0 +1,127 @@
+{
+  "version": 3,
+  "name": "luffy_run_g5",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 10,
+    "stopTick": 10,
+    "isLoop": true,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "outBack",
+        "body": {
+          "y": 0.25
+        },
+        "head": {
+          "pitch": -10,
+          "roll": -8
+        },
+        "torso": {
+          "pitch": 18,
+          "roll": -6
+        },
+        "rightArm": {
+          "pitch": -115,
+          "roll": 28,
+          "bend": 25,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 62,
+          "roll": -26,
+          "bend": 35,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -62,
+          "bend": 55,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 58,
+          "bend": 48,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "outBack",
+        "body": {
+          "y": 0.05
+        },
+        "head": {
+          "pitch": -8,
+          "roll": 8
+        },
+        "torso": {
+          "pitch": 22,
+          "roll": 6
+        },
+        "rightArm": {
+          "pitch": 62,
+          "roll": 26,
+          "bend": 35,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -115,
+          "roll": -28,
+          "bend": 25,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": 58,
+          "bend": 48,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": -62,
+          "bend": 55,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "outBack",
+        "body": {
+          "y": 0.25
+        },
+        "head": {
+          "pitch": -10,
+          "roll": -8
+        },
+        "torso": {
+          "pitch": 18,
+          "roll": -6
+        },
+        "rightArm": {
+          "pitch": -115,
+          "roll": 28,
+          "bend": 25,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 62,
+          "roll": -26,
+          "bend": 35,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -62,
+          "bend": 55,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 58,
+          "bend": 48,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

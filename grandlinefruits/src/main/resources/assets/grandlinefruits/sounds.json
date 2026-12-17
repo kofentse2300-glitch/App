@@ -1,0 +1,52 @@
+{
+  "rubber_stretch": {
+    "sounds": [
+      "grandlinefruits:rubber_stretch"
+    ]
+  },
+  "rubber_snap": {
+    "sounds": [
+      "grandlinefruits:rubber_snap"
+    ]
+  },
+  "haki_clash": {
+    "sounds": [
+      "grandlinefruits:haki_clash"
+    ]
+  },
+  "gear2_steam": {
+    "sounds": [
+      "grandlinefruits:gear2_steam"
+    ]
+  },
+  "gear3_inflate": {
+    "sounds": [
+      "grandlinefruits:gear3_inflate"
+    ]
+  },
+  "gear4_bounce": {
+    "sounds": [
+      "grandlinefruits:gear4_bounce"
+    ]
+  },
+  "gear5_drums": {
+    "sounds": [
+      "grandlinefruits:gear5_drums"
+    ]
+  },
+  "heavy_impact": {
+    "sounds": [
+      "grandlinefruits:heavy_impact"
+    ]
+  },
+  "lightning_crackle": {
+    "sounds": [
+      "grandlinefruits:lightning_crackle"
+    ]
+  },
+  "fruit_eat": {
+    "sounds": [
+      "grandlinefruits:fruit_eat"
+    ]
+  }
+}

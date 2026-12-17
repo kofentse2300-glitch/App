@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "name": "combo_base_1",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 8,
+    "stopTick": 11,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inBack",
+        "torso": {
+          "pitch": 6,
+          "yaw": 22
+        },
+        "rightArm": {
+          "pitch": 42,
+          "roll": 18,
+          "bend": -25,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -24,
+          "roll": -18,
+          "bend": -18,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 3,
+        "easing": "outExpo",
+        "body": {
+          "y": 0.0,
+          "z": 0.0
+        },
+        "torso": {
+          "pitch": 16,
+          "yaw": -26
+        },
+        "rightArm": {
+          "pitch": -90,
+          "yaw": -8,
+          "roll": 6,
+          "bend": 0,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 18,
+          "yaw": 8,
+          "roll": -6,
+          "bend": 0,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 10,
+          "yaw": -16.900000000000002
+        },
+        "rightArm": {
+          "pitch": -76.5,
+          "roll": 8
+        },
+        "leftArm": {
+          "pitch": 15.299999999999999,
+          "roll": -8
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "inOutSine",
+        "body": {
+          "y": 0,
+          "z": 0
+        },
+        "torso": {
+          "pitch": 0,
+          "yaw": 0
+        },
+        "rightArm": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 0,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 0,
+          "yaw": 0,
+          "roll": 0,
+          "bend": 0,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

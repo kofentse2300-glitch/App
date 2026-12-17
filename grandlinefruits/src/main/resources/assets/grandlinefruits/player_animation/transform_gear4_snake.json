@@ -1,0 +1,86 @@
+{
+  "version": 3,
+  "name": "transform_gear4_snake",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 30,
+    "stopTick": 33,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "outCubic",
+        "head": {
+          "pitch": 12
+        },
+        "torso": {
+          "pitch": 16,
+          "yaw": -28
+        },
+        "rightArm": {
+          "pitch": -78,
+          "yaw": 25,
+          "roll": 28,
+          "bend": -65,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -56,
+          "yaw": -22,
+          "roll": -22,
+          "bend": -55,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "outExpo",
+        "head": {
+          "pitch": -8,
+          "yaw": 12
+        },
+        "torso": {
+          "pitch": 10,
+          "yaw": 26
+        },
+        "rightArm": {
+          "pitch": -88,
+          "yaw": 8,
+          "roll": 48,
+          "bend": -20,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 34,
+          "roll": -38,
+          "bend": -30,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 30,
+        "easing": "inOutSine",
+        "head": {
+          "pitch": 0,
+          "yaw": 0
+        },
+        "torso": {
+          "pitch": 0,
+          "yaw": 0
+        },
+        "rightArm": {
+          "pitch": 0,
+          "roll": 0
+        },
+        "leftArm": {
+          "pitch": 0,
+          "roll": 0
+        }
+      }
+    ]
+  }
+}

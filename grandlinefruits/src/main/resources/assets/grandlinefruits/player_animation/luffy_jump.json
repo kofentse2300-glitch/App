@@ -1,0 +1,103 @@
+{
+  "version": 3,
+  "name": "luffy_jump",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 14,
+    "stopTick": 17,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "outCubic",
+        "torso": {
+          "pitch": 10
+        },
+        "rightArm": {
+          "pitch": -125,
+          "roll": 18,
+          "bend": 22,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 36,
+          "roll": -22,
+          "bend": 35,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -52,
+          "bend": 58,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 18,
+          "bend": 24,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 14
+        },
+        "rightArm": {
+          "pitch": -135,
+          "roll": 22,
+          "bend": 20,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 42,
+          "roll": -26,
+          "bend": 38,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -46,
+          "bend": 52,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 22,
+          "bend": 28,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 14,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 4
+        },
+        "rightArm": {
+          "pitch": -25,
+          "roll": 8,
+          "bend": 10,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 10,
+          "roll": -10,
+          "bend": 10,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -10,
+          "bend": 12,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 6,
+          "bend": 8,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

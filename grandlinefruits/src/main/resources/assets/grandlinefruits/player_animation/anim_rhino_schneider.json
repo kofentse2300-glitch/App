@@ -1,0 +1,100 @@
+{
+  "version": 3,
+  "name": "anim_rhino_schneider",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 18,
+    "stopTick": 21,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inBack",
+        "torso": {
+          "pitch": -14,
+          "yaw": 18
+        },
+        "rightArm": {
+          "pitch": -40,
+          "roll": 35
+        },
+        "leftArm": {
+          "pitch": -40,
+          "roll": -35
+        },
+        "rightLeg": {
+          "pitch": 35,
+          "bend": 35,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "outExpo",
+        "body": {
+          "y": 0.22,
+          "z": 0.0
+        },
+        "torso": {
+          "pitch": -24,
+          "yaw": -18
+        },
+        "rightArm": {
+          "pitch": 25,
+          "roll": 45
+        },
+        "leftArm": {
+          "pitch": 25,
+          "roll": -45
+        },
+        "rightLeg": {
+          "pitch": -108,
+          "bend": 5,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": -18,
+          "yaw": -10.799999999999999
+        },
+        "rightLeg": {
+          "pitch": -88,
+          "bend": 12,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 18,
+        "easing": "inOutSine",
+        "body": {
+          "y": 0,
+          "z": 0
+        },
+        "torso": {
+          "pitch": 0,
+          "yaw": 0
+        },
+        "rightArm": {
+          "pitch": 0,
+          "roll": 0
+        },
+        "leftArm": {
+          "pitch": 0,
+          "roll": 0
+        },
+        "rightLeg": {
+          "pitch": 0,
+          "bend": 0,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.straw_hat.idle": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "hat_cord": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.2": [
+              6,
+              0,
+              4
+            ],
+            "2.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.straw_hat.hat_hold": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "hat_pivot": {
+          "rotation": {
+            "0.0": [
+              8,
+              0,
+              -4
+            ],
+            "1.0": [
+              11,
+              0,
+              -6
+            ],
+            "2.0": [
+              8,
+              0,
+              -4
+            ]
+          }
+        },
+        "hat_cord": {
+          "rotation": {
+            "0.0": [
+              8,
+              0,
+              3
+            ],
+            "1.0": [
+              14,
+              0,
+              -3
+            ],
+            "2.0": [
+              8,
+              0,
+              3
+            ]
+          }
+        }
+      }
+    }
+  }
+}

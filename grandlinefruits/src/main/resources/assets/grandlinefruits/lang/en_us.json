@@ -1,0 +1,15 @@
+{
+  "itemGroup.grandlinefruits": "Grand Line: Devil Fruits",
+  "item.grandlinefruits.gum_gum_fruit": "Gomu Gomu no Mi (Hito Hito no Mi, Model: Nika)",
+  "item.grandlinefruits.straw_hat": "Luffy's Straw Hat",
+  "entity.grandlinefruits.rubber_attack": "Rubber Strike",
+  "key.categories.grandlinefruits": "Grand Line: Devil Fruits",
+  "key.grandlinefruits.transform": "Transform Gear (J)",
+  "key.grandlinefruits.ability_r": "Ability 1 (R)",
+  "key.grandlinefruits.ability_g": "Ability 2 (G)",
+  "key.grandlinefruits.ability_z": "Ability 3 (Z)",
+  "key.grandlinefruits.ability_c": "Ability 4 (C)",
+  "key.grandlinefruits.ability_x": "Ability 5 (X)",
+  "message.grandlinefruits.ate_fruit": "Your body surges with the power of the Gum-Gum / Sun God Nika Fruit! Press J to shift Gears!",
+  "message.grandlinefruits.no_fruit": "You haven't eaten the Gum-Gum Fruit yet!"
+}

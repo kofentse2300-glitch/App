@@ -1,0 +1,168 @@
+{
+  "version": 3,
+  "name": "luffy_idle_strawhat",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 44,
+    "stopTick": 44,
+    "isLoop": true,
+    "returnTick": 8,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inOutSine",
+        "head": {
+          "pitch": 10,
+          "yaw": -8,
+          "roll": 4
+        },
+        "torso": {
+          "pitch": 3,
+          "yaw": -6,
+          "roll": 2
+        },
+        "rightArm": {
+          "pitch": -142,
+          "yaw": -28,
+          "roll": -16,
+          "bend": -62,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 12,
+          "yaw": 14,
+          "roll": -22,
+          "bend": -26,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -4,
+          "yaw": 8,
+          "roll": 4
+        },
+        "leftLeg": {
+          "pitch": 6,
+          "yaw": -6,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "inOutSine",
+        "head": {
+          "pitch": 14,
+          "yaw": -10,
+          "roll": 5
+        },
+        "torso": {
+          "pitch": 4,
+          "yaw": -6,
+          "roll": 2
+        },
+        "rightArm": {
+          "pitch": -148,
+          "yaw": -32,
+          "roll": -18,
+          "bend": -68,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 14,
+          "yaw": 16,
+          "roll": -24,
+          "bend": -28,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -4,
+          "yaw": 8,
+          "roll": 4
+        },
+        "leftLeg": {
+          "pitch": 6,
+          "yaw": -6,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 26,
+        "easing": "inOutSine",
+        "head": {
+          "pitch": 11,
+          "yaw": -7,
+          "roll": 3
+        },
+        "torso": {
+          "pitch": 2,
+          "yaw": -5,
+          "roll": 1
+        },
+        "rightArm": {
+          "pitch": -144,
+          "yaw": -29,
+          "roll": -16,
+          "bend": -64,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 11,
+          "yaw": 14,
+          "roll": -21,
+          "bend": -25,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -4,
+          "yaw": 8,
+          "roll": 4
+        },
+        "leftLeg": {
+          "pitch": 6,
+          "yaw": -6,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 44,
+        "easing": "inOutSine",
+        "head": {
+          "pitch": 14,
+          "yaw": -10,
+          "roll": 5
+        },
+        "torso": {
+          "pitch": 4,
+          "yaw": -6,
+          "roll": 2
+        },
+        "rightArm": {
+          "pitch": -148,
+          "yaw": -32,
+          "roll": -18,
+          "bend": -68,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 14,
+          "yaw": 16,
+          "roll": -24,
+          "bend": -28,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -4,
+          "yaw": 8,
+          "roll": 4
+        },
+        "leftLeg": {
+          "pitch": 6,
+          "yaw": -6,
+          "roll": -4
+        }
+      }
+    ]
+  }
+}

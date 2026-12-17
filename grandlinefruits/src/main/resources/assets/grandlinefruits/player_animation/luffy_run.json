@@ -1,0 +1,136 @@
+{
+  "version": 3,
+  "name": "luffy_run",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 12,
+    "stopTick": 12,
+    "isLoop": true,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inOutSine",
+        "body": {
+          "y": 0.05
+        },
+        "head": {
+          "pitch": -14
+        },
+        "torso": {
+          "pitch": 24,
+          "yaw": -10,
+          "bend": 12,
+          "axis": 0
+        },
+        "rightArm": {
+          "pitch": 58,
+          "yaw": 12,
+          "roll": 14,
+          "bend": 28,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 34,
+          "yaw": -10,
+          "roll": -14,
+          "bend": 35,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -48,
+          "bend": 30,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 46,
+          "bend": 24,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "inOutSine",
+        "body": {
+          "y": 0.12
+        },
+        "head": {
+          "pitch": -14
+        },
+        "torso": {
+          "pitch": 26,
+          "yaw": 10,
+          "bend": 12,
+          "axis": 0
+        },
+        "rightArm": {
+          "pitch": 34,
+          "yaw": 10,
+          "roll": 14,
+          "bend": 35,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 58,
+          "yaw": -12,
+          "roll": -14,
+          "bend": 28,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": 46,
+          "bend": 24,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": -48,
+          "bend": 30,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 12,
+        "easing": "inOutSine",
+        "body": {
+          "y": 0.05
+        },
+        "head": {
+          "pitch": -14
+        },
+        "torso": {
+          "pitch": 24,
+          "yaw": -10,
+          "bend": 12,
+          "axis": 0
+        },
+        "rightArm": {
+          "pitch": 58,
+          "yaw": 12,
+          "roll": 14,
+          "bend": 28,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": 34,
+          "yaw": -10,
+          "roll": -14,
+          "bend": 35,
+          "axis": 0
+        },
+        "rightLeg": {
+          "pitch": -48,
+          "bend": 30,
+          "axis": 0
+        },
+        "leftLeg": {
+          "pitch": 46,
+          "bend": 24,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

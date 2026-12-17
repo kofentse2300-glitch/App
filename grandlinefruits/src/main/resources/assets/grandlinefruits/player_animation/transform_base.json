@@ -1,0 +1,67 @@
+{
+  "version": 3,
+  "name": "transform_base",
+  "author": "Grand Line Studio",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 18,
+    "stopTick": 21,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "outCubic",
+        "torso": {
+          "pitch": 8
+        },
+        "rightArm": {
+          "pitch": -35,
+          "roll": 18
+        },
+        "leftArm": {
+          "pitch": -35,
+          "roll": -18
+        }
+      },
+      {
+        "tick": 9,
+        "easing": "outBack",
+        "head": {
+          "pitch": -6
+        },
+        "torso": {
+          "pitch": -4
+        },
+        "rightArm": {
+          "pitch": 16,
+          "roll": 26
+        },
+        "leftArm": {
+          "pitch": 16,
+          "roll": -26
+        }
+      },
+      {
+        "tick": 18,
+        "easing": "inOutSine",
+        "head": {
+          "pitch": 0
+        },
+        "torso": {
+          "pitch": 0
+        },
+        "rightArm": {
+          "pitch": 0,
+          "roll": 0
+        },
+        "leftArm": {
+          "pitch": 0,
+          "roll": 0
+        }
+      }
+    ]
+  }
+}
