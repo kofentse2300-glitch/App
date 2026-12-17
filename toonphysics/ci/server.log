@@ -1,0 +1,35 @@
+MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
+
+> Task :downloadMcpConfig
+> Task :extractSrg UP-TO-DATE
+> Task :createMcpToSrg UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+--
+[09:17:56] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[09:17:57] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[09:17:57] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[09:17:57] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[09:17:57] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[09:17:57] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[09:17:57] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[09:18:00] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.217s)! For help, type "help"
+[09:18:00] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [toonphysics]
+[09:18:00] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST REGISTRIES ok
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST MALLET SQUASH ok (hits=1, dmg=11.808001)
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST COYOTE HANG ok (ticksLeft=17)
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST STUDIO RIG+ANIM PERSISTENCE ok
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST RUG PULL+RESTORE ok (pulled=60, restored=60)
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST LIVING DOODLES+PROPS ok
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST PAINTED TUNNEL+POCKET ok (dest=(36.5, 267.0, -4.97), zone=BOUNCY_LOW_G, no-nausea)
+[09:18:00] [Server thread/INFO] [co.to.ToonPhysicsMod/]: SELFTEST OK: all Toon Physics registries, mallet squash, coyote hang, rig/anim persistence, rug-pull collapse+restore, living doodles/props, mixin carve/isInWall, and seamless painted tunnel pocket tests passed
+[09:18:00] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[09:18:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[09:18:00] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[09:18:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[09:18:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[09:18:01] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+--
+exit 0
