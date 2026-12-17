@@ -15,33 +15,33 @@ java.lang.IllegalAccessException: class io.netty.util.internal.PlatformDependent
 	at io.netty.util.internal.PlatformDependent0.<clinit>(PlatformDependent0.java:401) ~[netty-common-4.1.82.Final.jar%23141!/:4.1.82.Final] {}
 	at io.netty.util.internal.PlatformDependent.isAndroid(PlatformDependent.java:333) ~[netty-common-4.1.82.Final.jar%23141!/:4.1.82.Final] {}
 --
-[23:10:05] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
-[23:10:06] [main/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/server/commands/SummonCommand
-[23:10:06] [Worker-Main-1/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/entity/raid/Raid
-[23:10:06] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[23:10:06] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[23:10:07] [main/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save world
-[23:10:07] [main/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete world
+[14:34:08] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[14:34:08] [main/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/server/commands/SummonCommand
+[14:34:08] [Worker-Main-3/DEBUG] [ne.mi.co.tr.CoreModBaseTransformer/COREMOD]: Transforming net/minecraft/world/entity/raid/Raid
+[14:34:09] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[14:34:09] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[14:34:09] [main/DEBUG] [ne.mi.co.ForgeHooks/WP]: Gathering id map for writing to world save world
+[14:34:09] [main/DEBUG] [ne.mi.co.ForgeHooks/WP]: ID Map collection complete world
 --
-[23:10:11] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.521s)! For help, type "help"
-[23:10:11] [Server thread/DEBUG] [ne.mi.ne.DualStackUtils/]: Detected IPv6 address: "0:0:0:0:0:0:0:0"
-[23:10:11] [Server thread/DEBUG] [ne.mi.co.ForgeI18n/CORE]: Loading I18N data entries: 238
-[23:10:11] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [apexsupercars]
-[23:10:11] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[23:10:11] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkAccessible: true
-[23:10:11] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkBounds: true
+[14:34:15] [Server thread/INFO] [minecraft/DedicatedServer]: Done (5.009s)! For help, type "help"
+[14:34:15] [Server thread/DEBUG] [ne.mi.ne.DualStackUtils/]: Detected IPv6 address: "0:0:0:0:0:0:0:0"
+[14:34:15] [Server thread/DEBUG] [ne.mi.co.ForgeI18n/CORE]: Loading I18N data entries: 238
+[14:34:15] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [apexsupercars]
+[14:34:15] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[14:34:15] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkAccessible: true
+[14:34:15] [Server thread/DEBUG] [io.ne.bu.AbstractByteBuf/]: -Dio.netty.buffer.checkBounds: true
 --
-[23:10:13] [Server thread/INFO] [co.ap.ApexSupercarsMod/]: SELFTEST START: Running Apex Supercars 1.20.1 Forge verification...
-[23:10:13] [Server thread/INFO] [minecraft/MinecraftServer]: Spawned Apollo IE Obsidian Carbon
-[23:10:13] [Server thread/INFO] [minecraft/MinecraftServer]: Supercar godmode: true
-[23:10:13] [Server thread/INFO] [minecraft/MinecraftServer]: Supercar infinite fuel: true
-[23:10:13] [Server thread/INFO] [minecraft/MinecraftServer]: Supercar repaired to 75/75 hearts!
-[23:10:13] [Server thread/INFO] [co.ap.ApexSupercarsMod/]: SELFTEST PASS: All Apex Supercars Forge systems verified! (nitro=true, wallClimb=true)
-[23:10:13] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[23:10:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[23:10:13] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[23:10:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[23:10:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[23:10:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[14:34:17] [Server thread/INFO] [co.ap.ApexSupercarsMod/]: SELFTEST START: Running Apex Supercars 1.20.1 Forge verification...
+[14:34:17] [Server thread/INFO] [minecraft/MinecraftServer]: Spawned Apollo IE Obsidian Carbon
+[14:34:17] [Server thread/INFO] [minecraft/MinecraftServer]: Supercar godmode: true
+[14:34:17] [Server thread/INFO] [minecraft/MinecraftServer]: Supercar infinite fuel: true
+[14:34:17] [Server thread/INFO] [minecraft/MinecraftServer]: Supercar repaired to 75/75 hearts!
+[14:34:17] [Server thread/INFO] [co.ap.ApexSupercarsMod/]: SELFTEST PASS: All Apex Supercars Forge systems verified! (nitro=true, wallClimb=true)
+[14:34:17] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[14:34:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[14:34:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[14:34:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[14:34:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[14:34:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
 --
 exit 0
