@@ -43,7 +43,7 @@ public final class DevilFruitCommand {
                                     String raw = StringArgumentType.getString(ctx, "name");
                                     GearForm form = GearForm.byNameOrAlias(raw);
                                     if (form == null) {
-                                        ctx.getSource().sendFailure(Component.literal("Unknown form  + raw + . Use: base, g2, g3, bounce, snake, g5"));
+                                        ctx.getSource().sendFailure(Component.literal("Unknown form '" + raw + "'. Use: base, g2, g3, bounce, snake, g5"));
                                         return 0;
                                     }
                                     DevilFruitManager.setForm(sp, form, false);
