@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QDQ",
+    "IEN",
+    "QIQ"
+  ],
+  "key": {
+    "Q": { "item": "minecraft:quartz_block" },
+    "D": { "item": "minecraft:diamond" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "E": { "item": "minecraft:ender_eye" },
+    "N": { "item": "minecraft:nether_star" }
+  },
+  "result": {
+    "item": "portalgun:portal_gun",
+    "count": 1
+  }
+}

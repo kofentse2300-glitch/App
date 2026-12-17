@@ -1,0 +1,15 @@
+{
+  "item.portalgun.portal_gun": "Handheld Portal Device",
+  "itemGroup.portalgun": "Aperture Portal Gun",
+  "entity.portalgun.portal_bolt": "Portal Energy Bolt",
+  "key.categories.portalgun": "Portal Gun",
+  "key.portalgun.fire_orange": "Fire Orange Portal",
+  "key.portalgun.reload": "Reload / Reset Portals",
+  "tooltip.portalgun.subtitle": "Dual-Aperture Quantum Tunneling Device",
+  "tooltip.portalgun.controls_blue": "Right-Click: Fire Blue Portal",
+  "tooltip.portalgun.controls_orange": "%s: Fire Orange Portal",
+  "tooltip.portalgun.controls_reload": "%s: Reload & Close Portals",
+  "tooltip.portalgun.physics": "Preserves momentum seamlessly — no portal nausea",
+  "message.portalgun.reloaded": "Portals collapsed & chamber recharged",
+  "message.portalgun.no_portals": "Portal chamber vented — ready"
+}
