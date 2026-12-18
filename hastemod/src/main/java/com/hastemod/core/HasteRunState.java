@@ -114,8 +114,8 @@ public class HasteRunState {
         this.posZ = originZ + 8.0;
         this.velX = 0.0;
         this.velY = 0.0;
-        this.velZ = 38.0;
-        this.speed = 48.0;
+        this.velZ = 14.0;
+        this.speed = 43.0;
         this.grounded = true;
         this.diving = false;
 
@@ -127,8 +127,8 @@ public class HasteRunState {
         this.sparkPopupTimer = 0;
         this.combo = 0;
         this.progressZ = 8.0;
-        this.collapseZ = -85.0;
-        this.collapseSpeed = 28.0;
+        this.collapseZ = -110.0;
+        this.collapseSpeed = 11.0;
         this.invulnTicks = 40;
 
         this.ratingText = "";
@@ -166,11 +166,11 @@ public class HasteRunState {
         this.shardStartZ = this.posZ;
         this.shardLength = 1400.0 + Math.min(800.0, (this.shardNumber - 1) * 180.0);
         this.progressZ = 0.0;
-        this.collapseZ = -95.0;
-        this.collapseSpeed = Math.min(58.0, 28.0 + (this.shardNumber - 1) * 4.5);
+        this.collapseZ = -115.0;
+        this.collapseSpeed = Math.min(26.0, 11.0 + (this.shardNumber - 1) * 2.0);
         if (this.hearts < this.maxHearts) this.hearts++;
         this.energy = Math.min(this.maxEnergy, this.energy + 50.0);
-        this.velZ = Math.max(this.velZ, 52.0);
+        this.velZ = Math.max(this.velZ, 20.0);
         this.invulnTicks = 50;
         this.shardBannerTicks = 80;
         this.ratingText = "SHARD " + this.shardNumber + " CLEAR!";

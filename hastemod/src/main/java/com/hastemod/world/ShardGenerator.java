@@ -117,41 +117,41 @@ public class ShardGenerator {
     }
 
     public static double getRoadCenterX(long seed, double startX, double relZ) {
-        double p1 = (hash(seed, 1) * Math.PI * 2.0);
-        double p2 = (hash(seed, 2) * Math.PI * 2.0);
-        return startX
-                + Math.sin(relZ * 0.0082 + p1) * 18.0
-                + Math.sin(relZ * 0.0195 + p2) * 8.5;
+        double p1 = hash(seed, 1) * Math.PI * 2.0;
+        double p2 = hash(seed, 2) * Math.PI * 2.0;
+        // Start straight for the first 45m so the opening vista is crystal-clear!
+        double fadeIn = Math.min(1.0, Math.max(0.0, relZ / 45.0));
+        return startX + fadeIn * (
+                Math.sin(relZ * 0.0068 + p1) * 16.0
+                        + Math.sin(relZ * 0.015 + p2) * 7.5
+        );
     }
 
     public static double getRoadBaseY(long seed, HasteBiome biome, double startY, double relZ) {
-        double p3 = (hash(seed, 3) * Math.PI * 2.0);
-        double p4 = (hash(seed, 4) * Math.PI * 2.0);
-        double p5 = (hash(seed, 5) * Math.PI * 2.0);
+        double p3 = hash(seed, 3) * Math.PI * 2.0;
+        double p4 = hash(seed, 4) * Math.PI * 2.0;
+        double fadeIn = Math.min(1.0, Math.max(0.0, relZ / 30.0));
 
         if (biome == HasteBiome.VOLCANIC) {
-            // Sweeping roller-coaster highway crests and steep speed drops
-            return startY
-                    + Math.sin(relZ * 0.0115 + p3) * 16.0
-                    + Math.sin(relZ * 0.029 + p4) * 8.0
-                    + Math.cos(relZ * 0.0052 + p5) * 11.0;
+            return startY + fadeIn * (
+                    Math.sin(relZ * 0.011 + p3) * 11.5
+                            + Math.sin(relZ * 0.025 + p4) * 5.0
+            );
         } else if (biome == HasteBiome.DESERT) {
-            // Broad sweeping canyon dunes & giant banked drops
-            return startY
-                    + Math.sin(relZ * 0.010 + p3) * 14.0
-                    + Math.sin(relZ * 0.024 + p4) * 7.5
-                    + Math.cos(relZ * 0.045 + p5) * 2.4;
+            return startY + fadeIn * (
+                    Math.sin(relZ * 0.0095 + p3) * 10.5
+                            + Math.cos(relZ * 0.021 + p4) * 4.5
+            );
         } else {
-            // Lush smooth Sky Meadow rolling clay hills
-            return startY
-                    + Math.sin(relZ * 0.013 + p3) * 13.5
-                    + Math.cos(relZ * 0.026 + p4) * 6.5
-                    + Math.sin(relZ * 0.052 + p5) * 2.2;
+            return startY + fadeIn * (
+                    Math.sin(relZ * 0.0115 + p3) * 10.0
+                            + Math.cos(relZ * 0.024 + p4) * 4.8
+            );
         }
     }
 
     public static double getRoadHalfWidth(HasteBiome biome) {
-        return biome == HasteBiome.MEADOW ? 9.5 : 8.2;
+        return biome == HasteBiome.MEADOW ? 12.0 : 10.5;
     }
 
     public static double rawHeight(long seed, HasteBiome biome, double startX, double startY, double startZ, double wx, double wz) {
@@ -162,38 +162,43 @@ public class ShardGenerator {
         double roadHalf = getRoadHalfWidth(biome);
         double baseH = getRoadBaseY(seed, biome, startY, relZ);
 
-        // Banking curve tilt proportional to road curvature derivative
-        double dRoadX = getRoadCenterX(seed, startX, relZ + 2.0) - roadX;
-        double bank = Math.max(-0.22, Math.min(0.22, dRoadX * 0.24));
+        // Gentle sweeping bank proportional to road curvature
+        double dRoadX = getRoadCenterX(seed, startX, relZ + 2.5) - roadX;
+        double bank = Math.max(-0.14, Math.min(0.14, dRoadX * 0.14));
 
         if (absDx <= roadHalf) {
-            // Smooth highway or curved meadow crown
             double t = absDx / roadHalf;
             if (biome.hasHighway) {
-                return baseH + dx * bank + t * t * 0.15;
-            } else {
-                return baseH + dx * bank * 0.55 - t * t * 0.35;
+                return baseH + dx * bank + t * t * 0.08;
             }
+            return baseH + dx * bank * 0.45 - t * t * 0.18;
         }
 
         double side = absDx - roadHalf;
-        double hillWave = Math.sin(wz * 0.032 + wx * 0.041 + (seed & 255)) * 4.2
-                + Math.cos(wz * 0.07 + wx * 0.025) * 1.9;
+        double rolling = Math.sin(wz * 0.022 + wx * 0.028 + (seed & 255)) * 6.5
+                + Math.cos(wz * 0.048 - wx * 0.019) * 3.2
+                + Math.sin(side * 0.045 + wz * 0.012) * 5.8;
+
+        // Smooth blend away from road shoulder so there's zero seam or cliff wall!
+        double blend = Math.min(1.0, side / 18.0);
+        blend = blend * blend * (3.0 - 2.0 * blend);
 
         if (biome == HasteBiome.VOLCANIC) {
-            // Dramatic drop-off flanks with sculpted clay ridges
-            double ridge = Math.sin(side * 0.12) * 3.8 - Math.max(0.0, side - 8.0) * 0.42;
-            return baseH + dx * bank + ridge + hillWave * 0.65 - 1.2;
+            // Sweeping volcanic valley flanks rising into dramatic distant basalt peaks
+            double ridge = side < 22.0
+                    ? -Math.sin((side / 22.0) * Math.PI * 0.5) * 4.5
+                    : -4.5 + Math.pow(Math.min(1.0, (side - 22.0) / 110.0), 1.3) * 36.0;
+            return baseH + dx * bank + (ridge + rolling * 0.95) * blend;
         } else if (biome == HasteBiome.DESERT) {
-            // Sweeping clay sand dunes rising on the sides
-            double dune = Math.pow(Math.min(1.0, side / 36.0), 1.25) * 11.5 + Math.sin(side * 0.09 + wz * 0.02) * 3.2;
-            return baseH + dx * bank * 0.4 + dune + hillWave * 0.7;
+            // Massive golden clay dunes & canyon walls stretching to the horizon
+            double dune = Math.pow(Math.min(1.0, side / 95.0), 1.15) * 28.0
+                    + Math.sin(side * 0.065 + wz * 0.016) * 4.8;
+            return baseH + dx * bank * 0.3 + (dune + rolling * 0.8) * blend;
         } else {
-            // Rounded Sky Meadow island curving gently down at the edges
-            double islandSlope = side < 26.0
-                    ? Math.sin(side * 0.085) * 4.5 + hillWave * 0.85
-                    : 4.5 - Math.pow((side - 26.0) * 0.26, 1.55) + hillWave * 0.5;
-            return baseH + dx * bank * 0.35 + islandSlope;
+            // Vast rolling Sky Meadow hills rising softly into scenic distant peaks
+            double hills = Math.pow(Math.min(1.0, side / 120.0), 1.2) * 22.0
+                    + Math.sin(side * 0.055) * 5.2;
+            return baseH + dx * bank * 0.25 + (hills + rolling * 0.85) * blend;
         }
     }
 
@@ -203,7 +208,7 @@ public class ShardGenerator {
 
     public static SurfaceSample sampleSurface(long seed, HasteBiome biome, double startX, double startY, double startZ, double wx, double wz) {
         double h = rawHeight(seed, biome, startX, startY, startZ, wx, wz);
-        double eps = 0.6;
+        double eps = 0.8;
         double hx = rawHeight(seed, biome, startX, startY, startZ, wx + eps, wz);
         double hxb = rawHeight(seed, biome, startX, startY, startZ, wx - eps, wz);
         double hz = rawHeight(seed, biome, startX, startY, startZ, wx, wz + eps);
@@ -227,7 +232,7 @@ public class ShardGenerator {
 
     public static List<BoostRing> getBoostRings(HasteRunState state, double minRelZ, double maxRelZ) {
         List<BoostRing> list = new ArrayList<>();
-        double spacing = state.biome == HasteBiome.VOLCANIC ? 68.0 : (state.biome == HasteBiome.DESERT ? 74.0 : 88.0);
+        double spacing = state.biome == HasteBiome.VOLCANIC ? 64.0 : (state.biome == HasteBiome.DESERT ? 72.0 : 78.0);
         int startIdx = Math.max(1, (int) Math.floor(minRelZ / spacing));
         int endIdx = (int) Math.ceil(maxRelZ / spacing);
 
@@ -235,12 +240,12 @@ public class ShardGenerator {
             double relZ = i * spacing;
             if (relZ > state.shardLength - 30.0) continue;
             double wz = state.shardStartZ + relZ;
-            double laneBias = (hash(state.seed, i * 17 + 9) - 0.5) * (state.biome.hasHighway ? 7.5 : 8.5);
+            double laneBias = i == 1 ? 0.0 : (hash(state.seed, i * 17 + 9) - 0.5) * 8.0;
             double wx = getRoadCenterX(state.seed, state.shardStartX, relZ) + laneBias;
             double surfY = rawHeight(state.seed, state.biome, state.shardStartX, state.shardStartY, state.shardStartZ, wx, wz);
             boolean isLoop = (state.biome == HasteBiome.DESERT && i % 2 == 0);
-            double radius = isLoop ? 11.5 : 4.8;
-            double lift = isLoop ? 8.2 : (hash(state.seed, i * 31) > 0.72 ? 5.8 : 2.9);
+            double radius = isLoop ? 13.5 : 5.4;
+            double lift = isLoop ? 9.5 : 3.2;
             list.add(new BoostRing(i, wx, surfY + lift, wz, radius, isLoop));
         }
         return list;
@@ -248,21 +253,21 @@ public class ShardGenerator {
 
     public static List<SparkNode> getSparks(HasteRunState state, double minRelZ, double maxRelZ) {
         List<SparkNode> list = new ArrayList<>();
-        double spacing = 14.0;
+        double spacing = 12.0;
         int startIdx = Math.max(2, (int) Math.floor(minRelZ / spacing));
         int endIdx = (int) Math.ceil(maxRelZ / spacing);
 
         for (int i = startIdx; i <= endIdx; i++) {
             if (state.collectedSparks.contains(i)) continue;
             double relZ = i * spacing;
-            if (relZ > state.shardLength - 18.0) continue;
+            if (relZ > state.shardLength - 20.0) continue;
             int group = i / 5;
-            if (hash(state.seed, group * 23 + 7) < 0.25) continue; // scenic breather gaps
+            if (hash(state.seed, group * 23 + 7) < 0.22) continue;
             double wz = state.shardStartZ + relZ;
-            double arcOffset = Math.sin(group * 1.9 + (state.seed & 15)) * 4.5;
+            double arcOffset = Math.sin(group * 1.7 + (state.seed & 15)) * 5.0;
             double wx = getRoadCenterX(state.seed, state.shardStartX, relZ) + arcOffset;
             double surfY = rawHeight(state.seed, state.biome, state.shardStartX, state.shardStartY, state.shardStartZ, wx, wz);
-            double arcHeight = 1.4 + Math.abs(Math.sin(i * 0.55)) * 1.6;
+            double arcHeight = 1.6 + Math.abs(Math.sin(i * 0.55)) * 1.4;
             list.add(new SparkNode(i, wx, surfY + arcHeight, wz));
         }
         return list;
@@ -270,7 +275,7 @@ public class ShardGenerator {
 
     public static List<GiantMachine> getGiantMachines(HasteRunState state, double minRelZ, double maxRelZ) {
         List<GiantMachine> list = new ArrayList<>();
-        double spacing = 115.0;
+        double spacing = 110.0;
         int startIdx = Math.max(1, (int) Math.floor(minRelZ / spacing));
         int endIdx = (int) Math.ceil(maxRelZ / spacing);
 
@@ -283,16 +288,15 @@ public class ShardGenerator {
             float side = (i % 2 == 0) ? 1.0f : -1.0f;
 
             if (state.biome == HasteBiome.VOLCANIC) {
-                // Iconic giant spinning starwheel straddling the highway + towering molten lava pillars
-                list.add(new GiantMachine(i * 10, GiantMachine.Type.STARWHEEL_TURBINE, roadX, surfY + 18.0, wz, 1.0, side));
-                list.add(new GiantMachine(i * 10 + 1, GiantMachine.Type.LAVA_PILLAR, roadX + side * 34.0, surfY - 26.0, wz - 18.0, 1.15, side));
-                list.add(new GiantMachine(i * 10 + 2, GiantMachine.Type.LAVA_PILLAR, roadX + side * 52.0, surfY - 30.0, wz + 22.0, 1.35, side));
-                list.add(new GiantMachine(i * 10 + 3, GiantMachine.Type.CRYSTAL_SPIRE, roadX - side * 22.0, surfY - 2.0, wz + 14.0, 1.0, -side));
+                list.add(new GiantMachine(i * 10, GiantMachine.Type.STARWHEEL_TURBINE, roadX, surfY + 21.0, wz, 1.15, side));
+                list.add(new GiantMachine(i * 10 + 1, GiantMachine.Type.LAVA_PILLAR, roadX + side * 38.0, surfY - 24.0, wz - 14.0, 1.25, side));
+                list.add(new GiantMachine(i * 10 + 2, GiantMachine.Type.LAVA_PILLAR, roadX + side * 62.0, surfY - 28.0, wz + 24.0, 1.45, side));
+                list.add(new GiantMachine(i * 10 + 3, GiantMachine.Type.CRYSTAL_SPIRE, roadX - side * 26.0, surfY - 1.0, wz + 16.0, 1.1, -side));
             } else if (state.biome == HasteBiome.DESERT) {
                 if (i % 2 == 0) {
-                    list.add(new GiantMachine(i * 10, GiantMachine.Type.DESERT_RAILGUN, roadX + side * 14.0, surfY + 1.0, wz, 1.05, side));
+                    list.add(new GiantMachine(i * 10, GiantMachine.Type.DESERT_RAILGUN, roadX + side * 18.0, surfY, wz, 1.2, side));
                 } else {
-                    list.add(new GiantMachine(i * 10, GiantMachine.Type.ZEBRA_REACTOR, roadX + side * 24.0, surfY + 2.0, wz, 1.1, side));
+                    list.add(new GiantMachine(i * 10, GiantMachine.Type.ZEBRA_REACTOR, roadX + side * 30.0, surfY, wz, 1.25, side));
                 }
             }
         }
@@ -301,7 +305,7 @@ public class ShardGenerator {
 
     public static List<PropNode> getProps(HasteRunState state, double minRelZ, double maxRelZ) {
         List<PropNode> list = new ArrayList<>();
-        double spacing = state.biome == HasteBiome.MEADOW ? 16.0 : 22.0;
+        double spacing = state.biome == HasteBiome.MEADOW ? 18.0 : 24.0;
         int startIdx = Math.max(0, (int) Math.floor(minRelZ / spacing));
         int endIdx = (int) Math.ceil(maxRelZ / spacing);
 
@@ -314,28 +318,29 @@ public class ShardGenerator {
 
             for (int sideIdx = 0; sideIdx < 2; sideIdx++) {
                 float side = sideIdx == 0 ? -1.0f : 1.0f;
-                int key = i * 41 + sideIdx * 13;
-                double r = hash(state.seed, key);
-                if (r < 0.22) continue;
+                for (int layer = 0; layer < 2; layer++) {
+                    int key = i * 67 + sideIdx * 19 + layer * 31;
+                    double r = hash(state.seed, key);
+                    if (r < (layer == 0 ? 0.25 : 0.42)) continue;
 
-                double lateral = roadHalf + 5.5 + hash(state.seed, key + 3) * 28.0;
-                double wx = roadX + side * lateral;
-                double wy = rawHeight(state.seed, state.biome, state.shardStartX, state.shardStartY, state.shardStartZ, wx, wz);
-                double scale = 0.85 + hash(state.seed, key + 5) * 1.1;
+                    double lateral = roadHalf + (layer == 0 ? 7.5 : 32.0) + hash(state.seed, key + 3) * (layer == 0 ? 22.0 : 48.0);
+                    double wx = roadX + side * lateral;
+                    double wy = rawHeight(state.seed, state.biome, state.shardStartX, state.shardStartY, state.shardStartZ, wx, wz);
+                    double scale = (layer == 0 ? 0.95 : 1.35) + hash(state.seed, key + 5) * 0.9;
 
-                if (state.biome == HasteBiome.MEADOW) {
-                    if (hash(state.seed, key + 7) > 0.72) {
-                        list.add(new PropNode(PropNode.Type.PURPLE_TREE, wx, wy, wz, scale * 1.15));
-                    } else if (hash(state.seed, key + 7) < 0.14) {
-                        list.add(new PropNode(PropNode.Type.BOULDER, wx, wy, wz, scale * 0.95));
-                    } else {
-                        list.add(new PropNode(PropNode.Type.CLAY_TREE, wx, wy, wz, scale * 1.1));
-                    }
-                } else if (state.biome == HasteBiome.DESERT) {
-                    list.add(new PropNode(PropNode.Type.CACTUS, wx, wy, wz, scale * 1.35));
-                } else {
-                    if (lateral < roadHalf + 11.5 && hash(state.seed, key + 11) > 0.45) {
-                        list.add(new PropNode(PropNode.Type.FIRE_ORB, roadX + side * (roadHalf + 4.2), wy + 1.8, wz, 1.0 + hash(state.seed, key + 13) * 0.8));
+                    if (state.biome == HasteBiome.MEADOW) {
+                        double t = hash(state.seed, key + 7);
+                        if (t > 0.70) {
+                            list.add(new PropNode(PropNode.Type.PURPLE_TREE, wx, wy, wz, scale));
+                        } else if (t < 0.14) {
+                            list.add(new PropNode(PropNode.Type.BOULDER, wx, wy, wz, scale * 0.85));
+                        } else {
+                            list.add(new PropNode(PropNode.Type.CLAY_TREE, wx, wy, wz, scale));
+                        }
+                    } else if (state.biome == HasteBiome.DESERT) {
+                        list.add(new PropNode(PropNode.Type.CACTUS, wx, wy, wz, scale * 1.25));
+                    } else if (layer == 0 && hash(state.seed, key + 11) > 0.55) {
+                        list.add(new PropNode(PropNode.Type.FIRE_ORB, roadX + side * (roadHalf + 4.8), wy + 1.8, wz, 0.95 + hash(state.seed, key + 13) * 0.65));
                     }
                 }
             }
@@ -345,13 +350,13 @@ public class ShardGenerator {
 
     public static Vec3 findBestGrappleAnchor(HasteRunState state) {
         double relZ = state.posZ - state.shardStartZ;
-        List<BoostRing> rings = getBoostRings(state, relZ + 12.0, relZ + 95.0);
+        List<BoostRing> rings = getBoostRings(state, relZ + 14.0, relZ + 110.0);
         Vec3 playerPos = new Vec3(state.posX, state.posY + 1.5, state.posZ);
 
         Vec3 best = null;
         double bestScore = Double.MAX_VALUE;
         for (BoostRing ring : rings) {
-            Vec3 top = new Vec3(ring.x, ring.y + ring.radius * 0.9 + 6.0, ring.z);
+            Vec3 top = new Vec3(ring.x, ring.y + ring.radius * 0.9 + 7.0, ring.z);
             double dist = top.distanceTo(playerPos);
             if (dist < bestScore) {
                 bestScore = dist;
@@ -360,8 +365,7 @@ public class ShardGenerator {
         }
         if (best != null) return best;
 
-        // Always allow emergency overhead energy anchor forward along the track!
-        double targetZ = state.posZ + 52.0;
+        double targetZ = state.posZ + 48.0;
         double targetX = getRoadCenterX(state.seed, state.shardStartX, targetZ - state.shardStartZ);
         double targetY = getRoadBaseY(state.seed, state.biome, state.shardStartY, targetZ - state.shardStartZ) + 18.0;
         return new Vec3(targetX, targetY, targetZ);

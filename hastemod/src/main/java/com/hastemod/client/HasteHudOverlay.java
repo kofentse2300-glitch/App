@@ -89,12 +89,12 @@ public class HasteHudOverlay {
         // 5. Bottom-center: Classic Haste Slim Energy Bar + Red Boost/Integrity Bar + Hearts + [R][G][Z][C]
         int barW = 196;
         int barX = w / 2 - barW / 2;
-        int energyY = h - 68;
+        int energyY = h - 72;
         float ePct = (float) Math.max(0.0, Math.min(1.0, state.energy / state.maxEnergy));
         gfx.fill(barX - 1, energyY - 1, barX + barW + 1, energyY + 5, 0xBB101218);
         gfx.fill(barX, energyY, barX + Math.round(barW * ePct), energyY + 4, 0xFFFFD832);
 
-        int boostY = h - 58;
+        int boostY = h - 62;
         float bPct = (float) Math.max(0.0, Math.min(1.0, state.speed / 190.0));
         gfx.fill(barX - 1, boostY - 1, barX + barW + 1, boostY + 5, 0xBB101218);
         gfx.fill(barX, boostY, barX + Math.round(barW * bPct), boostY + 4, 0xFFFF3A52);
@@ -105,14 +105,14 @@ public class HasteHudOverlay {
             heartsSb.append(i < state.hearts ? "❤ " : "♡ ");
         }
         String hs = heartsSb.toString().trim();
-        gfx.drawString(font, hs, w / 2 - font.width(hs) / 2, h - 48, 0xFFFF3B54, true);
+        gfx.drawString(font, hs, w / 2 - font.width(hs) / 2, h - 52, 0xFFFF3B54, true);
 
         // Ability Key Slots: R, G, Z, C
         int slotSize = 24;
         int gap = 8;
         int totalW = slotSize * 4 + gap * 3;
         int sx = w / 2 - totalW / 2;
-        int sy = h - 32;
+        int sy = h - 38;
         drawSlot(gfx, font, sx, sy, slotSize, "R", state.boardActive ? 1.0f : 0.0f, 0.0f, 0xFF47EBFF, "Board");
         drawSlot(gfx, font, sx + (slotSize + gap), sy, slotSize, "G", state.grappleActive ? 1.0f : 0.0f,
                 state.grappleCooldown / (float) state.grappleMaxCooldown, 0xFFFFCA3A, "Grapple");
@@ -120,6 +120,8 @@ public class HasteHudOverlay {
                 state.hourglassCooldown / (float) state.hourglassMaxCooldown, 0xFFC16EFF, "Slow");
         drawSlot(gfx, font, sx + (slotSize + gap) * 3, sy, slotSize, "C", state.overdriveTicks > 0 ? 1.0f : 0.0f,
                 state.overdriveCooldown / (float) state.overdriveMaxCooldown, 0xFFFF8F2B, "Boost");
+        String hint = "W/S Pace  ·  A/D Carve  ·  Space/Shift Dive  ·  H Exit";
+        gfx.drawString(font, hint, w / 2 - font.width(hint) / 2, h - 10, 0xCCFFFFFF, true);
     };
 
     private static void drawSlot(GuiGraphics gfx, Font font, int x, int y, int size,
@@ -155,19 +157,19 @@ public class HasteHudOverlay {
         // Radial speed streaks / pseudo motion blur around viewport perimeter
         if (speedLines > 0.08f || state.boostFlashTicks > 0) {
             float strength = Math.min(1.0f, speedLines + (state.boostFlashTicks > 0 ? 0.45f : 0.0f));
-            int lineCount = 26;
+            int lineCount = 18;
             buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             for (int i = 0; i < lineCount; i++) {
                 float angle = (float) (i * (Math.PI * 2.0 / lineCount) + state.animTime * 0.8);
                 float flicker = 0.45f + 0.55f * (float) Math.abs(Math.sin(state.animTime * 19.0 + i * 2.7));
-                float rIn = Math.min(w, h) * (0.44f - strength * 0.14f);
+                float rIn = Math.min(w, h) * (0.58f - strength * 0.08f);
                 float rOut = Math.max(w, h) * 0.78f;
                 float dx = (float) Math.cos(angle);
                 float dy = (float) Math.sin(angle);
                 float px = -dy;
                 float py = dx;
                 float halfW = (1.2f + strength * 2.8f) * flicker;
-                int alpha = Math.round(strength * flicker * 92);
+                int alpha = Math.round(strength * flicker * 42);
                 int rgb = (state.boostFlashTicks > 0 && i % 3 == 0) ? 0xFFE35A : (i % 4 == 0 ? 0x7DF4FF : 0xFFFFFF);
                 int cOut = (alpha << 24) | rgb;
                 int cIn = (0x00 << 24) | rgb;
@@ -187,7 +189,7 @@ public class HasteHudOverlay {
 
         // Golden flash on Perfect Landing or Boost Ring
         if (state.perfectFlash > 0.02f) {
-            int a = Math.round(state.perfectFlash * 60);
+            int a = Math.round(state.perfectFlash * 28);
             gfx.fill(0, 0, w, h, (a << 24) | 0xFFE86E);
         }
 
