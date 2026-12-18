@@ -17,9 +17,11 @@ public final class SLFClientModEvents {
     public static final KeyMapping KEY_SKILL_TREE = new KeyMapping("key.shangrilafrontier.skill_tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.shangrilafrontier");
     public static final KeyMapping KEY_QUEST_LOG = new KeyMapping("key.shangrilafrontier.quest_log", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.shangrilafrontier");
     public static final KeyMapping KEY_RPG_CAMERA = new KeyMapping("key.shangrilafrontier.rpg_camera", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, "key.categories.shangrilafrontier");
-    public static final KeyMapping KEY_WEAPON_SKILL = new KeyMapping("key.shangrilafrontier.weapon_skill", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.shangrilafrontier");
-    public static final KeyMapping KEY_FUSION = new KeyMapping("key.shangrilafrontier.togetsu_fusion", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.shangrilafrontier");
-    public static final KeyMapping KEY_LOCK_ON = new KeyMapping("key.shangrilafrontier.lock_on", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.shangrilafrontier");
+    public static final KeyMapping KEY_ABILITY_R = new KeyMapping("key.shangrilafrontier.ability_r", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.shangrilafrontier");
+    public static final KeyMapping KEY_ABILITY_G = new KeyMapping("key.shangrilafrontier.ability_g", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.shangrilafrontier");
+    public static final KeyMapping KEY_ABILITY_Z = new KeyMapping("key.shangrilafrontier.ability_z", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.shangrilafrontier");
+    public static final KeyMapping KEY_ABILITY_C = new KeyMapping("key.shangrilafrontier.ability_c", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.shangrilafrontier");
+    public static final KeyMapping KEY_LOCK_ON = new KeyMapping("key.shangrilafrontier.lock_on", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.shangrilafrontier");
     public static final KeyMapping KEY_MUSIC = new KeyMapping("key.shangrilafrontier.music_toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, "key.categories.shangrilafrontier");
 
     @SubscribeEvent
@@ -27,8 +29,10 @@ public final class SLFClientModEvents {
         event.register(KEY_SKILL_TREE);
         event.register(KEY_QUEST_LOG);
         event.register(KEY_RPG_CAMERA);
-        event.register(KEY_WEAPON_SKILL);
-        event.register(KEY_FUSION);
+        event.register(KEY_ABILITY_R);
+        event.register(KEY_ABILITY_G);
+        event.register(KEY_ABILITY_Z);
+        event.register(KEY_ABILITY_C);
         event.register(KEY_LOCK_ON);
         event.register(KEY_MUSIC);
     }

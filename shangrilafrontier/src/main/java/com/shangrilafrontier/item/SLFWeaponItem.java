@@ -188,10 +188,8 @@ public class SLFWeaponItem extends SwordItem {
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tips, TooltipFlag flag) {
         tips.add(Component.literal("\u00a77" + kind.tooltip));
-        tips.add(Component.literal("\u00a7bRight-Click / R: \u00a7fSignature Vorpal Skill"));
-        if (kind == WeaponKind.TOGETSU) {
-            tips.add(Component.literal("\u00a7eV (at 100% Fusion): \u00a7fTwin Moon — Crescent Vorpal"));
-        }
+        tips.add(Component.literal("\u00a7bRight-Click: \u00a7fWeapon Signature Skill"));
+        tips.add(Component.literal("\u00a7bR: \u00a7fVorpal Dash  \u00a7eG: \u00a7fTwin Moon  \u00a7aZ: \u00a7fSky Parry  \u00a7dC: \u00a7fTempest"));
     }
 
     @Override

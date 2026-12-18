@@ -70,7 +70,7 @@ public final class SLFWorldEvents {
                 wd.setDirty();
                 SLFLandmarkBuilder.ensureFirstiaPlaza(sl, sp.blockPosition());
             }
-            sp.sendSystemMessage(Component.literal("\u00a7bWelcome to Shangri-La Frontier! \u00a7fK=Skill Tree | J=Story | F6=RPG Camera | R=Vorpal Skill | M=Music"));
+            sp.sendSystemMessage(Component.literal("\u00a7bWelcome to Shangri-La Frontier! \u00a7fRMB=Weapon | R=Dash | G=Twin Moon | Z=Parry | C=Tempest | K=Skills | J=Story | X=Lock-On | F6=RPG Cam | M=Music"));
             SLFNetwork.sendCutscene(sp, "opening_firstia");
         }
         SLFPlayerData.applySkillAttributes(sp);

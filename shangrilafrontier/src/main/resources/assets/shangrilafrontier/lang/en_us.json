@@ -54,8 +54,10 @@
   "key.shangrilafrontier.skill_tree": "Open Skill Tree",
   "key.shangrilafrontier.quest_log": "Open Story Journal",
   "key.shangrilafrontier.rpg_camera": "Toggle RPG 3rd-Person Camera",
-  "key.shangrilafrontier.weapon_skill": "Use Vorpal / Weapon Skill",
-  "key.shangrilafrontier.togetsu_fusion": "Fuse Togetsu / Twin Moon",
-  "key.shangrilafrontier.lock_on": "Cycle Combat Lock-On",
-  "key.shangrilafrontier.music_toggle": "Toggle Anime Soundtrack"
+  "key.shangrilafrontier.lock_on": "Cycle Combat Lock-On (X)",
+  "key.shangrilafrontier.music_toggle": "Toggle Anime Soundtrack",
+  "key.shangrilafrontier.ability_r": "Vorpal Dash (R)",
+  "key.shangrilafrontier.ability_g": "Twin Moon / Crescent Vorpal (G)",
+  "key.shangrilafrontier.ability_z": "Sky Parry Counter (Z)",
+  "key.shangrilafrontier.ability_c": "Vorpal Tempest Spin (C)"
 }

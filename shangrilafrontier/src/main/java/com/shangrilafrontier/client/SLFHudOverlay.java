@@ -65,7 +65,7 @@ public final class SLFHudOverlay {
         // Compact key hints at bottom-left
         String camMode = SLFClientState.rpgCameraEnabled ? "RPG CAM" : "STD CAM";
         String mus = SLFClientState.musicEnabled ? "OST ON" : "OST OFF";
-        g.drawString(mc.font, "[K] Skills  [J] Story  [F6] " + camMode + "  [R] Skill  [M] " + mus, 12, h - 14, 0x99DDEEFF, true);
+        g.drawString(mc.font, "[RMB] Weapon  [R] Dash  [G] Twin Moon  [Z] Parry  [C] Tempest  [K] Skills  [J] Story  [X] Lock  [F6] " + camMode + "  [M] " + mus, 12, h - 14, 0xB8DDEEFF, true);
 
         // Lock-on target indicator
         LivingEntity lt = SLFClientState.lockTarget;

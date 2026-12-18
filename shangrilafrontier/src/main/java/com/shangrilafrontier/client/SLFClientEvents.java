@@ -80,12 +80,20 @@ public final class SLFClientEvents {
             mc.options.setCameraType(SLFClientState.rpgCameraEnabled ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
             player.displayClientMessage(Component.literal("\u00a7b[Camera] " + (SLFClientState.rpgCameraEnabled ? "RPG 3rd-Person ON" : "Standard Camera")), true);
         }
-        if (SLFClientModEvents.KEY_WEAPON_SKILL.consumeClick()) {
-            SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(0));
+        if (SLFClientModEvents.KEY_ABILITY_R.consumeClick()) {
+            SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(1));
             SLFClientState.animSwingProgress = 1.0f;
         }
-        if (SLFClientModEvents.KEY_FUSION.consumeClick()) {
-            SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(1));
+        if (SLFClientModEvents.KEY_ABILITY_G.consumeClick()) {
+            SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(2));
+            SLFClientState.animSwingProgress = 1.0f;
+        }
+        if (SLFClientModEvents.KEY_ABILITY_Z.consumeClick()) {
+            SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(3));
+        }
+        if (SLFClientModEvents.KEY_ABILITY_C.consumeClick()) {
+            SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(4));
+            SLFClientState.animSwingProgress = 1.0f;
         }
         if (SLFClientModEvents.KEY_LOCK_ON.consumeClick()) {
             cycleLockOn(player);

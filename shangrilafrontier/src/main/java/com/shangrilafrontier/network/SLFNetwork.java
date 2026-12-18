@@ -14,7 +14,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import com.shangrilafrontier.core.SLFEffects;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
@@ -131,14 +138,84 @@ public final class SLFNetwork {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer sp = ctx.get().getSender();
                 if (sp == null) return;
+                Vec3 look = sp.getLookAngle().normalize();
                 ItemStack held = sp.getMainHandItem();
-                if (m.kind == 1 && SLFPlayerData.hasSkill(sp, "shadow_dash")) {
-                    Vec3 look = sp.getLookAngle().normalize();
-                    sp.setDeltaMovement(look.x * 1.65, 0.28, look.z * 1.65);
-                    sp.hurtMarked = true;
-                    sendSlashVfx(sp, sp.position().add(0, 1.0, 0), 0xFF7EFFB2, 1.4f);
-                } else if (held.getItem() instanceof SLFWeaponItem w) {
-                    w.triggerWeaponSkill(sp, held);
+                switch (m.kind) {
+                    case 1 -> {
+                        // R: Vorpal Step / Shadow Dash
+                        double boost = SLFPlayerData.hasSkill(sp, "shadow_dash") ? 1.95 : 1.5;
+                        sp.setDeltaMovement(look.x * boost, 0.28, look.z * boost);
+                        sp.hurtMarked = true;
+                        sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1));
+                        sp.level().playSound(null, sp.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7f, 1.5f);
+                        sendSlashVfx(sp, sp.position().add(0, 1.0, 0), 0xFF7EFFB2, 1.6f);
+                        for (LivingEntity e : sp.level().getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(4.2, 2.0, 4.2), en -> en != sp && en.isAlive())) {
+                            e.hurt(sp.damageSources().playerAttack(sp), 7.5f);
+                            SLFPlayerData.incrementCombo(sp);
+                        }
+                        syncPlayer(sp);
+                    }
+                    case 2 -> {
+                        // G: Twin Moon / Crescent Vorpal Ultimate
+                        boolean fullFusion = SLFPlayerData.getFusionGauge(sp) >= 100.0f;
+                        float dmg = fullFusion ? 28.0f : 16.0f;
+                        double range = fullFusion ? 10.0 : 6.8;
+                        if (fullFusion) {
+                            SLFPlayerData.setFusionGauge(sp, 0.0f);
+                            sp.sendSystemMessage(Component.literal("\u00a7b[Twin Moon] Crescent Vorpal unleashed!"));
+                        } else {
+                            SLFPlayerData.addFusionGauge(sp, 18.0f);
+                            sp.sendSystemMessage(Component.literal("\u00a7b[Crescent Vorpal] Dual-arc slash!"));
+                        }
+                        sp.addEffect(new MobEffectInstance(SLFEffects.VORPAL_OVERDRIVE.get(), 120, fullFusion ? 1 : 0));
+                        sp.level().playSound(null, sp.blockPosition(), SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 0.85f, fullFusion ? 1.5f : 1.15f);
+                        sendSlashVfx(sp, sp.position().add(look.scale(2.8)).add(0, 1.2, 0), fullFusion ? 0xFFEAFFFF : 0xFF5CE1FF, fullFusion ? 2.9f : 2.1f);
+                        AABB box = sp.getBoundingBox().inflate(range, 2.8, range);
+                        for (LivingEntity e : sp.level().getEntitiesOfClass(LivingEntity.class, box, en -> en != sp && en.isAlive())) {
+                            e.hurt(sp.damageSources().playerAttack(sp), dmg);
+                            Vec3 push = e.position().subtract(sp.position()).normalize();
+                            e.push(push.x * 0.7, 0.25, push.z * 0.7);
+                            SLFPlayerData.incrementCombo(sp);
+                        }
+                        SLFPlayerData.addVorpalSoul(sp, 14.0f);
+                        syncPlayer(sp);
+                    }
+                    case 3 -> {
+                        // Z: Sky Parry / Counter Stance
+                        sp.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 2));
+                        sp.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 80, 1));
+                        sp.level().playSound(null, sp.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.1f, 1.35f);
+                        sendSlashVfx(sp, sp.position().add(0, 1.1, 0), 0xFFFFD85C, 1.9f);
+                        for (LivingEntity e : sp.level().getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(5.2, 2.4, 5.2), en -> en != sp && en.isAlive())) {
+                            e.hurt(sp.damageSources().playerAttack(sp), 9.0f);
+                            Vec3 push = e.position().subtract(sp.position()).normalize();
+                            e.push(push.x * 1.1, 0.35, push.z * 1.1);
+                        }
+                        sp.sendSystemMessage(Component.literal("\u00a7e[Sky Parry] Counter barrier active!"));
+                        syncPlayer(sp);
+                    }
+                    case 4 -> {
+                        // C: Vorpal Tempest (360° spinning slash storm)
+                        sp.level().playSound(null, sp.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3f, 0.95f);
+                        sendSlashVfx(sp, sp.position().add(0, 1.0, 0), 0xFFC080FF, 2.5f);
+                        sendSlashVfx(sp, sp.position().add(0, 1.4, 0), 0xFF5CE1FF, 2.0f);
+                        AABB box = sp.getBoundingBox().inflate(6.4, 2.5, 6.4);
+                        int hits = 0;
+                        for (LivingEntity e : sp.level().getEntitiesOfClass(LivingEntity.class, box, en -> en != sp && en.isAlive())) {
+                            e.hurt(sp.damageSources().playerAttack(sp), 13.5f);
+                            SLFPlayerData.incrementCombo(sp);
+                            hits++;
+                        }
+                        SLFPlayerData.addFusionGauge(sp, Math.min(35.0f, 10.0f + hits * 8.0f));
+                        SLFPlayerData.addVorpalSoul(sp, 10.0f);
+                        sp.sendSystemMessage(Component.literal("\u00a7d[Vorpal Tempest] Spinning blade storm!"));
+                        syncPlayer(sp);
+                    }
+                    default -> {
+                        if (held.getItem() instanceof SLFWeaponItem w) {
+                            w.triggerWeaponSkill(sp, held);
+                        }
+                    }
                 }
             });
             ctx.get().setPacketHandled(true);
