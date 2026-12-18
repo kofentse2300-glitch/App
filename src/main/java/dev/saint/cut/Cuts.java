@@ -123,10 +123,12 @@ public final class Cuts {
             final double k = t / (double) dur;
             Combat.later(t0 + t, () -> {
                 Vec3 pos = start.add(target.subtract(start).scale(k * k * 0.4 + k * 0.6));
-                l.sendParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 20, 1.6, 1.6, 1.6, 0.06);
-                l.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x - 3, pos.y + 3, pos.z - 2, 8, 1.2, 1.2, 1.2, 0.02);
-                l.sendParticles(ParticleTypes.LAVA, pos.x, pos.y, pos.z, 4, 1.0, 1.0, 1.0, 0.0);
-                l.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 4, 0.8, 0.8, 0.8, 0.1);
+                // overrideLimiter: the meteor is far away, normal particles only reach 32 blocks
+                l.sendParticles(p, ParticleTypes.FLAME, true, pos.x, pos.y, pos.z, 40, 2.2, 2.2, 2.2, 0.08);
+                l.sendParticles(p, ParticleTypes.LARGE_SMOKE, true, pos.x - 4, pos.y + 4, pos.z - 3, 16, 1.8, 1.8, 1.8, 0.02);
+                l.sendParticles(p, ParticleTypes.LAVA, true, pos.x, pos.y, pos.z, 10, 1.4, 1.4, 1.4, 0.0);
+                l.sendParticles(p, ParticleTypes.END_ROD, true, pos.x, pos.y, pos.z, 10, 1.2, 1.2, 1.2, 0.12);
+                l.sendParticles(p, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, pos.x - 6, pos.y + 6, pos.z - 4, 3, 1.0, 1.0, 1.0, 0.01);
             });
         }
         Combat.later(t0 + dur + 2, () -> {
