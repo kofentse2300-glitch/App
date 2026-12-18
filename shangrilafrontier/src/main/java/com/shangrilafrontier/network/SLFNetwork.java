@@ -185,8 +185,9 @@ public final class SLFNetwork {
                     case "ctarnidd_staff" -> { mat = SLFItems.ABYSSAL_PEARL.get(); out = SLFItems.CTARNIDD_ABYSS_STAFF.get(); cost = 1; }
                     case "holy_water" -> { out = SLFItems.ERISTELLA_HOLY_WATER.get(); cost = 1; }
                 }
-                if (out != null && sp.getInventory().countItem(mat) >= cost) {
-                    sp.getInventory().clearOrCountMatchingItems(s -> s.is(mat), cost, sp.inventoryMenu.getCraftSlots());
+                final Item reqMat = mat;
+                if (out != null && sp.getInventory().countItem(reqMat) >= cost) {
+                    sp.getInventory().clearOrCountMatchingItems(s -> s.is(reqMat), cost, sp.inventoryMenu.getCraftSlots());
                     sp.getInventory().add(new ItemStack(out));
                     sp.sendSystemMessage(Component.literal("\u00a7e[Vysache] Forged " + out.getDescription().getString() + "!"));
                 } else {
