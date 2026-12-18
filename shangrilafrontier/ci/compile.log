@@ -1,0 +1,25 @@
+[22:26:37] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/App/App/shangrilafrontier/src/main/java/com/shangrilafrontier/network/SLFNetwork.java:189: error: local variables referenced from a lambda expression must be final or effectively final
+                    sp.getInventory().clearOrCountMatchingItems(s -> s.is(mat), cost, sp.inventoryMenu.getCraftSlots());
+                                                                          ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+--
+* Get more help at https://help.gradle.org
+
+BUILD FAILED in 1m 30s
+1 actionable task: 1 executed
