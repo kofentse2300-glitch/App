@@ -23,6 +23,7 @@ public class MonsterRenderer extends MobRenderer<SfMonster, EntityModel<SfMonste
     private static EntityModel<SfMonster> model(EntityRendererProvider.Context ctx, Kind k) {
         return switch (k.model) {
             case "quad" -> new MonsterModels.Quad(ctx.bakeLayer(ClientEvents.QUAD_LAYER));
+            case "kraken" -> new MonsterModels.Kraken(ctx.bakeLayer(ClientEvents.KRAKEN_LAYER));
             case "floater" -> new MonsterModels.Floater(ctx.bakeLayer(ClientEvents.FLOAT_LAYER));
             default -> new MonsterModels.Biped(ctx.bakeLayer(ClientEvents.BIPED_LAYER));
         };

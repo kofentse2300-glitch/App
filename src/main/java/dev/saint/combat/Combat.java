@@ -182,6 +182,7 @@ public final class Combat {
     // ---- entry point from the network ----
 
     public static void act(ServerPlayer p, int kind) {
+        if (dev.saint.cut.Cuts.busy(p)) return;
         PS s = ps(p);
         switch (kind) {
             case A_ATTACK -> attack(p, s);

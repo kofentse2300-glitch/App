@@ -29,6 +29,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 
 public class SfMonster extends Monster {
     private Kind kind;
+    public dev.saint.boss.Bosses.State boss;
 
     public SfMonster(EntityType<? extends SfMonster> type, Level level) {
         super(type, level);
@@ -51,7 +52,7 @@ public class SfMonster extends Monster {
 
     public static AttributeSupplier.Builder attributes(Kind k) {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, k.health).add(Attributes.ATTACK_DAMAGE, k.damage)
-                .add(Attributes.MOVEMENT_SPEED, k.speed).add(Attributes.FOLLOW_RANGE, 32).add(Attributes.KNOCKBACK_RESISTANCE, k.scale > 1.2f ? 0.6 : 0.0)
+                .add(Attributes.MOVEMENT_SPEED, k.speed).add(Attributes.FOLLOW_RANGE, k.isBoss() ? 64 : 32).add(Attributes.KNOCKBACK_RESISTANCE, k.isBoss() ? 1.0 : k.scale > 1.2f ? 0.6 : 0.0)
                 .add(Attributes.FLYING_SPEED, k.speed);
     }
 
@@ -69,6 +70,11 @@ public class SfMonster extends Monster {
 
     @Override
     protected void registerGoals() {
+        if (kind() == Kind.KRAKEN) {
+            goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 40f));
+            targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+            return;
+        }
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, false));
         if (kind().flying) goalSelector.addGoal(5, new WaterAvoidingRandomFlyingGoal(this, 1.0));
@@ -106,10 +112,22 @@ public class SfMonster extends Monster {
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if (boss != null) boss.bar.removeAllPlayers();
+        super.remove(reason);
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double d) {
+        return !kind().isBoss() && super.removeWhenFarAway(d);
+    }
+
+    @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide) return;
         Kind k = kind();
+        if (k.isBoss()) dev.saint.boss.Bosses.tick(this);
         if ((k == Kind.EMBER_IMP || k == Kind.BONE_ONI) && tickCount % 4 == 0)
             ((ServerLevel) level()).sendParticles(ParticleTypes.SMALL_FLAME, getX(), getY() + getBbHeight() * 0.5, getZ(), 1, 0.2, 0.3, 0.2, 0.0);
         if ((k == Kind.HAUNT || k == Kind.ELDRITCH_EYE) && tickCount % 5 == 0)
@@ -121,12 +139,12 @@ public class SfMonster extends Monster {
     @Override
     protected void dropCustomDeathLoot(DamageSource src, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(src, looting, recentlyHit);
-        int coins = random.nextInt(3 + looting);
+        int coins = kind().isBoss() ? 30 + random.nextInt(20) : random.nextInt(3 + looting);
         if (coins > 0) spawnAtLocation(new ItemStack(dev.saint.Reg.GOLD_COIN.get(), coins));
         Kind k = kind();
         if (k.drop != null && random.nextFloat() < k.dropChance + looting * 0.1f) {
             var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(k.drop));
-            if (item != null) spawnAtLocation(new ItemStack(item, 1 + random.nextInt(2)));
+            if (item != null) spawnAtLocation(new ItemStack(item, (k.isBoss() ? 3 : 1) + random.nextInt(2)));
         }
     }
 }

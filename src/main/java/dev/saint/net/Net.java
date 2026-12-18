@@ -46,8 +46,22 @@ public final class Net {
     public record HudSync(int[] cd, int form, int formLeft, int formCd, int chain, int unlocked, int combo, boolean blade) {
     }
 
+    /** one camera waypoint: where the camera is, what it looks at, and how many ticks it takes to get here */
+    public record Key(double x, double y, double z, double lx, double ly, double lz, float fov, int ticks) {
+    }
+
+    public record Cap(String text, int from, int dur) {
+    }
+
+    /** style 0 = full cutscene (camera, bars, frozen player); 1 = just a big place title */
+    public record Cutscene(int style, java.util.List<Key> keys, java.util.List<Cap> caps, String title, String sub, int titleAt, int titleDur, int total) {
+    }
+
+    public record CutSkip() {
+    }
+
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(SaintFrontier.ID, "main"), () -> "3", "3"::equals, "3"::equals);
+            new ResourceLocation(SaintFrontier.ID, "main"), () -> "4", "4"::equals, "4"::equals);
 
     public static void register() {
         CHANNEL.messageBuilder(Dialogue.class, 0, NetworkDirection.PLAY_TO_CLIENT)
@@ -152,6 +166,53 @@ public final class Net {
                     return new HudSync(cd, b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean());
                 })
                 .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.ClientCombat.hudSync(m)))
+                .add();
+        CHANNEL.messageBuilder(Cutscene.class, 8, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((m, b) -> {
+                    b.writeVarInt(m.style());
+                    b.writeVarInt(m.keys().size());
+                    for (Key k : m.keys()) {
+                        b.writeDouble(k.x());
+                        b.writeDouble(k.y());
+                        b.writeDouble(k.z());
+                        b.writeDouble(k.lx());
+                        b.writeDouble(k.ly());
+                        b.writeDouble(k.lz());
+                        b.writeFloat(k.fov());
+                        b.writeVarInt(k.ticks());
+                    }
+                    b.writeVarInt(m.caps().size());
+                    for (Cap c : m.caps()) {
+                        b.writeUtf(c.text());
+                        b.writeVarInt(c.from());
+                        b.writeVarInt(c.dur());
+                    }
+                    b.writeUtf(m.title());
+                    b.writeUtf(m.sub());
+                    b.writeVarInt(m.titleAt());
+                    b.writeVarInt(m.titleDur());
+                    b.writeVarInt(m.total());
+                })
+                .decoder(b -> {
+                    int style = b.readVarInt();
+                    int n = b.readVarInt();
+                    java.util.List<Key> keys = new java.util.ArrayList<>();
+                    for (int i = 0; i < n; i++) keys.add(new Key(b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt()));
+                    int c = b.readVarInt();
+                    java.util.List<Cap> caps = new java.util.ArrayList<>();
+                    for (int i = 0; i < c; i++) caps.add(new Cap(b.readUtf(), b.readVarInt(), b.readVarInt()));
+                    return new Cutscene(style, keys, caps, b.readUtf(), b.readUtf(), b.readVarInt(), b.readVarInt(), b.readVarInt());
+                })
+                .consumerMainThread((m, ctx) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.saint.client.CutClient.start(m)))
+                .add();
+        CHANNEL.messageBuilder(CutSkip.class, 9, NetworkDirection.PLAY_TO_SERVER)
+                .encoder((m, b) -> {
+                })
+                .decoder(b -> new CutSkip())
+                .consumerMainThread((m, ctx) -> {
+                    ServerPlayer p = ctx.get().getSender();
+                    if (p != null) dev.saint.cut.Cuts.skip(p);
+                })
                 .add();
     }
 

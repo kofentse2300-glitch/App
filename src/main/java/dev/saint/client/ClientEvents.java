@@ -35,6 +35,7 @@ public final class ClientEvents {
     public static final ModelLayerLocation NPC_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "npc"), "main");
     public static final ModelLayerLocation BIPED_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "biped"), "main");
     public static final ModelLayerLocation QUAD_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "quad"), "main");
+    public static final ModelLayerLocation KRAKEN_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "kraken"), "main");
     public static final ModelLayerLocation FLOAT_LAYER = new ModelLayerLocation(new ResourceLocation(SaintFrontier.ID, "floater"), "main");
 
     @Mod.EventBusSubscriber(modid = SaintFrontier.ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -56,6 +57,7 @@ public final class ClientEvents {
             e.registerLayerDefinition(BIPED_LAYER, MonsterModels.Biped::create);
             e.registerLayerDefinition(QUAD_LAYER, MonsterModels.Quad::create);
             e.registerLayerDefinition(FLOAT_LAYER, MonsterModels.Floater::create);
+            e.registerLayerDefinition(KRAKEN_LAYER, MonsterModels.Kraken::create);
         }
 
         @SubscribeEvent

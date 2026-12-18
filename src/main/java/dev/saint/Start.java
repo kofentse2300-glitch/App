@@ -33,6 +33,7 @@ public final class Start {
         int y = Sites.height(x, z) + 1;
         p.teleportTo(level, x + 0.5, y, z + 0.5, 90, 10);
         p.setRespawnPosition(SaintFrontier.DIM, new net.minecraft.core.BlockPos(x, y, z), 90, true, false);
+        dev.saint.cut.Cuts.arrived(p);
     }
 
     @SubscribeEvent

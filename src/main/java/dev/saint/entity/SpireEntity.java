@@ -31,6 +31,8 @@ public class SpireEntity extends Entity {
     public int age;
     public float damage = 20;
     public UUID owner;
+    /** boss spires: they hurt players instead of monsters, and do not lift them */
+    public boolean vsPlayers;
     private final List<LivingEntity> held = new ArrayList<>();
 
     public SpireEntity(EntityType<?> type, Level level) {
@@ -78,8 +80,18 @@ public class SpireEntity extends Entity {
         ServerPlayer p = owner == null ? null : level().getServer().getPlayerList().getPlayer(owner);
         if (age >= 3 && age < life - 6) {
             AABB box = new AABB(getX() - radius() * 1.3, getY() - 0.3, getZ() - radius() * 1.3, getX() + radius() * 1.3, getY() + height() * 0.8, getZ() + radius() * 1.3);
-            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, box, x -> Combat.foeOf(x, p))) {
+            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, box, x -> vsPlayers ? x instanceof ServerPlayer sp && !sp.isCreative() && !sp.isSpectator() : Combat.foeOf(x, p))) {
                 if (held.contains(e)) continue;
+                if (vsPlayers) {
+                    held.add(e);
+                    e.invulnerableTime = 0;
+                    e.hurt(damageSources().generic(), damage);
+                    e.addEffect(new MobEffectInstance(Reg.BLEED.get(), 100, 0));
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 2));
+                    e.setDeltaMovement(e.getDeltaMovement().add(0, 0.55, 0));
+                    e.hurtMarked = true;
+                    continue;
+                }
                 held.add(e);
                 e.invulnerableTime = 0;
                 e.hurt(p != null ? p.damageSources().playerAttack(p) : damageSources().generic(), damage);
@@ -94,6 +106,7 @@ public class SpireEntity extends Entity {
                 it.remove();
                 continue;
             }
+            if (vsPlayers) continue;
             double ty = getY() + Math.min(height() * 0.38, 1.9);
             e.setDeltaMovement(0, 0, 0);
             e.fallDistance = 0;

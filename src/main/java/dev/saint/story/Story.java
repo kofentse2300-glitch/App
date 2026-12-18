@@ -233,13 +233,21 @@ public final class Story {
     public static void tick(ServerPlayer p) {
         if (!inWorld(p)) return;
         autoStart(p);
+        dev.saint.cut.Cuts.tick(p);
+        dev.saint.boss.Bosses.arenas(p);
         var region = Sites.kingdomAt(p.getX(), p.getZ());
         String last = Journal.root(p).getString("region");
         String now = region == null ? "" : region.name();
         if (!now.equals(last)) {
             Journal.root(p).putString("region", now);
             if (region != null) {
-                Net.toast(p, region.title, region.subtitle, 1);
+                String seen = "seen_" + region.name();
+                if (!Journal.flag(p, seen) && !dev.saint.cut.Cuts.busy(p)) {
+                    Journal.setFlag(p, seen);
+                    dev.saint.cut.Cuts.kingdom(p, region);
+                } else {
+                    dev.saint.cut.Cuts.title(p, region.title, region.subtitle);
+                }
                 String wp = switch (region) {
                     case SAINT -> "capital";
                     case DOCKS -> "docks";

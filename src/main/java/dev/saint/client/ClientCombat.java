@@ -107,6 +107,15 @@ public final class ClientCombat {
         jump = in.jumping;
         // sneak never crouches and never slows you down; pressing it dashes instead
         in.shiftKeyDown = false;
+        if (CutClient.frozen()) {
+            in.forwardImpulse = 0;
+            in.leftImpulse = 0;
+            in.jumping = false;
+            fwd = 0;
+            strafe = 0;
+            jump = false;
+            return;
+        }
         // the dash is pushed in right before the player moves, every tick, so it cannot be eaten by friction
         if (dashTicks > 0 && e.getEntity() == Minecraft.getInstance().player) {
             dashTicks--;
@@ -146,6 +155,21 @@ public final class ClientCombat {
         shake *= 0.86f;
         fovKick *= 0.85f;
         if (dashCd > 0) dashCd--;
+        if (CutClient.frozen()) {
+            while (RUSH.consumeClick()) {
+            }
+            while (STARFALL.consumeClick()) {
+            }
+            while (VOLLEY.consumeClick()) {
+            }
+            while (FORM.consumeClick()) {
+            }
+            while (mc.options.keyShift.consumeClick()) {
+            }
+            climbing = false;
+            gliding = false;
+            return;
+        }
         if (mc.screen == null) {
             while (RUSH.consumeClick()) send(Combat.A_RUSH);
             while (STARFALL.consumeClick()) send(Combat.A_STARFALL);
@@ -269,7 +293,11 @@ public final class ClientCombat {
         double s = Mth.clamp(hs + (0.45 - hs) * 0.06 - look.y * 0.05, 0.24, 1.0);
         double vy = Mth.clamp(look.y * 0.4 - 0.045, -0.55, 0.18);
         if (vy > 0 && s < 0.35) vy *= 0.3;
-        p.setDeltaMovement(nd.x * s, vy, nd.z * s);
+        // the wind pushes the glider and the slopes lift it
+        double time = p.level().getGameTime();
+        double wx = dev.saint.Wind.vx(time, p.getX(), p.getY(), p.getZ()), wz = dev.saint.Wind.vz(time, p.getX(), p.getY(), p.getZ());
+        vy += dev.saint.Wind.updraft(p.getX(), p.getY(), p.getZ());
+        p.setDeltaMovement(nd.x * s + wx * 0.06, vy, nd.z * s + wz * 0.06);
         p.fallDistance = 0;
     }
 }

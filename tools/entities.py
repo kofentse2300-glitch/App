@@ -170,6 +170,9 @@ MON = {
     "rotwood_stalker": ("#5a4028", "#3a5a2a", "#a0ff60"), "ember_imp": ("#c04020", "#ffa030", "#ffee60"),
     "bone_oni": ("#d8d0b8", "#8a2a1a", "#ff4020"), "haunt": ("#b8c8f0", "#6a7ab8", "#ffffff"),
     "eldritch_eye": ("#5a2a7a", "#c070ff", "#ffff80"), "void_crawler": ("#1a1228", "#7a40c8", "#ff40c0"),
+    "kraken": ("#3a2a7a", "#58b8d8", "#ffd040"), "glacierfang": ("#d8ecf8", "#7ab0d8", "#70c8ff"),
+    "heartwood_wraith": ("#3a2a1a", "#4aa040", "#c8ff60"), "old_oni_warlord": ("#2a1a22", "#c03020", "#ff6030"),
+    "eldritch_watcher": ("#2a1040", "#a050ff", "#fff060"), "void_herald": ("#0a0714", "#7a38d0", "#ff40ff"),
 }
 
 

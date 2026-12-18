@@ -18,7 +18,9 @@ final class Hud {
     static void draw(GuiGraphics g, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen instanceof DialogueScreen) return;
+        if (CutClient.draw(g, width, height)) return;
         tracker(g, mc);
+        Minimap.draw(g, mc, width, height);
         abilityPanel(g, mc, width, height);
         banner(g, mc, width, height);
     }
@@ -112,7 +114,7 @@ final class Hud {
         };
         int w = 132, rh = 19;
         int x = width - w - 8;
-        int y = height / 2 - (rows.length * rh) / 2 - 10;
+        int y = Math.max(height / 2 - (rows.length * rh) / 2 - 10, Minimap.bottom(height) + 6);
         g.fill(x - 4, y - 5, x + w + 4, y + rows.length * rh + 3, 0x9A0F1426);
         DialogueScreen.frame(g, x - 4, y - 5, w + 8, rows.length * rh + 8);
         for (int i = 0; i < rows.length; i++) {

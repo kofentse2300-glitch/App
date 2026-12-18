@@ -34,5 +34,7 @@ public class SaintFrontier {
         MinecraftForge.EVENT_BUS.register(SfCommands.class);
         MinecraftForge.EVENT_BUS.register(SelfTest.class);
         MinecraftForge.EVENT_BUS.register(dev.saint.combat.Combat.class);
+        MinecraftForge.EVENT_BUS.register(dev.saint.cut.Cuts.class);
+        MinecraftForge.EVENT_BUS.register(dev.saint.boss.Bosses.class);
     }
 }

@@ -24,6 +24,18 @@ public final class SfCommands {
     private SfCommands() {
     }
 
+    private static int bossCmd(net.minecraft.commands.CommandSourceStack src, String id, int stage) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = src.getPlayerOrException();
+        Kind k = Kind.byId(id);
+        if (k == null || !k.isBoss()) return say(src, "kraken glacierfang heartwood_wraith old_oni_warlord eldritch_watcher void_herald");
+        var look = p.getLookAngle();
+        double d = 16;
+        double x = p.getX() + look.x * d, z = p.getZ() + look.z * d;
+        double y = k.flying ? p.getY() + 4 : p.getY();
+        dev.saint.boss.Bosses.spawn(p.serverLevel(), k, new net.minecraft.world.phys.Vec3(x, y, z), stage, stage == 2 ? 0.66 : stage == 3 ? 0.55 : 1.0);
+        return say(src, "Spawned " + k.id());
+    }
+
     private static int say(CommandSourceStack s, String m) {
         s.sendSuccess(() -> Component.literal(m), false);
         return 1;
@@ -81,6 +93,26 @@ public final class SfCommands {
                     m.moveTo(p.getX() + 3, p.getY(), p.getZ(), 0, 0);
                     p.serverLevel().addFreshEntity(m);
                     return say(c.getSource(), "Spawned " + k.id());
+                })))
+                .then(Commands.literal("boss").then(Commands.argument("kind", StringArgumentType.word()).then(Commands.argument("stage", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3)).executes(c -> bossCmd(c.getSource(), StringArgumentType.getString(c, "kind"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "stage"))))
+                        .executes(c -> bossCmd(c.getSource(), StringArgumentType.getString(c, "kind"), 1))))
+                .then(Commands.literal("cut").then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    String n = StringArgumentType.getString(c, "name");
+                    switch (n) {
+                        case "intro" -> dev.saint.cut.Cuts.intro(p);
+                        case "saint" -> dev.saint.cut.Cuts.saint(p);
+                        case "kingdom" -> dev.saint.cut.Cuts.kingdom(p, dev.saint.world.Sites.nearestRegion(p.getX(), p.getZ()));
+                        case "city" -> dev.saint.cut.Cuts.cityArrive(p);
+                        case "gauntlet" -> dev.saint.cut.Cuts.gauntlet(p);
+                        case "ending" -> dev.saint.cut.Cuts.ending(p);
+                        case "victory" -> dev.saint.cut.Cuts.victory(p, "The Test Beast");
+                        case "title" -> dev.saint.cut.Cuts.title(p, "The Salty Docks", "Where fishmen and merfolk feed the realm");
+                        default -> {
+                            return say(c.getSource(), "intro saint kingdom city gauntlet ending victory title");
+                        }
+                    }
+                    return 1;
                 })))
                 .then(Commands.literal("coins").then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 999)).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();

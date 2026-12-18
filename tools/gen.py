@@ -482,7 +482,7 @@ def lang(allb):
     out[f"effect.{ID}.bleeding"] = "Bleeding"
     out[f"entity.{ID}.spire"] = "Diamond Spire"
     out[f"entity.{ID}.npc"] = "Villager"
-    for m in ("drowned_fishman", "deep_husk", "frost_wolf", "snow_wyrmling", "stone_golem", "thorn_sprite", "rotwood_stalker", "ember_imp", "bone_oni", "haunt", "eldritch_eye", "void_crawler"):
+    for m in ("drowned_fishman", "deep_husk", "frost_wolf", "snow_wyrmling", "stone_golem", "thorn_sprite", "rotwood_stalker", "ember_imp", "bone_oni", "haunt", "eldritch_eye", "void_crawler", "kraken", "glacierfang", "heartwood_wraith", "old_oni_warlord", "eldritch_watcher", "void_herald"):
         out[f"entity.{ID}.{m}"] = nice(m)
     for n in ITEM_ICONS:
         out[f"item.{ID}.{n}"] = nice(n)

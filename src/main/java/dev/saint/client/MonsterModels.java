@@ -85,4 +85,52 @@ public final class MonsterModels {
             root.render(ps, vc, light, overlay, r, g, b, a);
         }
     }
+
+    /** The Kraken: a tall mantle, two big eyes, eight tentacles of three bending segments each. */
+    public static class Kraken extends EntityModel<SfMonster> {
+        private final ModelPart root;
+        private final ModelPart[][] seg = new ModelPart[8][3];
+
+        public Kraken(ModelPart root) {
+            this.root = root;
+            for (int i = 0; i < 8; i++) {
+                ModelPart a = root.getChild("t" + i);
+                seg[i][0] = a;
+                seg[i][1] = a.getChild("b");
+                seg[i][2] = seg[i][1].getChild("c");
+            }
+        }
+
+        public static LayerDefinition create() {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition r = mesh.getRoot();
+            r.addOrReplaceChild("mantle", CubeListBuilder.create().texOffs(0, 0).addBox(-6f, -22f, -6f, 12, 16, 12)
+                    .texOffs(8, 10).addBox(-5f, -10f, -6.8f, 2, 2, 1)
+                    .texOffs(12, 10).addBox(3f, -10f, -6.8f, 2, 2, 1)
+                    .texOffs(0, 0).addBox(-4f, -6f, -4f, 8, 6, 8), PartPose.ZERO);
+            for (int i = 0; i < 8; i++) {
+                PartDefinition a = r.addOrReplaceChild("t" + i, CubeListBuilder.create().texOffs(0, 0).addBox(-2.2f, 0f, -2.2f, 4.4f, 9f, 4.4f), PartPose.offset((float) Math.cos(i * Math.PI / 4) * 4.5f, 0f, (float) Math.sin(i * Math.PI / 4) * 4.5f));
+                PartDefinition b = a.addOrReplaceChild("b", CubeListBuilder.create().texOffs(0, 0).addBox(-1.8f, 0f, -1.8f, 3.6f, 9f, 3.6f), PartPose.offset(0f, 8.6f, 0f));
+                b.addOrReplaceChild("c", CubeListBuilder.create().texOffs(0, 0).addBox(-1.3f, 0f, -1.3f, 2.6f, 9f, 2.6f), PartPose.offset(0f, 8.6f, 0f));
+            }
+            return LayerDefinition.create(mesh, 64, 32);
+        }
+
+        @Override
+        public void setupAnim(SfMonster e, float a, float b, float age, float yaw, float pitch) {
+            for (int i = 0; i < 8; i++) {
+                double th = i * Math.PI / 4;
+                float ph = age * 0.11f + i * 0.9f;
+                seg[i][0].yRot = (float) (Math.PI / 2 - th);
+                seg[i][0].xRot = 0.55f + Mth.sin(ph) * 0.22f;
+                seg[i][1].xRot = 0.35f + Mth.sin(ph - 0.8f) * 0.35f;
+                seg[i][2].xRot = 0.3f + Mth.sin(ph - 1.6f) * 0.45f;
+            }
+        }
+
+        @Override
+        public void renderToBuffer(PoseStack ps, VertexConsumer vc, int light, int overlay, float r, float g, float b, float a) {
+            root.render(ps, vc, light, overlay, r, g, b, a);
+        }
+    }
 }

@@ -15,7 +15,15 @@ public enum Kind {
     BONE_ONI("biped", 42, 8, 0.24, 0.8f, 2.5f, 1.35f, false, "saintfrontier:oni_coal", 0.5f),
     HAUNT("floater", 24, 5, 0.26, 0.7f, 1.2f, 1.2f, true, null, 0f),
     ELDRITCH_EYE("floater", 26, 6, 0.22, 0.9f, 1.4f, 1.5f, true, "saintfrontier:star_shard", 0.5f),
-    VOID_CRAWLER("quad", 34, 7, 0.30, 1.1f, 1.0f, 1.3f, false, "saintfrontier:star_shard", 0.5f);
+    VOID_CRAWLER("quad", 34, 7, 0.30, 1.1f, 1.0f, 1.3f, false, "saintfrontier:star_shard", 0.5f),
+
+    // ---- bosses: everything from here down is one ----
+    KRAKEN("kraken", 420, 10, 0.20, 4.0f, 5.0f, 3.2f, true, "saintfrontier:fish_scale", 1f),
+    GLACIERFANG("quad", 360, 11, 0.27, 2.6f, 2.8f, 3.0f, false, "saintfrontier:dragon_scale_item", 1f),
+    HEARTWOOD_WRAITH("biped", 380, 10, 0.24, 1.6f, 4.8f, 2.4f, false, "saintfrontier:elf_leaf", 1f),
+    OLD_ONI_WARLORD("biped", 420, 12, 0.25, 1.7f, 5.0f, 2.5f, false, "saintfrontier:oni_coal", 1f),
+    ELDRITCH_WATCHER("floater", 380, 9, 0.20, 3.0f, 3.6f, 3.2f, true, "saintfrontier:star_shard", 1f),
+    VOID_HERALD("biped", 520, 13, 0.27, 1.8f, 5.4f, 2.8f, false, "saintfrontier:star_shard", 1f);
 
     public final String model;
     public final int health;
@@ -37,6 +45,10 @@ public enum Kind {
         this.flying = flying;
         this.drop = drop;
         this.dropChance = dropChance;
+    }
+
+    public boolean isBoss() {
+        return ordinal() >= KRAKEN.ordinal();
     }
 
     public String id() {

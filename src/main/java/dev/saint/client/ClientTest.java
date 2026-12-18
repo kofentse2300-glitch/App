@@ -85,6 +85,7 @@ final class ClientTest {
         view("18-road", 0, 74, -100, 0, 70, -300);
         stage2();
         stage3();
+        stage4();
         then(5, () -> server(p -> {
             var s = p.server;
             LogManager.getLogger().info("CLIENTTEST done");
@@ -390,6 +391,220 @@ final class ClientTest {
         }));
         then(20, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
         then(30, () -> shot("53-first-person-sword"));
+    }
+
+    private static net.minecraft.world.phys.Vec3 camA = net.minecraft.world.phys.Vec3.ZERO;
+
+    private static void cl(String name, boolean ok) {
+        LogManager.getLogger().info("CLIENTTEST check {} {}", ok ? "PASS" : "FAIL", name);
+    }
+
+    private static void skipCut() {
+        server(p -> dev.saint.cut.Cuts.skip(p));
+        CutClient.stop();
+    }
+
+    private static void tele(double x, double y, double z) {
+        server(p -> p.teleportTo(p.server.getLevel(SaintFrontier.DIM), x, y, z, 180, 5));
+    }
+
+    /** walks a quest forward with the testing cheat until the step it waits on is the given flag */
+    private static void toFlagStep(ServerPlayer p, String quest, String flag) {
+        var q = dev.saint.story.Quests.ALL.get(quest);
+        int guard = 0;
+        while (guard++ < 12) {
+            var st = dev.saint.story.Story.current(p, q);
+            if (st == null || (st.type() == dev.saint.story.Quests.Type.FLAG && flag.equals(st.arg()))) return;
+            if (st.type() == dev.saint.story.Quests.Type.FLAG) dev.saint.story.Journal.setFlag(p, st.arg());
+            dev.saint.story.Story.completeStep(p, q);
+        }
+    }
+
+    private static void bossRound(dev.saint.entity.Kind k, double y, boolean fly) {
+        then(5, () -> server(p -> {
+            var l = p.server.getLevel(SaintFrontier.DIM);
+            for (var e : l.getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300))) e.discard();
+            p.teleportTo(l, 0.5, dev.saint.world.Sites.height(0, -150) + 1, -150.5, 0, 8);
+            double bz = -184.5;
+            var m = dev.saint.boss.Bosses.spawn(l, k, new net.minecraft.world.phys.Vec3(0.5, dev.saint.world.Sites.height(0, -185) + 1 + (fly ? 6 : 0), bz), 1, 1.0);
+            dev.saint.boss.Bosses.debugAll(m);
+        }));
+        then(70, () -> shot("5" + k.ordinal() + "-" + k.id() + "-intro"));
+        then(40, () -> {
+            skipCut();
+        });
+        then(60, () -> {
+            server(p -> p.teleportTo(p.server.getLevel(SaintFrontier.DIM), 0.5, dev.saint.world.Sites.height(0, -150) + 1, -150.5, 0, 6));
+            shot("5" + k.ordinal() + "-" + k.id() + "-fight-a");
+        });
+        then(50, () -> shot("5" + k.ordinal() + "-" + k.id() + "-fight-b"));
+        then(60, () -> shot("5" + k.ordinal() + "-" + k.id() + "-fight-c"));
+        then(70, () -> shot("5" + k.ordinal() + "-" + k.id() + "-fight-d"));
+        then(30, () -> check(k.id() + " boss bar exists", p -> {
+            for (var e : p.serverLevel().getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300)))
+                if (e.kind() == k && e.boss != null && e.isAlive()) return true;
+            return false;
+        }));
+    }
+
+    private static void stage4() {
+        var S = dev.saint.world.Sites.class;
+        // ---- wind, the pure numbers ----
+        then(5, () -> {
+            boolean ok = true;
+            for (int i = 0; i < 4000; i += 37) {
+                double s = dev.saint.Wind.strength(i);
+                if (!(s >= 0.05 && s <= 1.5)) ok = false;
+            }
+            cl("wind strength stays in range", ok);
+            cl("peaks have updrafts", dev.saint.Wind.updraft(dev.saint.world.Sites.PEAK_CENTRE[0] - 20, 150, 0) > 0.03);
+        });
+        // ---- the intro cutscene, at the crater ----
+        then(5, () -> server(p -> {
+            var l = p.server.getLevel(SaintFrontier.DIM);
+            for (var e : l.getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300))) e.discard();
+            p.setGameMode(GameType.SURVIVAL);
+            p.setInvulnerable(true);
+            p.setHealth(20);
+            p.teleportTo(l, -134.5, dev.saint.world.Sites.height(-134, 122) + 1, 122.5, 0, 0);
+        }));
+        then(60, () -> {
+            Minecraft.getInstance().options.hideGui = false;
+        });
+        then(5, () -> server(p -> dev.saint.cut.Cuts.intro(p)));
+        then(30, () -> {
+            cl("cutscene starts and locks the player", CutClient.frozen());
+            camA = CutClient.lastCam;
+            shot("40-intro-a");
+        });
+        then(55, () -> shot("41-intro-meteor"));
+        then(45, () -> {
+            cl("camera flies along its path", CutClient.lastCam.distanceTo(camA) > 4);
+            shot("42-intro-b");
+        });
+        then(50, () -> shot("43-intro-title"));
+        then(50, () -> skipCut());
+        then(15, () -> check("skipping ends the cutscene", p -> !dev.saint.cut.Cuts.busy(p)));
+        then(5, () -> {
+            cl("cutscene state cleared on the client", !CutClient.active());
+        });
+        // ---- kingdom title and the minimap ----
+        then(5, () -> server(p -> dev.saint.cut.Cuts.title(p, "The Salty Docks", "Where fishmen and merfolk feed the realm")));
+        then(30, () -> shot("44-kingdom-title"));
+        then(120, () -> {
+            cl("minimap paints land", Minimap.painted > 500);
+            shot("45-minimap");
+        });
+        then(5, () -> server(p -> dev.saint.cut.Cuts.kingdom(p, dev.saint.world.Sites.Region.SAINT)));
+        then(40, () -> shot("46-kingdom-flyin-a"));
+        then(80, () -> shot("47-kingdom-flyin-b"));
+        then(10, () -> skipCut());
+        // ---- the throne audience ----
+        then(10, () -> server(p -> {
+            p.teleportTo(p.server.getLevel(SaintFrontier.DIM), 0.5, 77, -6.5, 180, 0);
+            dev.saint.cut.Cuts.saint(p);
+        }));
+        then(60, () -> shot("48-saint-audience-a"));
+        then(60, () -> shot("49-saint-audience-b"));
+        then(10, () -> skipCut());
+        // ---- the five regular bosses ----
+        bossRound(dev.saint.entity.Kind.GLACIERFANG, 0, false);
+        bossRound(dev.saint.entity.Kind.HEARTWOOD_WRAITH, 0, false);
+        bossRound(dev.saint.entity.Kind.OLD_ONI_WARLORD, 0, false);
+        bossRound(dev.saint.entity.Kind.ELDRITCH_WATCHER, 0, true);
+        bossRound(dev.saint.entity.Kind.VOID_HERALD, 0, false);
+        // ---- the Kraken, start to finish ----
+        then(5, () -> server(p -> {
+            var l = p.server.getLevel(SaintFrontier.DIM);
+            for (var e : l.getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300))) e.discard();
+            // bring the story up to the Kraken
+            String at = "c1_starfall";
+            outer:
+            while (!at.equals("c1_kraken")) {
+                var q = dev.saint.story.Quests.ALL.get(at);
+                if (!dev.saint.story.Story.done(p, at)) dev.saint.story.Story.cheatComplete(p, q);
+                for (var n : dev.saint.story.Quests.ALL.values()) {
+                    if (!n.side && at.equals(n.after)) {
+                        at = n.id;
+                        continue outer;
+                    }
+                }
+                break;
+            }
+            p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_BOAT));
+            p.teleportTo(l, 0.5, dev.saint.world.Sites.SEA + 2, dev.saint.world.Sites.D + 215.5, 0, 5);
+        }));
+        then(60, () -> check("the Kraken quest is waiting on the boss", p -> {
+            var st = dev.saint.story.Story.current(p, dev.saint.story.Quests.ALL.get("c1_kraken"));
+            return st != null && "boss_kraken_1".equals(st.arg());
+        }));
+        then(5, () -> server(p -> dev.saint.boss.Bosses.arenas(p)));
+        then(60, () -> shot("60-kraken-intro"));
+        then(40, () -> skipCut());
+        then(40, () -> shot("61-kraken-stage1"));
+        then(5, () -> check("walking into the lake arena spawns the Kraken", p -> {
+            for (var e : p.serverLevel().getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300)))
+                if (e.kind() == dev.saint.entity.Kind.KRAKEN) return true;
+            return false;
+        }));
+        then(5, () -> server(p -> {
+            p.setInvulnerable(true);
+            for (var e : p.serverLevel().getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300)))
+                if (e.kind() == dev.saint.entity.Kind.KRAKEN) e.setHealth(e.getMaxHealth() * 0.5f);
+        }));
+        then(50, () -> shot("62-kraken-drag"));
+        then(40, () -> skipCut());
+        then(30, () -> check("the Kraken drags you into its domain", p -> p.getY() < 20 && dev.saint.world.Sites.dist(p.getX(), p.getZ(), dev.saint.world.Sites.KRAKEN_DOMAIN[0], dev.saint.world.Sites.KRAKEN_DOMAIN[1]) < 40));
+        then(5, () -> check("stage one sets its flag", p -> dev.saint.story.Journal.flag(p, "boss_kraken_1")));
+        then(40, () -> shot("63-kraken-domain"));
+        then(5, () -> server(p -> {
+            toFlagStep(p, "c1_kraken", "boss_kraken_2");
+            dev.saint.boss.Bosses.arenas(p);
+        }));
+        then(50, () -> shot("64-kraken-stage2-intro"));
+        then(40, () -> skipCut());
+        then(40, () -> shot("65-kraken-stage2"));
+        then(5, () -> server(p -> {
+            for (var e : p.serverLevel().getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300)))
+                if (e.kind() == dev.saint.entity.Kind.KRAKEN) e.setHealth(e.getMaxHealth() * 0.1f);
+        }));
+        then(50, () -> shot("66-kraken-defeat"));
+        then(40, () -> skipCut());
+        then(40, () -> skipCut());
+        then(20, () -> check("you fall into the ancient city", p -> p.getY() < 30 && dev.saint.world.Sites.dist(p.getX(), p.getZ(), dev.saint.world.Sites.ANCIENT_CITY[0], dev.saint.world.Sites.ANCIENT_CITY[1]) < 40));
+        then(5, () -> check("stage two sets its flag", p -> dev.saint.story.Journal.flag(p, "boss_kraken_2")));
+        then(5, () -> check("the Kraken quest is complete", p -> dev.saint.story.Story.done(p, "c1_kraken")));
+        then(30, () -> shot("67-ancient-city"));
+        then(5, () -> server(p -> {
+            toFlagStep(p, "c1_archive", "got_gauntlet");
+            dev.saint.story.Story.setFlag(p, "got_gauntlet");
+        }));
+        then(60, () -> {
+            check("the gauntlet cutscene plays", p -> dev.saint.cut.Cuts.busy(p));
+            shot("68-gauntlet");
+        });
+        then(10, () -> skipCut());
+        then(5, () -> check("the Sea Beast form is unlocked", p -> dev.saint.combat.Combat.unlocked(p, dev.saint.combat.Combat.SEA)));
+        then(5, () -> server(p -> {
+            var l = p.server.getLevel(SaintFrontier.DIM);
+            toFlagStep(p, "c1_archive", "boss_kraken_3");
+            p.teleportTo(l, 0.5, dev.saint.world.Sites.SEA + 2, dev.saint.world.Sites.D + 215.5, 0, 5);
+        }));
+        then(40, () -> server(p -> dev.saint.boss.Bosses.arenas(p)));
+        then(40, () -> skipCut());
+        then(30, () -> shot("69-kraken-stage3"));
+        then(5, () -> server(p -> {
+            for (var e : p.serverLevel().getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300)))
+                if (e.kind() == dev.saint.entity.Kind.KRAKEN) {
+                    e.setInvulnerable(false);
+                    e.hurt(p.damageSources().magic(), 100000f);
+                }
+        }));
+        then(40, () -> check("beating the final Kraken sets its flag", p -> dev.saint.story.Journal.flag(p, "boss_kraken_3")));
+        then(5, () -> check("the Sunken Archive quest is complete", p -> dev.saint.story.Story.done(p, "c1_archive")));
+        then(30, () -> shot("70-victory"));
+        then(5, () -> skipCut());
+        then(5, () -> cl("every boss attack fired without crashing", dev.saint.boss.Bosses.ran >= 20));
     }
 
     static void tick() {
