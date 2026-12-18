@@ -1,31 +1,4 @@
-[22:56:11] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar
-Creating SRG -> MCP TSRG
-/home/runner/work/App/App/shangrilafrontier/src/main/java/com/shangrilafrontier/client/SLFWorldPropRenderer.java:109: error: cannot find symbol
-            switch (lb.kind) {
-                      ^
-  symbol:   variable kind
-  location: variable lb of type LandmarkBlock
-/home/runner/work/App/App/shangrilafrontier/src/main/java/com/shangrilafrontier/client/SLFWeaponItemRenderer.java:157: error: incompatible types: possible lossy conversion from double to float
-                        new Vector3f(0.0, 1.56f, 0),
-                                     ^
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-2 errors
+> Task :build
 
-> Task :compileJava FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
---
-* Get more help at https://help.gradle.org
-
-BUILD FAILED in 1m 43s
-1 actionable task: 1 executed
+BUILD SUCCESSFUL in 1m 55s
+7 actionable tasks: 7 executed
