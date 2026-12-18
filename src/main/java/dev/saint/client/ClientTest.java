@@ -434,7 +434,7 @@ final class ClientTest {
             skipCut();
         });
         then(60, () -> {
-            server(p -> p.teleportTo(p.server.getLevel(SaintFrontier.DIM), 0.5, dev.saint.world.Sites.height(0, -150) + 1, -150.5, 0, 6));
+            server(p -> p.teleportTo(p.server.getLevel(SaintFrontier.DIM), 0.5, dev.saint.world.Sites.height(0, -150) + 1, -150.5, 180, 6));
             shot("5" + k.ordinal() + "-" + k.id() + "-fight-a");
         });
         then(50, () -> shot("5" + k.ordinal() + "-" + k.id() + "-fight-b"));

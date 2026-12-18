@@ -169,7 +169,7 @@ public final class CutClient {
     @SubscribeEvent
     public static void overlays(RenderGuiOverlayEvent.Pre e) {
         if (!frozen()) return;
-        if (e.getOverlay().id().equals(VanillaGuiOverlay.CHAT_PANEL.id())) return;
+        if (e.getOverlay().id().equals(VanillaGuiOverlay.CHAT_PANEL.id()) || e.getOverlay().id().getNamespace().equals("saintfrontier")) return;
         e.setCanceled(true);
     }
 
@@ -212,16 +212,16 @@ public final class CutClient {
             }
             if (t > 20) g.drawString(font, "Enter / Jump: skip", w - font.width("Enter / Jump: skip") - 8, h - 12, ((int) (0.55f * 255) << 24) | 0xC8D0E8, false);
         }
-        title(g, w, h);
-        return cur != null && cur.style() == 0;
+        boolean shown = title(g, w, h);
+        return cur != null && (cur.style() == 0 || shown);
     }
 
-    private static void title(GuiGraphics g, int w, int h) {
-        if (cur.title().isEmpty() || t < cur.titleAt() || t > cur.titleAt() + cur.titleDur()) return;
+    private static boolean title(GuiGraphics g, int w, int h) {
+        if (cur.title().isEmpty() || t < cur.titleAt() || t > cur.titleAt() + cur.titleDur()) return false;
         var font = Minecraft.getInstance().font;
         int local = t - cur.titleAt();
         float a = Mth.clamp(Math.min(local, cur.titleDur() - local) / 14f, 0, 1);
-        if (a < 0.04f) return;
+        if (a < 0.04f) return true;
         int al = (int) (a * 255) << 24;
         int cy = cur.style() == 0 ? h / 2 - 20 : h / 4;
         int line = (int) (Math.min(w * 0.36f, 150f + font.width(cur.title()) * 1.2f) * Mth.clamp(local / 18f, 0, 1));
@@ -237,5 +237,6 @@ public final class CutClient {
         // little diamonds at the ends of the rule
         g.fill(w / 2 - line - 2, cy + 19, w / 2 - line + 2, cy + 23, al | 0xC9A44A);
         g.fill(w / 2 + line - 2, cy + 19, w / 2 + line + 2, cy + 23, al | 0xC9A44A);
+        return true;
     }
 }

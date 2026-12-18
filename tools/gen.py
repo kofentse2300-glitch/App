@@ -484,6 +484,8 @@ def lang(allb):
     out[f"entity.{ID}.npc"] = "Villager"
     for m in ("drowned_fishman", "deep_husk", "frost_wolf", "snow_wyrmling", "stone_golem", "thorn_sprite", "rotwood_stalker", "ember_imp", "bone_oni", "haunt", "eldritch_eye", "void_crawler", "kraken", "glacierfang", "heartwood_wraith", "old_oni_warlord", "eldritch_watcher", "void_herald"):
         out[f"entity.{ID}.{m}"] = nice(m)
+    out[f"entity.{ID}.old_oni_warlord"] = "Hollow Oni Warlord"
+    out[f"entity.{ID}.heartwood_wraith"] = "Heartwood Wraith"
     for n in ITEM_ICONS:
         out[f"item.{ID}.{n}"] = nice(n)
     w(f"{A}/lang/en_us.json", out)

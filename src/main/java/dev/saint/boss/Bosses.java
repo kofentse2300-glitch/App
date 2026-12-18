@@ -182,6 +182,11 @@ public final class Bosses {
 
     public static void tick(SfMonster m) {
         if (!(m.level() instanceof ServerLevel l)) return;
+        if (m.getPersistentData().getBoolean("gone")) {
+            // a stage that already handed the fight on; it may have been saved and reloaded since
+            m.discard();
+            return;
+        }
         State s = m.boss;
         if (s == null) {
             s = m.boss = new State(m);
@@ -272,6 +277,7 @@ public final class Bosses {
         if (st == 1 && f <= 0.66f) {
             s.transition = true;
             m.setInvulnerable(true);
+            m.getPersistentData().putBoolean("gone", true);
             var around = l.players().stream().filter(p -> p.distanceToSqr(m) < 90 * 90 && !p.isSpectator()).toList();
             if (around.isEmpty()) {
                 s.transition = false;
@@ -285,6 +291,7 @@ public final class Bosses {
                     p.fallDistance = 0;
                     p.setHealth(p.getMaxHealth());
                     Story.setFlag(p, "boss_kraken_1");
+                    m.discard();
                 });
             }
             Combat.later(260, m::discard);
@@ -293,6 +300,7 @@ public final class Bosses {
         if (st == 2 && f <= 0.12f) {
             s.transition = true;
             m.setInvulnerable(true);
+            m.getPersistentData().putBoolean("gone", true);
             var around = l.players().stream().filter(p -> p.distanceToSqr(m) < 90 * 90 && !p.isSpectator()).toList();
             for (ServerPlayer p : around) {
                 Cuts.krakenDefeat(p, m, () -> {
@@ -301,6 +309,7 @@ public final class Bosses {
                     p.setHealth(p.getMaxHealth());
                     Story.setFlag(p, "boss_kraken_2");
                     Cuts.cityArrive(p);
+                    m.discard();
                 });
             }
             Combat.later(230, m::discard);
