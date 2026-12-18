@@ -117,21 +117,42 @@ public final class Cuts {
                 .say("But the Frontier has been waiting for you.", 150, 80)
                 .title("SAINT FRONTIER", "A star fell. A traveller woke.", 160, 90);
         play(p, c, null);
-        // the meteor itself
+        // the meteor itself: a big glowing block that spins as it falls, with a fiery tail
         int t0 = 20, dur = 112;
+        net.minecraft.world.entity.Entity ball = null;
+        try {
+            var tag = net.minecraft.nbt.TagParser.parseTag("{block_state:{Name:\"minecraft:magma_block\"},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[9f,9f,9f],translation:[-4.5f,-4.5f,-4.5f]},view_range:8f,brightness:{sky:15,block:15}}");
+            ball = net.minecraft.world.entity.EntityType.BLOCK_DISPLAY.create(l);
+            ball.load(tag);
+        } catch (Exception ex) {
+            org.apache.logging.log4j.LogManager.getLogger().warn("meteor display failed", ex);
+        }
+        final net.minecraft.world.entity.Entity meteor = ball;
+        if (meteor != null) {
+            Combat.later(t0, () -> {
+                meteor.setPos(start.x, start.y, start.z);
+                l.addFreshEntity(meteor);
+            });
+        }
         for (int t = 0; t <= dur; t++) {
             final double k = t / (double) dur;
+            final int tt = t;
             Combat.later(t0 + t, () -> {
                 Vec3 pos = start.add(target.subtract(start).scale(k * k * 0.4 + k * 0.6));
+                if (meteor != null) {
+                    meteor.setPos(pos.x, pos.y, pos.z);
+                    meteor.setYRot(tt * 11f);
+                    meteor.setXRot(tt * 7f);
+                }
                 // overrideLimiter: the meteor is far away, normal particles only reach 32 blocks
-                l.sendParticles(p, ParticleTypes.FLAME, true, pos.x, pos.y, pos.z, 40, 2.2, 2.2, 2.2, 0.08);
-                l.sendParticles(p, ParticleTypes.LARGE_SMOKE, true, pos.x - 4, pos.y + 4, pos.z - 3, 16, 1.8, 1.8, 1.8, 0.02);
-                l.sendParticles(p, ParticleTypes.LAVA, true, pos.x, pos.y, pos.z, 10, 1.4, 1.4, 1.4, 0.0);
-                l.sendParticles(p, ParticleTypes.END_ROD, true, pos.x, pos.y, pos.z, 10, 1.2, 1.2, 1.2, 0.12);
-                l.sendParticles(p, ParticleTypes.CAMPFIRE_COSY_SMOKE, true, pos.x - 6, pos.y + 6, pos.z - 4, 3, 1.0, 1.0, 1.0, 0.01);
+                l.sendParticles(p, ParticleTypes.FLAME, true, pos.x, pos.y, pos.z, 50, 4.0, 4.0, 4.0, 0.1);
+                l.sendParticles(p, ParticleTypes.LARGE_SMOKE, true, pos.x - 8, pos.y + 8, pos.z - 6, 24, 3.0, 3.0, 3.0, 0.03);
+                l.sendParticles(p, ParticleTypes.LAVA, true, pos.x, pos.y, pos.z, 12, 3.0, 3.0, 3.0, 0.0);
+                l.sendParticles(p, ParticleTypes.END_ROD, true, pos.x, pos.y, pos.z, 12, 2.5, 2.5, 2.5, 0.15);
             });
         }
         Combat.later(t0 + dur + 2, () -> {
+            if (meteor != null) meteor.discard();
             for (int i = 0; i < 4; i++) l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx + (i - 1.5) * 3, y0 - 4, cz, 1, 0, 0, 0, 0);
             l.sendParticles(ParticleTypes.FLAME, cx, y0 - 3, cz, 220, 6, 2, 6, 0.25);
             l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, cx, y0 - 3, cz, 40, 5, 2, 5, 0.05);
