@@ -106,7 +106,7 @@ public final class SLFWorldPropRenderer {
             ps.pushPose();
             ps.translate(0.5, 0.0, 0.5);
 
-            switch (lb.kind) {
+            switch (lb.style) {
                 case FIRSTIA_ARCH -> {
                     // Stepped marble plinth base
                     SLFMeshLib.ellipsoid(vc, ps, 0, 0.22f, 0, 6.2f, 0.32f, 3.2f, 5, 14, 0xFFE6DDD2, SLFMeshLib.Mat.STONE, light, ov);

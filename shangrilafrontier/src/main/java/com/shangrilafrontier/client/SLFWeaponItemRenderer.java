@@ -154,7 +154,7 @@ public final class SLFWeaponItemRenderer extends BlockEntityWithoutLevelRenderer
                     SLFMeshLib.beveledBlade(vc, ps,
                         new Vector3f(0, 0.08f, 0),
                         new Vector3f(0.03f, 0.78f, 0),
-                        new Vector3f(0.0, 1.56f, 0),
+                        new Vector3f(0.0f, 1.56f, 0f),
                         0.22f, 0.28f, 0.055f, 12,
                         0xFF9C222E, 0xFFFF8866, SLFMeshLib.Mat.CRIMSON_METAL, light, ov);
                 }
