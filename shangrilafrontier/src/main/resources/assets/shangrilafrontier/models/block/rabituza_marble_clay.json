@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "shangrilafrontier:block/rabituza_marble_clay"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "shangrilafrontier:item/eristella_holy_water"
+  }
+}

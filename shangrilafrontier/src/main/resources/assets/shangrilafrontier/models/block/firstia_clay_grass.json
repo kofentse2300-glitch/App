@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "shangrilafrontier:block/firstia_clay_grass"
+  }
+}
