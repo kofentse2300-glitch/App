@@ -1,15 +1,15 @@
-[20:30:29] [Server thread/INFO] [de.sa.SelfTest/]: SELFTEST OK: story data valid, entities work (40 quests)
+[07:36:25] [Server thread/INFO] [de.sa.SelfTest/]: SELFTEST OK: story data valid, entities work (40 quests)
 exit 0
-[20:30:20] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
-[20:30:21] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[20:30:21] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[20:30:21] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
-[20:30:21] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
-[20:30:21] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
-[20:30:21] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[20:30:21] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
-[20:30:21] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
-[20:30:21] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[20:30:21] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
-[20:30:21] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[20:30:21] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[07:36:16] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[07:36:16] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[07:36:17] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[07:36:17] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[07:36:17] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[07:36:17] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[07:36:17] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[07:36:17] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[07:36:17] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[07:36:17] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[07:36:17] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[07:36:17] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[07:36:17] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
