@@ -1,0 +1,14 @@
+{
+  "itemGroup.hastemod": "Haste: Broken Worlds",
+  "item.hastemod.haste_compass": "Haste Shard Compass",
+  "item.hastemod.couriers_board": "Courier's Board [R]",
+  "item.hastemod.hiers_javelin": "Hier's Javelin [G]",
+  "item.hastemod.wraiths_hourglass": "Wraith's Hourglass [Z]",
+  "item.hastemod.sages_overdrive": "Sage's Overdrive [C]",
+  "key.categories.hastemod": "Haste: Broken Worlds",
+  "key.hastemod.board": "Courier's Board (Hoverboard)",
+  "key.hastemod.grapple": "Hier's Javelin (Grapple Slingshot)",
+  "key.hastemod.hourglass": "Wraith's Hourglass (Time Slow)",
+  "key.hastemod.overdrive": "Sage's Overdrive (Boost Pulse)",
+  "key.hastemod.toggle": "Start / Stop Haste Run"
+}
