@@ -1,0 +1,9 @@
+{
+  "item.godshand.gods_hand": "God's Hand",
+  "item.godshand.gods_hand.desc1": "Equip in off-hand to channel celestial dominion",
+  "item.godshand.gods_hand.desc2": "[R] Orbital Asteroid Pull  •  [G] Crimson Ascension",
+  "key.categories.godshand": "God's Hand",
+  "key.godshand.asteroid": "Pull Asteroid from Space",
+  "key.godshand.blood_vortex": "Crimson Ascension",
+  "message.godshand.offhand_only": "Equip God's Hand in your off-hand."
+}

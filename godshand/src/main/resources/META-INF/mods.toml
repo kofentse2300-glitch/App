@@ -1,0 +1,25 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="godshand"
+version="1.0.0"
+displayName="God's Hand"
+description='''Wield God's Hand in your off-hand: a sculpted 3D celestial gauntlet.
+Press R to pull an asteroid from deep space with an orbital planet-impact cutscene and impact frames.
+Press G to raise nearby mobs into pulsing crimson clot spheres before detonating them into realistic blood rain.'''
+
+[[dependencies.godshand]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.godshand]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

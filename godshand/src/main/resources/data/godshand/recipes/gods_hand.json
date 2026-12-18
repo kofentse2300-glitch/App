@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GNG",
+    "OSO",
+    "CBC"
+  ],
+  "key": {
+    "G": { "item": "minecraft:gold_block" },
+    "N": { "item": "minecraft:nether_star" },
+    "O": { "item": "minecraft:obsidian" },
+    "S": { "item": "minecraft:netherite_ingot" },
+    "C": { "item": "minecraft:crying_obsidian" },
+    "B": { "item": "minecraft:blaze_rod" }
+  },
+  "result": {
+    "item": "godshand:gods_hand",
+    "count": 1
+  }
+}
