@@ -1,142 +1,143 @@
-[07:37:10] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST dimension saintfrontier:world at BlockPos{x=-134, y=64, z=122}
-[07:37:16] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS arrived in the Saint Frontier
-[07:37:16] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 00-arrival
-[07:37:20] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS anime shader loaded
-[07:37:20] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 01b-anime-shader
-[07:37:31] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 18-road
-[07:37:36] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS first quest started automatically
-[07:37:37] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar gives Star Steel
-[07:37:37] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar step moves the quest on
-[07:37:38] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking to the capital completes the GO step
-[07:37:40] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS dialogue screen opens
-[07:37:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 23-dialogue
-[07:37:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS finishing Maren's talk completes the quest
-[07:37:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS quest reward gold arrives
-[07:37:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS next quest starts by itself
-[07:37:50] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 24-hud-tracker
-[07:37:59] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS tide puzzle can be solved by repeating the pattern
-[07:38:00] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS ghost ships quest is active
-[07:38:01] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS eight kills advance the quest
-[07:38:05] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 30-sword-stance
-[07:38:06] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 31-slash
-[07:38:08] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the four hit combo hurts the target
-[07:38:08] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the combo has wrapped round to the first hit
-[07:38:10] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the combo reset after a pause
-[07:38:12] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 32-comet-rush
-[07:38:13] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Comet Rush hits the target
-[07:38:13] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Comet Rush goes on cooldown
-[07:38:14] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 33-starfall
-[07:38:15] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Starfall Burst hits the target
-[07:38:16] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 34-volley
-[07:38:17] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Crescent Volley hits the target
-[07:38:18] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 35-spire-charge
-[07:38:19] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 36-spires
-[07:38:19] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 37-spires-impale
-[07:38:20] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the sky monster was pulled down
-[07:38:20] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS spires stand where the monsters were
-[07:38:20] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS impaled monsters bleed
-[07:38:20] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the ultimate is on cooldown
-[07:38:22] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 38-hud-cooldowns
-[07:38:25] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C: form 1
-[07:38:27] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 41-form-1-back
-[07:38:27] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 41-form-1-front
-[07:38:30] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C: form 2
-[07:38:32] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 42-form-2-back
-[07:38:32] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 42-form-2-front
-[07:38:36] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C: form 3
-[07:38:37] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 43-form-3-back
-[07:38:38] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 43-form-3-front
-[07:38:39] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS dragon form can fly
-[07:38:39] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C again: back to human
-[07:38:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS holding sneak does not crouch
-[07:38:42] [Render thread/INFO] [de.sa.cl.ClientCombat/]: CLIENTTEST dash start at 0.5 -146.5 dir (-0.0, 0.0, -1.0) fwd 0.0 strafe 0.0
-[07:38:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 50-dash
-[07:38:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST dash distance 3.646311479933587
-[07:38:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the dash covers about 3.5 blocks
-[07:38:44] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking into a wall while jumping starts a climb
-[07:38:46] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 51-climb
-[07:38:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the climb gains height
-[07:38:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS climbing spends stamina
-[07:38:47] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the server knows the player is climbing
-[07:38:51] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS falling after a climb does no damage
-[07:38:53] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 52-glide
-[07:38:55] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS gliding is on
-[07:38:55] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST glide distance 44.768202703670454 drop 7.816824914217619
-[07:38:55] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the glider carries you far and drops you slowly
-[07:38:57] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 53-first-person-sword
-[07:38:58] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS wind strength stays in range
-[07:38:58] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS peaks have updrafts
-[07:39:03] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS cutscene starts and locks the player
-[07:39:03] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 40-intro-a
-[07:39:05] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 41-intro-meteor
-[07:39:08] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS camera flies along its path
-[07:39:08] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 42-intro-b
-[07:39:10] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 43-intro-title
-[07:39:13] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS skipping ends the cutscene
-[07:39:14] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS cutscene state cleared on the client
-[07:39:15] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 44-kingdom-title
-[07:39:21] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS minimap paints land
-[07:39:21] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 45-minimap
-[07:39:24] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 46-kingdom-flyin-a
-[07:39:28] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 47-kingdom-flyin-b
-[07:39:32] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 48-saint-audience-a
-[07:39:35] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 49-saint-audience-b
-[07:39:39] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-intro
-[07:39:44] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-a
-[07:39:46] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-b
-[07:39:49] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-c
-[07:39:53] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-d
-[07:39:54] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS glacierfang boss bar exists
-[07:39:58] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-intro
-[07:40:03] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-a
-[07:40:06] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-b
-[07:40:09] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-c
-[07:40:12] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-d
-[07:40:14] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS heartwood_wraith boss bar exists
-[07:40:17] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-intro
-[07:40:22] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-a
-[07:40:25] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-b
-[07:40:28] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-c
-[07:40:31] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-d
-[07:40:33] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS old_oni_warlord boss bar exists
-[07:40:37] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-intro
-[07:40:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-a
-[07:40:44] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-b
-[07:40:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-c
-[07:40:51] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-d
-[07:40:52] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS eldritch_watcher boss bar exists
-[07:40:56] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-intro
-[07:41:01] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-a
-[07:41:03] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-b
-[07:41:06] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-c
-[07:41:10] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-d
-[07:41:11] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS void_herald boss bar exists
-[07:41:15] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Kraken quest is waiting on the boss
-[07:41:18] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 60-kraken-intro
-[07:41:22] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 61-kraken-stage1
-[07:41:22] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking into the lake arena spawns the Kraken
-[07:41:25] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 62-kraken-drag
-[07:41:28] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Kraken drags you into its domain
-[07:41:29] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS stage one sets its flag
-[07:41:31] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 63-kraken-domain
-[07:41:33] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 64-kraken-stage2-intro
-[07:41:37] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 65-kraken-stage2
-[07:41:40] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 66-kraken-defeat
-[07:41:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS you fall into the ancient city
-[07:41:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS stage two sets its flag
-[07:41:46] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Kraken quest is complete
-[07:41:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 67-ancient-city
-[07:41:50] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the gauntlet cutscene plays
-[07:41:50] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 68-gauntlet
-[07:41:51] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Sea Beast form is unlocked
-[07:41:57] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 69-kraken-stage3
-[07:41:59] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check FAIL beating the final Kraken sets its flag
-[07:41:59] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check FAIL the Sunken Archive quest is complete
-[07:42:01] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 70-victory
-[07:42:01] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS every boss attack fired without crashing
-[07:42:02] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST done
+[07:46:04] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST dimension saintfrontier:world at BlockPos{x=-134, y=64, z=122}
+[07:46:10] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS arrived in the Saint Frontier
+[07:46:11] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 00-arrival
+[07:46:14] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS anime shader loaded
+[07:46:15] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 01b-anime-shader
+[07:46:25] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 18-road
+[07:46:31] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS first quest started automatically
+[07:46:31] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar gives Star Steel
+[07:46:32] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS altar step moves the quest on
+[07:46:32] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking to the capital completes the GO step
+[07:46:35] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS dialogue screen opens
+[07:46:36] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 23-dialogue
+[07:46:39] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS finishing Maren's talk completes the quest
+[07:46:39] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS quest reward gold arrives
+[07:46:40] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS next quest starts by itself
+[07:46:44] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 24-hud-tracker
+[07:46:53] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS tide puzzle can be solved by repeating the pattern
+[07:46:54] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS ghost ships quest is active
+[07:46:56] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS eight kills advance the quest
+[07:46:59] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 30-sword-stance
+[07:47:00] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 31-slash
+[07:47:02] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the four hit combo hurts the target
+[07:47:02] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the combo has wrapped round to the first hit
+[07:47:04] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the combo reset after a pause
+[07:47:06] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 32-comet-rush
+[07:47:07] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Comet Rush hits the target
+[07:47:07] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Comet Rush goes on cooldown
+[07:47:08] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 33-starfall
+[07:47:09] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Starfall Burst hits the target
+[07:47:10] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 34-volley
+[07:47:11] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS Crescent Volley hits the target
+[07:47:12] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 35-spire-charge
+[07:47:13] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 36-spires
+[07:47:14] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 37-spires-impale
+[07:47:14] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the sky monster was pulled down
+[07:47:14] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS spires stand where the monsters were
+[07:47:14] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS impaled monsters bleed
+[07:47:14] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the ultimate is on cooldown
+[07:47:16] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 38-hud-cooldowns
+[07:47:19] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C: form 1
+[07:47:21] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 41-form-1-back
+[07:47:21] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 41-form-1-front
+[07:47:25] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C: form 2
+[07:47:26] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 42-form-2-back
+[07:47:27] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 42-form-2-front
+[07:47:30] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C: form 3
+[07:47:32] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 43-form-3-back
+[07:47:32] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 43-form-3-front
+[07:47:33] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS dragon form can fly
+[07:47:34] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS press C again: back to human
+[07:47:36] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS holding sneak does not crouch
+[07:47:36] [Render thread/INFO] [de.sa.cl.ClientCombat/]: CLIENTTEST dash start at 0.5 -146.5 dir (-0.0, 0.0, -1.0) fwd 0.0 strafe 0.0
+[07:47:36] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 50-dash
+[07:47:37] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST dash distance 3.646311479933587
+[07:47:37] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the dash covers about 3.5 blocks
+[07:47:39] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking into a wall while jumping starts a climb
+[07:47:41] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 51-climb
+[07:47:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the climb gains height
+[07:47:42] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS climbing spends stamina
+[07:47:42] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the server knows the player is climbing
+[07:47:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS falling after a climb does no damage
+[07:47:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 52-glide
+[07:47:49] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS gliding is on
+[07:47:49] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST glide distance 43.036977593043325 drop 7.816824914217619
+[07:47:49] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the glider carries you far and drops you slowly
+[07:47:52] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 53-first-person-sword
+[07:47:52] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS wind strength stays in range
+[07:47:52] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS peaks have updrafts
+[07:47:57] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS cutscene starts and locks the player
+[07:47:57] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 40-intro-a
+[07:48:00] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 41-intro-meteor
+[07:48:02] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS camera flies along its path
+[07:48:02] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 42-intro-b
+[07:48:04] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 43-intro-title
+[07:48:08] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS skipping ends the cutscene
+[07:48:08] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS cutscene state cleared on the client
+[07:48:10] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 44-kingdom-title
+[07:48:16] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS minimap paints land
+[07:48:16] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 45-minimap
+[07:48:18] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 46-kingdom-flyin-a
+[07:48:22] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 47-kingdom-flyin-b
+[07:48:26] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 48-saint-audience-a
+[07:48:29] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 49-saint-audience-b
+[07:48:33] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-intro
+[07:48:38] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-a
+[07:48:41] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-b
+[07:48:44] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-c
+[07:48:47] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 513-glacierfang-fight-d
+[07:48:49] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS glacierfang boss bar exists
+[07:48:52] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-intro
+[07:48:57] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-a
+[07:49:00] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-b
+[07:49:03] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-c
+[07:49:06] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 514-heartwood_wraith-fight-d
+[07:49:08] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS heartwood_wraith boss bar exists
+[07:49:12] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-intro
+[07:49:17] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-a
+[07:49:19] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-b
+[07:49:22] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-c
+[07:49:26] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 515-old_oni_warlord-fight-d
+[07:49:27] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS old_oni_warlord boss bar exists
+[07:49:31] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-intro
+[07:49:36] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-a
+[07:49:38] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-b
+[07:49:41] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-c
+[07:49:45] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 516-eldritch_watcher-fight-d
+[07:49:46] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS eldritch_watcher boss bar exists
+[07:49:50] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-intro
+[07:49:55] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-a
+[07:49:58] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-b
+[07:50:01] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-c
+[07:50:04] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 517-void_herald-fight-d
+[07:50:06] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS void_herald boss bar exists
+[07:50:09] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Kraken quest is waiting on the boss
+[07:50:12] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 60-kraken-intro
+[07:50:16] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 61-kraken-stage1
+[07:50:17] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS walking into the lake arena spawns the Kraken
+[07:50:19] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 62-kraken-drag
+[07:50:23] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Kraken drags you into its domain
+[07:50:23] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS stage one sets its flag
+[07:50:25] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 63-kraken-domain
+[07:50:28] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 64-kraken-stage2-intro
+[07:50:32] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 65-kraken-stage2
+[07:50:34] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 66-kraken-defeat
+[07:50:39] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS you fall into the ancient city
+[07:50:40] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS stage two sets its flag
+[07:50:40] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Kraken quest is complete
+[07:50:41] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 67-ancient-city
+[07:50:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the gauntlet cutscene plays
+[07:50:45] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 68-gauntlet
+[07:50:45] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS the Sea Beast form is unlocked
+[07:50:51] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 69-kraken-stage3
+[07:50:51] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST kraken kill: stage 1 wasInvulnerable true hp 210.0 hit true hpAfter 1.0 alive true
+[07:50:53] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check FAIL beating the final Kraken sets its flag
+[07:50:54] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check FAIL the Sunken Archive quest is complete
+[07:50:55] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST shot 70-victory
+[07:50:56] [Render thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST check PASS every boss attack fired without crashing
+[07:50:56] [Server thread/INFO] [de.sa.cl.ClientTest/]: CLIENTTEST done
 exit 0
-[07:36:52] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
+[07:45:43] [Render thread/ERROR] [mojang/Narrator]: Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?] {}
 	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?] {}
@@ -165,7 +166,7 @@ com.mojang.text2speech.Narrator$InitializeException: Failed to load library flit
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:?] {}
 		at jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[?:?] {}
 --
-[07:36:56] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+[07:45:48] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
 java.lang.IllegalStateException: Failed to open OpenAL device
 	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:283) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
 	at com.mojang.blaze3d.audio.Library.init(Library.java:153) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:runtimedistcleaner:A}
@@ -180,16 +181,16 @@ java.lang.IllegalStateException: Failed to open OpenAL device
 	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:156) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading,pl:accesstransformer:B}
 	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[forge-1.20.1-47.2.0_mapped_official_1.20.1.jar:?] {re:classloading}
 --
-[07:36:56] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
-[07:37:01] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[07:37:01] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[07:37:01] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
-[07:37:01] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/sftest/serverconfig/forge-server.toml is not correct. Correcting
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
-[07:37:01] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[07:45:49] [Realms Notification Availability checker #1/INFO] [mojang/RealmsClient]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[07:45:53] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[07:45:53] [Render thread/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[07:45:54] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.20.1
+[07:45:54] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file ./saves/sftest/serverconfig/forge-server.toml is not correct. Correcting
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[07:45:54] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
