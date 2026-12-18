@@ -102,6 +102,8 @@ public class SLFWeaponItem extends SwordItem {
         ServerLevel sl = sp.serverLevel();
         switch (kind) {
             case VORPAL_CHOPPERS, KOGETSU -> {
+                SLFNetwork.sendVfxBurst(sp, 1, sp.position(), kind.slashColor, 1.1f);
+                SLFNetwork.sendSlashVfx(sp, sp.position().add(look.scale(2.2)).add(0, 1.0, 0), kind.slashColor, 1.7f);
                 sp.setDeltaMovement(look.x * 1.45, 0.25, look.z * 1.45);
                 sp.hurtMarked = true;
                 sweepDamage(sl, sp, 5.2, 11.0f, 0.9);
@@ -130,6 +132,7 @@ public class SLFWeaponItem extends SwordItem {
                 }
             }
             case ARADVAL -> {
+                SLFNetwork.sendVfxBurst(sp, 4, sp.position(), 0xFFFF4A4A, 2.2f);
                 sweepDamage(sl, sp, 7.0, 22.0f, 1.4);
                 sp.hurt(sp.damageSources().magic(), 2.0f); // canon recoil
                 SLFNetwork.sendSlashVfx(sp, sp.position().add(look.scale(2.6)).add(0, 1.0, 0), 0xFFFF4A4A, 2.2f);
@@ -150,6 +153,8 @@ public class SLFWeaponItem extends SwordItem {
                 bolt.setPos(sp.getX() + look.x * 1.5, sp.getEyeY() - 0.1, sp.getZ() + look.z * 1.5);
                 bolt.shoot(look.x, look.y, look.z, 1.85f, 0.2f);
                 sl.addFreshEntity(bolt);
+                SLFNetwork.sendVfxBurst(sp, 2, sp.position().add(look.scale(5.5)), 0xFF7CEEFF, 1.3f);
+                SLFNetwork.sendVfxBurst(sp, 3, sp.position(), 0xFF7CEEFF, 1.4f);
                 SLFNetwork.sendSlashVfx(sp, sp.position().add(look.scale(3.0)).add(0, 1.3, 0), 0xFF88CCFF, 2.4f);
                 sp.level().playSound(null, sp.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.7f, 1.4f);
                 sp.getCooldowns().addCooldown(this, 64);
@@ -162,6 +167,7 @@ public class SLFWeaponItem extends SwordItem {
                     orb.shoot(dir.x, dir.y, dir.z, 1.45f, 0.4f);
                     sl.addFreshEntity(orb);
                 }
+                SLFNetwork.sendVfxBurst(sp, 3, sp.position(), 0xFFC080FF, 1.8f);
                 SLFNetwork.sendSlashVfx(sp, sp.position().add(look.scale(2.2)).add(0, 1.2, 0), 0xFFAA70FF, 1.7f);
                 sp.level().playSound(null, sp.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 1.0f, 0.9f);
                 sp.getCooldowns().addCooldown(this, 48);

@@ -1,78 +1,72 @@
 package com.shangrilafrontier.client;
 
-import com.shangrilafrontier.core.SLFEffects;
 import com.shangrilafrontier.core.SLFRegion;
-import com.shangrilafrontier.core.SLFSkillTree;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.entity.LivingEntity;
 
 public final class SLFHudOverlay {
     public static void render(GuiGraphics g, int w, int h) {
+        // Render screen-space anime speed lines and impact flash FIRST
+        SLFAnimeVfxEngine.renderScreenOverlay(g, w, h);
+
+        if (SLFCutsceneEngine.active) {
+            SLFCutsceneEngine.renderOverlay(g, w, h);
+            return;
+        }
+
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
-        SLFCutsceneEngine.renderOverlay(g, w, h);
-        if (SLFCutsceneEngine.active) return;
 
-        // Top-left SLF player status card (clean VRMMO slate-navy translucent frame)
-        int px = 12, py = 12;
-        g.fill(px, py, px + 188, py + 62, 0xB80B1420);
-        g.fill(px, py, px + 188, py + 2, 0xFF4BE4FF);
+        // Top-left RPG Level & Region card
+        int x = 10, y = 10;
+        g.fill(x, y, x + 188, y + 48, 0xB80A111D);
+        g.fill(x, y, x + 188, y + 2, 0xFF4BE4FF);
         SLFRegion reg = SLFRegion.at(mc.player.getX(), mc.player.getZ());
-        g.drawString(mc.font, "LV." + SLFClientState.level + "  " + reg.displayName, px + 8, py + 7, 0xFFEAF6FF, false);
+        g.drawString(mc.font, "\u00a7bLv." + SLFClientState.level + " \u00a7f" + reg.displayName, x + 8, y + 7, 0xFFFFFFFF, true);
 
-        // HP bar
-        float hpPct = Math.max(0f, Math.min(1f, mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth())));
-        g.fill(px + 8, py + 20, px + 180, py + 27, 0xFF1A2533);
-        g.fill(px + 8, py + 20, px + 8 + (int) (172 * hpPct), py + 27, 0xFF44D18E);
+        // Fusion gauge bar
+        g.fill(x + 8, y + 21, x + 178, y + 28, 0xFF1D2A3F);
+        int fusW = (int) (170 * Math.min(1f, SLFClientState.fusionGauge / 100f));
+        g.fill(x + 8, y + 21, x + 8 + fusW, y + 28, SLFClientState.fusionGauge >= 100f ? 0xFFFFD84A : 0xFF5CE1FF);
+        g.drawString(mc.font, "SP: " + SLFClientState.skillPoints + "   Fusion: " + (int) SLFClientState.fusionGauge + "%", x + 8, y + 33, 0xFFB8C9DC, false);
 
-        // Vorpal Soul / XP bar
-        float xpPct = Math.max(0f, Math.min(1f, (float) SLFClientState.xp / SLFSkillTree.xpForNextLevel(SLFClientState.level)));
-        g.fill(px + 8, py + 31, px + 180, py + 36, 0xFF1A2533);
-        g.fill(px + 8, py + 31, px + 8 + (int) (172 * xpPct), py + 36, 0xFF4BE4FF);
-
-        // Togetsu Fusion Gauge
-        float fusPct = Math.max(0f, Math.min(1f, SLFClientState.fusionGauge / 100f));
-        g.fill(px + 8, py + 41, px + 180, py + 46, 0xFF1A2533);
-        g.fill(px + 8, py + 41, px + 8 + (int) (172 * fusPct), py + 46, fusPct >= 1f ? 0xFFFFE169 : 0xFFB084FF);
-        g.drawString(mc.font, "SP: " + SLFClientState.skillPoints + "   Fusion: " + (int) SLFClientState.fusionGauge + "%", px + 8, py + 50, 0xFFB8CCE0, false);
-
-        // Lycagon Mark badge
-        if (mc.player.hasEffect(SLFEffects.LYCAGON_MARK.get())) {
-            g.fill(px, py + 66, px + 132, py + 82, 0xCC182438);
-            g.drawString(mc.font, "\u00a7b\u2726 Lycagon's Mark", px + 6, py + 70, 0xFF5CE1FF, false);
-        }
-
-        // Top-right Quest Objective & Combo Counter
-        String quest = switch (SLFClientState.storyStage) {
-            case 0 -> "Speak with Emul in Firstia";
-            case 1 -> "Defeat 3 Frontier Monsters (" + SLFClientState.kills + "/3)";
-            case 2 -> "Visit Vysache & Challenge Lycagon";
-            case 3 -> "Defeat Wezaemon the Tombguard";
-            case 4 -> "Defeat Ctarnidd of the Abyss";
-            default -> "Seven Colossi Legend Complete";
-        };
-        int qx = w - 210;
-        g.fill(qx, 12, w - 12, 38, 0xA80B1420);
-        g.fill(qx, 12, w - 12, 14, 0xFFFFC95C);
-        g.drawString(mc.font, "\u00a7eUNIQUE SCENARIO", qx + 8, 17, 0xFFFFC95C, false);
-        g.drawString(mc.font, quest, qx + 8, 27, 0xFFEAF6FF, false);
-
+        // Combo counter
         if (SLFClientState.combo >= 2) {
-            g.drawString(mc.font, "\u00a7b" + SLFClientState.combo + " HIT COMBO!", w - 128, 48, 0xFFFFFFFF, true);
+            String comboTxt = SLFClientState.combo + " HIT!";
+            int cx = w - 88;
+            g.fill(cx - 8, 12, w - 10, 36, 0xB8181020);
+            g.fill(cx - 8, 12, w - 10, 14, 0xFFFFD84A);
+            g.drawString(mc.font, comboTxt, cx, 19, 0xFFFFE680, true);
         }
-
-        // Compact key hints at bottom-left
-        String camMode = SLFClientState.rpgCameraEnabled ? "RPG CAM" : "STD CAM";
-        String mus = SLFClientState.musicEnabled ? "OST ON" : "OST OFF";
-        g.drawString(mc.font, "[RMB] Weapon  [R] Dash  [G] Twin Moon  [Z] Parry  [C] Tempest  [K] Skills  [J] Story  [X] Lock  [F6] " + camMode + "  [M] " + mus, 12, h - 14, 0xB8DDEEFF, true);
 
         // Lock-on target indicator
-        LivingEntity lt = SLFClientState.lockTarget;
-        if (lt != null && lt.isAlive()) {
-            g.fill(w / 2 - 70, 12, w / 2 + 70, 32, 0xBB0B1420);
-            g.drawCenteredString(mc.font, "\u2316 " + lt.getName().getString() + " (" + (int) lt.getHealth() + " HP)", w / 2, 18, 0xFFFFE169);
+        if (SLFClientState.lockTarget != null && SLFClientState.lockTarget.isAlive()) {
+            String name = SLFClientState.lockTarget.getName().getString();
+            int hp = (int) Math.ceil(SLFClientState.lockTarget.getHealth());
+            int max = (int) Math.ceil(SLFClientState.lockTarget.getMaxHealth());
+            int bw = 180;
+            int bx = (w - bw) / 2;
+            g.fill(bx, 10, bx + bw, 32, 0xB8120E18);
+            g.drawCenteredString(mc.font, name + " (" + hp + "/" + max + ")", w / 2, 14, 0xFFFFE8D0);
+            int hw = (int) ((bw - 12) * Math.max(0f, Math.min(1f, hp / (float) Math.max(1, max))));
+            g.fill(bx + 6, 25, bx + 6 + hw, 29, 0xFFFF5E78);
         }
+
+        // Crisp interactive NPC prompt banner when near Emul or Vysache
+        if (!SLFClientState.nearbyNpcPrompt.isEmpty() && mc.screen == null) {
+            int pw = mc.font.width(SLFClientState.nearbyNpcPrompt) + 24;
+            int px = (w - pw) / 2;
+            int py = h - 92;
+            g.fill(px, py, px + pw, py + 20, 0xD80A1220);
+            g.fill(px, py, px + pw, py + 2, 0xFFFFCF5E);
+            g.drawCenteredString(mc.font, SLFClientState.nearbyNpcPrompt, w / 2, py + 6, 0xFFFFFFFF);
+        }
+
+        // Compact bottom keybind hint bar
+        String hint = "RMB:Skill  R:Dash  G:TwinMoon  Z:Parry  C:Tempest  F:Talk  X:Lock  K:Skills  J:Story  M:OST";
+        int hw = mc.font.width(hint) + 16;
+        g.fill((w - hw) / 2, h - 70, (w + hw) / 2, h - 56, 0x90070D16);
+        g.drawCenteredString(mc.font, hint, w / 2, h - 67, 0xFFD0E4F5);
     }
 
     private SLFHudOverlay() {}

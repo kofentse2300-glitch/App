@@ -12,9 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -59,10 +58,12 @@ public final class SLFWorldEvents {
         CompoundTag d = SLFPlayerData.get(sp);
         if (!d.getBoolean("started")) {
             d.putBoolean("started", true);
+            // Iconic Sunraku loadout: Vorpal Bird Mask equipped directly on HEAD + twin Vorpal Choppers!
+            sp.setItemSlot(EquipmentSlot.HEAD, new ItemStack(SLFItems.VORPAL_MASK.get()));
             sp.getInventory().add(new ItemStack(SLFItems.VORPAL_CHOPPERS.get()));
-            sp.getInventory().add(new ItemStack(SLFItems.VORPAL_MASK.get()));
             sp.getInventory().add(new ItemStack(SLFItems.ERISTELLA_HOLY_WATER.get()));
             sp.getInventory().add(new ItemStack(SLFItems.STORY_TOME.get()));
+
             ServerLevel sl = sp.serverLevel();
             SLFWorldData wd = SLFWorldData.get(sl);
             if (!wd.plazaBuilt) {
@@ -70,8 +71,8 @@ public final class SLFWorldEvents {
                 wd.setDirty();
                 SLFLandmarkBuilder.ensureFirstiaPlaza(sl, sp.blockPosition());
             }
-            sp.sendSystemMessage(Component.literal("\u00a7bWelcome to Shangri-La Frontier! \u00a7fRMB=Weapon | R=Dash | G=Twin Moon | Z=Parry | C=Tempest | K=Skills | J=Story | X=Lock-On | F6=RPG Cam | M=Music"));
-            SLFNetwork.sendCutscene(sp, "opening_firstia");
+            sp.sendSystemMessage(Component.literal("\u00a7b[Shangri-La Frontier] \u00a7fF / RMB = Talk to NPCs | RMB = Weapon Skill | R = Dash | G = Twin Moon | Z = Parry | C = Tempest | K = Skills | J = Story"));
+            SLFNetwork.sendCutscene(sp, "opening_anime_prologue");
         }
         SLFPlayerData.applySkillAttributes(sp);
         SLFNetwork.syncPlayer(sp);

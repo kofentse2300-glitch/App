@@ -2,6 +2,8 @@ package com.shangrilafrontier.client;
 
 import com.shangrilafrontier.ShangriLaFrontierMod;
 import com.shangrilafrontier.core.SLFRegion;
+import com.shangrilafrontier.entity.EmulNpcEntity;
+import com.shangrilafrontier.entity.VysacheNpcEntity;
 import com.shangrilafrontier.network.SLFNetwork;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
@@ -9,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -18,14 +21,12 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import org.lwjgl.glfw.GLFW;
-
 import java.lang.reflect.Method;
 import java.util.Comparator;
 import java.util.List;
@@ -46,29 +47,54 @@ public final class SLFClientEvents {
         SLFClientState.tickVisuals();
         SLFCutsceneEngine.tick();
 
-        // Smooth animation blend weights for running, walking, jumping, crouching
+        // Smooth animation blend channels for walking, running, jumping, crouching
         float spd = (float) player.getDeltaMovement().horizontalDistance();
-        float walkTgt = spd > 0.02f ? 1f : 0f;
-        float sprintTgt = player.isSprinting() ? 1f : 0f;
-        float crouchTgt = player.isCrouching() ? 1f : 0f;
-        float airTgt = player.onGround() ? 0f : 1f;
-        SLFClientState.animWalkBlend = Mth.lerp(0.20f, SLFClientState.animWalkBlend, walkTgt);
-        SLFClientState.animSprintBlend = Mth.lerp(0.18f, SLFClientState.animSprintBlend, sprintTgt);
-        SLFClientState.animCrouchBlend = Mth.lerp(0.22f, SLFClientState.animCrouchBlend, crouchTgt);
-        SLFClientState.animAirBlend = Mth.lerp(0.24f, SLFClientState.animAirBlend, airTgt);
-        SLFClientState.animPhase += 0.14f + spd * 1.4f;
+        SLFClientState.animWalkBlend = Mth.lerp(0.22f, SLFClientState.animWalkBlend, spd > 0.02f ? 1f : 0f);
+        SLFClientState.animSprintBlend = Mth.lerp(0.18f, SLFClientState.animSprintBlend, player.isSprinting() ? 1f : 0f);
+        SLFClientState.animCrouchBlend = Mth.lerp(0.24f, SLFClientState.animCrouchBlend, player.isCrouching() ? 1f : 0f);
+        SLFClientState.animAirBlend = Mth.lerp(0.24f, SLFClientState.animAirBlend, player.onGround() ? 0f : 1f);
+        SLFClientState.animPhase += 0.14f + spd * 1.6f;
 
-        float fovTarget = player.isSprinting() ? 9.5f : (SLFClientState.animAirBlend * 3.5f);
-        SLFClientState.smoothFov = Mth.lerp(0.12f, SLFClientState.smoothFov, fovTarget);
+        float fovTarget = player.isSprinting() ? 11.0f : (SLFClientState.animAirBlend * 3.5f);
+        SLFClientState.smoothFov = Mth.lerp(0.14f, SLFClientState.smoothFov, fovTarget);
 
-        // Region music theme switcher
+        // Region soundtrack theme switching
         ostTicker++;
         if (ostTicker % 80 == 0 && !SLFCutsceneEngine.active) {
             SLFRegion reg = SLFRegion.at(player.getX(), player.getZ());
             SLFMusicEngine.setTheme(reg.musicThemeId);
         }
 
+        // Detect nearest Emul or Vysache NPC for [F / RMB] talk prompt
+        Entity closestNpc = null;
+        double bestDist = 4.8 * 4.8;
+        for (Entity en : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4.8),
+            e -> e instanceof EmulNpcEntity || e instanceof VysacheNpcEntity)) {
+            double d = en.distanceToSqr(player);
+            if (d < bestDist) {
+                bestDist = d;
+                closestNpc = en;
+            }
+        }
+        if (closestNpc != null) {
+            SLFClientState.nearbyNpcId = closestNpc.getId();
+            SLFClientState.nearbyNpcPrompt = closestNpc instanceof EmulNpcEntity
+                ? "[F / RMB] Talk to Emul"
+                : "[F / RMB] Open Vysache's Forge";
+        } else {
+            SLFClientState.nearbyNpcId = -1;
+            SLFClientState.nearbyNpcPrompt = "";
+        }
+
         // Keybinds
+        if (SLFClientModEvents.KEY_INTERACT.consumeClick()) {
+            if (SLFClientState.nearbyNpcId != -1) {
+                SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.InteractNpcC2S(SLFClientState.nearbyNpcId));
+            } else {
+                // Convenient fallback: press F anytime to check Emul's advice if no NPC is right next to you
+                SLFDialogueScreen.open(SLFClientState.storyStage >= 2 ? "emul_colossi" : "emul_intro");
+            }
+        }
         if (SLFClientModEvents.KEY_SKILL_TREE.consumeClick()) {
             SLFSkillTreeScreen.open();
         }
@@ -82,18 +108,19 @@ public final class SLFClientEvents {
         }
         if (SLFClientModEvents.KEY_ABILITY_R.consumeClick()) {
             SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(1));
-            SLFClientState.animSwingProgress = 1.0f;
+            SLFClientState.triggerAbilityAnim(1, 0.55f);
         }
         if (SLFClientModEvents.KEY_ABILITY_G.consumeClick()) {
             SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(2));
-            SLFClientState.animSwingProgress = 1.0f;
+            SLFClientState.triggerAbilityAnim(2, 0.9f);
         }
         if (SLFClientModEvents.KEY_ABILITY_Z.consumeClick()) {
             SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(3));
+            SLFClientState.triggerAbilityAnim(3, 0.7f);
         }
         if (SLFClientModEvents.KEY_ABILITY_C.consumeClick()) {
             SLFNetwork.CHANNEL.sendToServer(new SLFNetwork.UseAbilityC2S(4));
-            SLFClientState.animSwingProgress = 1.0f;
+            SLFClientState.triggerAbilityAnim(4, 1.0f);
         }
         if (SLFClientModEvents.KEY_LOCK_ON.consumeClick()) {
             cycleLockOn(player);
@@ -110,21 +137,29 @@ public final class SLFClientEvents {
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
         if (SLFCutsceneEngine.active && event.getAction() == GLFW.GLFW_PRESS) {
-            if (event.getKey() == GLFW.GLFW_KEY_SPACE || event.getKey() == GLFW.GLFW_KEY_ENTER || event.getKey() == GLFW.GLFW_KEY_ESCAPE) {
+            if (event.getKey() == GLFW.GLFW_KEY_SPACE || event.getKey() == GLFW.GLFW_KEY_ENTER) {
                 SLFCutsceneEngine.advance();
+            } else if (event.getKey() == GLFW.GLFW_KEY_ESCAPE) {
+                SLFCutsceneEngine.skip();
             }
         }
     }
 
     @SubscribeEvent
-    public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
-        // Apply smooth lean, crouch coil, jump tuck, and combat twist on player pose
-        float sprintLean = SLFClientState.animSprintBlend * 14f;
-        float swingTwist = SLFClientState.animSwingProgress * (SLFClientState.animComboHand == 0 ? 18f : -18f);
-        float crouchDrop = SLFClientState.animCrouchBlend * -0.14f;
-        event.getPoseStack().translate(0, crouchDrop, 0);
-        event.getPoseStack().mulPose(com.mojang.math.Axis.XP.rotationDegrees(sprintLean * 0.25f));
-        event.getPoseStack().mulPose(com.mojang.math.Axis.YP.rotationDegrees(swingTwist));
+    public static void onMouseButton(InputEvent.MouseButton.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.screen != null || SLFCutsceneEngine.active) return;
+        if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT && event.getAction() == GLFW.GLFW_PRESS) {
+            // Immediate responsive anime slash animation + local slash arc on every left-click swing
+            SLFClientState.animSwingProgress = 1.0f;
+            SLFClientState.animComboHand = 1 - SLFClientState.animComboHand;
+            Vec3 ahead = mc.player.getEyePosition().add(mc.player.getLookAngle().scale(2.1)).add(0, -0.35, 0);
+            float yaw = (float) Math.toRadians(mc.player.getYRot() + 90f);
+            SLFAnimeVfxEngine.spawn(SLFAnimeVfxEngine.VfxType.SLASH_ARC,
+                ahead.x, ahead.y, ahead.z, yaw,
+                SLFClientState.animComboHand == 0 ? 0.35f : -0.35f,
+                0xFF7CEEFF, 0.92f, 11);
+        }
     }
 
     @SubscribeEvent
@@ -132,17 +167,25 @@ public final class SLFClientEvents {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) return;
-
         float pt = (float) event.getPartialTick();
-        if (SLFCutsceneEngine.active) {
-            float p = SLFCutsceneEngine.getProgress();
-            double angle = Math.toRadians(player.getYRot() + 145f + p * 85f);
-            double dist = 5.4 - Math.sin(p * Math.PI) * 1.1;
-            Vec3 focus = player.getEyePosition(pt).add(0, 0.2, 0);
-            Vec3 cam = new Vec3(focus.x + Math.sin(angle) * dist, focus.y + 0.9 + Math.sin(p * Math.PI) * 0.7, focus.z - Math.cos(angle) * dist);
+
+        SLFCutsceneEngine.Shot shot = SLFCutsceneEngine.currentShot();
+        if (shot != null) {
+            float p = SLFCutsceneEngine.getShotProgress();
+            // Smooth ease-in-out cubic curve for filmic camera sweeps
+            float ease = p < 0.5f ? 4f * p * p * p : 1f - (float) Math.pow(-2f * p + 2f, 3) / 2f;
+            float yawDeg = Mth.lerp(ease, shot.yawStart(), shot.yawEnd());
+            double rad = Math.toRadians(player.getYRot() + yawDeg);
+            Vec3 focus = player.getEyePosition(pt).add(0, 0.1, 0);
+            double dist = shot.camDist();
+            Vec3 cam = new Vec3(
+                focus.x + Math.sin(rad) * dist,
+                focus.y + shot.camHeight(),
+                focus.z - Math.cos(rad) * dist
+            );
             if (setCameraPos(event.getCamera(), cam.x, cam.y, cam.z)) {
                 aimAt(event, cam, focus);
-                event.setRoll((float) Math.sin(p * Math.PI * 2.0) * 2.4f);
+                event.setRoll(shot.roll() * Mth.sin(p * (float) Math.PI));
             }
             return;
         }
@@ -156,7 +199,6 @@ public final class SLFClientEvents {
             float pitch = player.getViewXRot(pt);
             double radY = Math.toRadians(yaw);
             double radP = Math.toRadians(pitch);
-            // Over-the-shoulder RPG framing (back 3.8m, right 0.68m, up 0.35m)
             double backX = Math.sin(radY) * Math.cos(radP) * 3.8;
             double backY = Math.sin(radP) * 3.2 + 0.38;
             double backZ = -Math.cos(radY) * Math.cos(radP) * 3.8;
@@ -169,9 +211,8 @@ public final class SLFClientEvents {
                 aimAt(event, finalPos, focus);
             }
         }
-
         if (SLFClientState.cameraShake > 0.02f) {
-            float sh = SLFClientState.cameraShake * 2.2f;
+            float sh = SLFClientState.cameraShake * 2.5f;
             event.setRoll(event.getRoll() + (float) Math.sin(System.nanoTime() * 0.00000005) * sh);
         }
     }
@@ -179,8 +220,8 @@ public final class SLFClientEvents {
     @SubscribeEvent
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
         if (SLFCutsceneEngine.active) {
-            float p = SLFCutsceneEngine.getProgress();
-            event.setFOV(event.getFOV() - 8f * (float) Math.sin(p * Math.PI));
+            float p = SLFCutsceneEngine.getShotProgress();
+            event.setFOV(event.getFOV() - 10f * (float) Math.sin(p * Math.PI));
         } else if (SLFClientState.smoothFov > 0.05f) {
             event.setFOV(event.getFOV() + SLFClientState.smoothFov);
         }

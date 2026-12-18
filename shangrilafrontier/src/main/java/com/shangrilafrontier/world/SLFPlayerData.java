@@ -139,7 +139,8 @@ public final class SLFPlayerData {
             d.putInt("storyStage", Math.max(d.getInt("storyStage"), 5));
         } else if (d.getInt("kills") >= 3 && d.getInt("storyStage") < 2) {
             d.putInt("storyStage", 2);
-            sp.sendSystemMessage(Component.literal("\u00a7e[Unique Scenario Updated] \u00a7fSpeak with Emul about Rabituza Sanctuary!"));
+            com.shangrilafrontier.network.SLFNetwork.sendCutscene(sp, "act3_lycagon_ambush");
+            sp.sendSystemMessage(Component.literal("\u00a7b[Unique Scenario EX] \u00a7fLycagon ambushes you! Return to Emul ([F / RMB]) for Rabituza!"));
         }
     }
 
