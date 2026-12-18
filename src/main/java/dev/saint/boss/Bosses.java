@@ -329,6 +329,7 @@ public final class Bosses {
             default -> "boss_herald";
         };
         String name = m.getDisplayName().getString();
+        org.apache.logging.log4j.LogManager.getLogger().info("BOSS died {} -> {}", m.kind().id(), flag);
         for (ServerPlayer p : l.players()) {
             if (p.distanceToSqr(m) > 100 * 100 || p.isSpectator()) continue;
             Story.setFlag(p, flag);

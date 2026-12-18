@@ -596,8 +596,11 @@ final class ClientTest {
         then(5, () -> server(p -> {
             for (var e : p.serverLevel().getEntitiesOfClass(dev.saint.entity.SfMonster.class, p.getBoundingBox().inflate(300)))
                 if (e.kind() == dev.saint.entity.Kind.KRAKEN) {
+                    boolean was = e.isInvulnerable();
+                    float hp = e.getHealth();
                     e.setInvulnerable(false);
-                    e.hurt(p.damageSources().magic(), 100000f);
+                    boolean hit = e.hurt(p.damageSources().magic(), 100000f);
+                    LogManager.getLogger().info("CLIENTTEST kraken kill: stage {} wasInvulnerable {} hp {} hit {} hpAfter {} alive {}", e.getPersistentData().getInt("ks"), was, hp, hit, e.getHealth(), e.isAlive());
                 }
         }));
         then(40, () -> check("beating the final Kraken sets its flag", p -> dev.saint.story.Journal.flag(p, "boss_kraken_3")));

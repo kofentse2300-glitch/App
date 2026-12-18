@@ -89,8 +89,11 @@ final class Hud {
             g.drawCenteredString(font, t.title(), 0, 0, 0x00FFFFFF | a);
             ps.popPose();
         } else {
-            int y = 66;
-            g.drawCenteredString(font, t.title() + (t.sub().isEmpty() ? "" : ": " + t.sub()), width / 2, y, 0x00E9E4D0 | a);
+            String line = t.title() + (t.sub().isEmpty() ? "" : ": " + t.sub());
+            int y = height - 70;
+            int lw = Math.min(width - 40, font.width(line) + 24);
+            g.fill(width / 2 - lw / 2, y - 5, width / 2 + lw / 2, y + 15, (int) (fade * 0x99) << 24 | 0x0F1426);
+            g.drawCenteredString(font, font.plainSubstrByWidth(line, width - 60), width / 2, y + 1, 0x00E9E4D0 | a);
         }
     }
 
