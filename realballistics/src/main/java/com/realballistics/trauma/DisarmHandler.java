@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.goal.BowAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
@@ -41,7 +41,7 @@ public final class DisarmHandler {
             dropWeapon(level, target, mainHand, EquipmentSlot.MAINHAND, bulletDir);
             trauma.disarmed = true;
             if (target instanceof Mob mob) {
-                mob.goalSelector.removeAllGoals(g -> g instanceof BowAttackGoal<?> || g instanceof RangedCrossbowAttackGoal<?>);
+                mob.goalSelector.removeAllGoals(g -> g instanceof RangedBowAttackGoal<?> || g instanceof RangedCrossbowAttackGoal<?>);
                 mob.stopUsingItem();
             }
         } else if (!offHand.isEmpty() && !rightArm) {
