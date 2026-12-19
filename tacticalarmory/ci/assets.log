@@ -1,1 +1,1 @@
-OK: All JSON, PNG, shader GLSL, and mixin references validated.
+OK: All JSON, PNG, shader GLSL, mixin refs, and STRICT server-side safety checks validated.
