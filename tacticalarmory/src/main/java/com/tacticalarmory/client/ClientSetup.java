@@ -2,8 +2,10 @@ package com.tacticalarmory.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.tacticalarmory.TacticalArmoryMod;
+import com.tacticalarmory.client.anim.TacticalPlayerAnimator;
 import com.tacticalarmory.client.hud.TacticalHudOverlay;
 import com.tacticalarmory.client.render.CollapsedStructureRenderer;
+import com.tacticalarmory.client.render.RagdollCorpseRenderer;
 import com.tacticalarmory.client.shader.TacticalShaderLoader;
 import com.tacticalarmory.registry.ModEntities;
 import net.minecraft.client.KeyMapping;
@@ -29,7 +31,10 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         MinecraftForge.EVENT_BUS.register(new ClientEvents());
-        event.enqueueWork(TacticalShaderLoader::initializeAndScan);
+        event.enqueueWork(() -> {
+            TacticalPlayerAnimator.registerLayers();
+            TacticalShaderLoader.initializeAndScan();
+        });
     }
 
     @SubscribeEvent
@@ -42,6 +47,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.COLLAPSED_STRUCTURE.get(), CollapsedStructureRenderer::new);
+        event.registerEntityRenderer(ModEntities.RAGDOLL_CORPSE.get(), RagdollCorpseRenderer::new);
     }
 
     @SubscribeEvent

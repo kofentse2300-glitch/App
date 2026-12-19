@@ -11,7 +11,7 @@ import java.util.List;
 
 public class ShaderSettingsScreen extends Screen {
     public ShaderSettingsScreen() {
-        super(Component.literal("Tactical Shader & Motion Loader"));
+        super(Component.literal("Tactical Shaders & Body-Cam Settings"));
     }
 
     @Override
@@ -21,7 +21,7 @@ public class ShaderSettingsScreen extends Screen {
         int y = 42;
 
         List<ShaderPackConfig> packs = TacticalShaderLoader.getPacks();
-        int btnW = 152;
+        int btnW = 160;
         for (int i = 0; i < packs.size(); i++) {
             ShaderPackConfig pack = packs.get(i);
             int col = i % 2;
@@ -40,7 +40,7 @@ public class ShaderSettingsScreen extends Screen {
         addSlider(cx - 120, slidersY + 24, "Contrast", TacticalShaderLoader.userContrast, 0.8F, 1.6F, v -> TacticalShaderLoader.userContrast = v);
         addSlider(cx - 120, slidersY + 48, "Bloom", TacticalShaderLoader.userBloom, 0.0F, 1.2F, v -> TacticalShaderLoader.userBloom = v);
         addSlider(cx - 120, slidersY + 72, "Vignette", TacticalShaderLoader.userVignette, 0.0F, 1.0F, v -> TacticalShaderLoader.userVignette = v);
-        addSlider(cx - 120, slidersY + 96, "Body/Head Motion", ClientEvents.ANIM.bodyMotionIntensity, 0.0F, 1.6F, v -> ClientEvents.ANIM.bodyMotionIntensity = v);
+        addSlider(cx - 120, slidersY + 96, "Body-Cam Intensity", ClientEvents.ANIM.bodyMotionIntensity, 0.0F, 1.6F, v -> ClientEvents.ANIM.bodyMotionIntensity = v);
 
         addRenderableWidget(Button.builder(Component.literal("Reload Packs From Disk"), b -> {
             TacticalShaderLoader.initializeAndScan();
@@ -79,12 +79,10 @@ public class ShaderSettingsScreen extends Screen {
                 this.width / 2, 28, 0xFFBBBBBB);
         super.render(g, mouseX, mouseY, partialTick);
         g.drawCenteredString(this.font,
-                Component.literal("Custom packs folder: config/tacticalarmory/shaders/"),
+                Component.literal("Drop custom GLSL #version 120 packs in: config/tacticalarmory/shaders/"),
                 this.width / 2, this.height - 18, 0xFF888888);
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }

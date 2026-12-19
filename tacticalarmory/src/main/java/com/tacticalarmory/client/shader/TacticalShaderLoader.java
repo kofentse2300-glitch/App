@@ -26,58 +26,51 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/**
- * Custom lightweight GLSL #version 120 post-processing shader loader.
- * Scans both bundled classpath packs and user packs inside config/tacticalarmory/shaders/.
- * Designed for Zalith Launcher (GL4ES / Zink / VirGL) with safe compilation checks and instant fallback.
- */
 public final class TacticalShaderLoader {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final String[] BUNDLED_IDS = {"zalith_lite", "cinematic", "tactical_night"};
+    private static final String[] BUNDLED_IDS = {"zalith_ultra", "cinematic", "tactical_night"};
 
     private static final List<ShaderPackConfig> PACKS = new ArrayList<>();
     private static ShaderPackConfig activePack = ShaderPackConfig.offPreset();
 
-    // Live adjustable parameters
-    public static float userExposure = 1.08F;
-    public static float userContrast = 1.10F;
-    public static float userSaturation = 1.12F;
-    public static float userBloom = 0.45F;
-    public static float userVignette = 0.35F;
+    public static float userExposure = 1.10F;
+    public static float userContrast = 1.12F;
+    public static float userSaturation = 1.14F;
+    public static float userBloom = 0.0F;
+    public static float userVignette = 0.30F;
 
     private static int programId = 0;
-    private static int copyFbo = 0;
     private static int copyTex = 0;
-    private static int fboWidth = 0;
-    private static int fboHeight = 0;
+    private static int texWidth = 0;
+    private static int texHeight = 0;
     private static int quadVbo = 0;
     private static int attribPos = -1;
     private static int attribUv = -1;
+
+    // Cached uniform locations (zero per-frame GL queries!)
+    private static int uDiffuse = -1, uTexelSize = -1, uExposure = -1, uContrast = -1;
+    private static int uSaturation = -1, uBloom = -1, uVignette = -1, uFlash = -1, uTime = -1;
+
     private static boolean glBroken = false;
     private static boolean initialized = false;
 
     public static void initializeAndScan() {
         PACKS.clear();
         PACKS.add(ShaderPackConfig.offPreset());
+        for (String id : BUNDLED_IDS) loadBundledPack(id);
 
-        // 1. Load bundled packs from mod assets
-        for (String id : BUNDLED_IDS) {
-            loadBundledPack(id);
-        }
-
-        // 2. Scan external user packs in config/tacticalarmory/shaders/
-        Path externalDir = getShaderDir();
+        Path dir = getShaderDir();
         try {
-            Files.createDirectories(externalDir);
-            try (Stream<Path> files = Files.list(externalDir)) {
-                files.filter(p -> p.toString().endsWith(".json")).forEach(p -> loadExternalPack(p, externalDir));
+            Files.createDirectories(dir);
+            try (Stream<Path> files = Files.list(dir)) {
+                files.filter(p -> p.toString().endsWith(".json")).forEach(p -> loadExternalPack(p, dir));
             }
         } catch (IOException e) {
-            TacticalArmoryMod.LOGGER.warn("Could not scan external shader directory: {}", e.getMessage());
+            TacticalArmoryMod.LOGGER.warn("Could not scan external shader dir: {}", e.getMessage());
         }
 
-        // Default to Zalith Lite for immediate visual realism + high mobile FPS
-        selectPack("zalith_lite");
+        // Default to ultra-fast single-tap shader for silky-smooth FPS on Zalith Launcher!
+        selectPack("zalith_ultra");
         initialized = true;
     }
 
@@ -90,17 +83,11 @@ public final class TacticalShaderLoader {
         return PACKS;
     }
 
-    public static ShaderPackConfig getActivePack() {
-        return activePack;
-    }
+    public static ShaderPackConfig getActivePack() { return activePack; }
 
     public static void selectPack(String id) {
         if (!initialized && PACKS.isEmpty()) return;
-        ShaderPackConfig chosen = PACKS.stream()
-                .filter(p -> p.id.equalsIgnoreCase(id))
-                .findFirst()
-                .orElse(PACKS.get(0));
-
+        ShaderPackConfig chosen = PACKS.stream().filter(p -> p.id.equalsIgnoreCase(id)).findFirst().orElse(PACKS.get(0));
         activePack = chosen;
         userExposure = chosen.exposure;
         userContrast = chosen.contrast;
@@ -120,35 +107,27 @@ public final class TacticalShaderLoader {
         if (jsonStr == null) return;
         try {
             ShaderPackConfig cfg = GSON.fromJson(jsonStr, ShaderPackConfig.class);
-            cfg.external = false;
             cfg.vertexSource = readResourceText(new ResourceLocation(TacticalArmoryMod.MOD_ID, "shaders/glsl/" + cfg.vertexShader));
             cfg.fragmentSource = readResourceText(new ResourceLocation(TacticalArmoryMod.MOD_ID, "shaders/glsl/" + cfg.fragmentShader));
-            if (cfg.vertexSource != null && cfg.fragmentSource != null) {
-                PACKS.add(cfg);
-            }
+            if (cfg.vertexSource != null && cfg.fragmentSource != null) PACKS.add(cfg);
         } catch (Exception e) {
-            TacticalArmoryMod.LOGGER.warn("Failed parsing bundled shader pack {}: {}", id, e.getMessage());
+            TacticalArmoryMod.LOGGER.warn("Failed parsing shader pack {}: {}", id, e.getMessage());
         }
     }
 
     private static void loadExternalPack(Path jsonPath, Path dir) {
         try {
-            String jsonStr = Files.readString(jsonPath, StandardCharsets.UTF_8);
-            ShaderPackConfig cfg = GSON.fromJson(jsonStr, ShaderPackConfig.class);
+            ShaderPackConfig cfg = GSON.fromJson(Files.readString(jsonPath, StandardCharsets.UTF_8), ShaderPackConfig.class);
             cfg.external = true;
             Path vsh = dir.resolve(cfg.vertexShader);
             Path fsh = dir.resolve(cfg.fragmentShader);
-            if (!Files.isRegularFile(vsh) || !Files.isRegularFile(fsh)) {
-                TacticalArmoryMod.LOGGER.warn("Skipping external shader pack {}: missing .vsh or .fsh", jsonPath.getFileName());
-                return;
-            }
+            if (!Files.isRegularFile(vsh) || !Files.isRegularFile(fsh)) return;
             cfg.vertexSource = Files.readString(vsh, StandardCharsets.UTF_8);
             cfg.fragmentSource = Files.readString(fsh, StandardCharsets.UTF_8);
             PACKS.removeIf(existing -> existing.id.equalsIgnoreCase(cfg.id));
             PACKS.add(cfg);
-            TacticalArmoryMod.LOGGER.info("Loaded external custom shader pack: {}", cfg.name);
         } catch (Exception e) {
-            TacticalArmoryMod.LOGGER.warn("Failed loading external shader pack {}: {}", jsonPath.getFileName(), e.getMessage());
+            TacticalArmoryMod.LOGGER.warn("Failed loading external shader {}: {}", jsonPath.getFileName(), e.getMessage());
         }
     }
 
@@ -159,9 +138,7 @@ public final class TacticalShaderLoader {
             try (BufferedReader br = new BufferedReader(new InputStreamReader(res.get().open(), StandardCharsets.UTF_8))) {
                 StringBuilder sb = new StringBuilder();
                 String line;
-                while ((line = br.readLine()) != null) {
-                    sb.append(line).append('\n');
-                }
+                while ((line = br.readLine()) != null) sb.append(line).append('\n');
                 return sb.toString();
             }
         } catch (IOException e) {
@@ -187,18 +164,25 @@ public final class TacticalShaderLoader {
             GL20.glDeleteShader(fsh);
 
             if (GL20.glGetProgrami(prog, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
-                TacticalArmoryMod.LOGGER.warn("Shader link failed (disabling gracefully): {}", GL20.glGetProgramInfoLog(prog));
+                TacticalArmoryMod.LOGGER.warn("Shader link failed: {}", GL20.glGetProgramInfoLog(prog));
                 GL20.glDeleteProgram(prog);
                 glBroken = true;
                 return;
             }
             programId = prog;
-            attribPos = GL20.glGetAttribLocation(programId, "aPos");
-            attribUv = GL20.glGetAttribLocation(programId, "aTexCoord");
+            attribPos = GL20.glGetAttribLocation(prog, "aPos");
+            attribUv = GL20.glGetAttribLocation(prog, "aTexCoord");
+            uDiffuse = GL20.glGetUniformLocation(prog, "uDiffuse");
+            uTexelSize = GL20.glGetUniformLocation(prog, "uTexelSize");
+            uExposure = GL20.glGetUniformLocation(prog, "uExposure");
+            uContrast = GL20.glGetUniformLocation(prog, "uContrast");
+            uSaturation = GL20.glGetUniformLocation(prog, "uSaturation");
+            uBloom = GL20.glGetUniformLocation(prog, "uBloom");
+            uVignette = GL20.glGetUniformLocation(prog, "uVignette");
+            uFlash = GL20.glGetUniformLocation(prog, "uFlash");
+            uTime = GL20.glGetUniformLocation(prog, "uTime");
             ensureQuadVbo();
-            TacticalArmoryMod.LOGGER.info("Activated custom shader pack: {}", activePack.name);
         } catch (Throwable t) {
-            TacticalArmoryMod.LOGGER.warn("Shader backend unavailable on this driver, falling back to vanilla: {}", t.getMessage());
             glBroken = true;
         }
     }
@@ -218,12 +202,8 @@ public final class TacticalShaderLoader {
     private static void ensureQuadVbo() {
         if (quadVbo != 0) return;
         float[] data = {
-                -1.0F, -1.0F, 0.0F, 0.0F,
-                 1.0F, -1.0F, 1.0F, 0.0F,
-                 1.0F,  1.0F, 1.0F, 1.0F,
-                -1.0F, -1.0F, 0.0F, 0.0F,
-                 1.0F,  1.0F, 1.0F, 1.0F,
-                -1.0F,  1.0F, 0.0F, 1.0F
+                -1,-1,0,0,  1,-1,1,0,  1,1,1,1,
+                -1,-1,0,0,  1, 1,1,1, -1,1,0,1
         };
         FloatBuffer buf = BufferUtils.createFloatBuffer(data.length);
         buf.put(data).flip();
@@ -233,28 +213,18 @@ public final class TacticalShaderLoader {
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
     }
 
-    private static boolean ensureCopyTarget(int width, int height) {
-        if (copyFbo != 0 && fboWidth == width && fboHeight == height) {
-            return true;
-        }
-        if (copyFbo != 0) GL30.glDeleteFramebuffers(copyFbo);
+    private static void ensureCopyTexture(int w, int h) {
+        if (copyTex != 0 && texWidth == w && texHeight == h) return;
         if (copyTex != 0) GL11.glDeleteTextures(copyTex);
-
         copyTex = GL11.glGenTextures();
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, copyTex);
-        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, width, height, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, 0);
+        GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, w, h, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, 0);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL13.GL_CLAMP_TO_EDGE);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL13.GL_CLAMP_TO_EDGE);
-
-        copyFbo = GL30.glGenFramebuffers();
-        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, copyFbo);
-        GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, copyTex, 0);
-        boolean ok = GL30.glCheckFramebufferStatus(GL30.GL_FRAMEBUFFER) == GL30.GL_FRAMEBUFFER_COMPLETE;
-        fboWidth = width;
-        fboHeight = height;
-        return ok;
+        texWidth = w;
+        texHeight = h;
     }
 
     public static void applyPostPass(float flashIntensity, float timeSec) {
@@ -267,47 +237,29 @@ public final class TacticalShaderLoader {
         int h = target.height;
         if (w <= 0 || h <= 0) return;
 
-        int prevFbo = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
-        int prevProg = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
-        int prevActiveTex = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
-        int prevTex2d = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        int prevArrayBuf = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
-        boolean depthWasEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-        boolean blendWasEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
-        boolean cullWasEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-
         try {
-            if (!ensureCopyTarget(w, h)) {
-                glBroken = true;
-                return;
-            }
-
-            // 1. Copy color buffer from mainTarget -> copyTex via glBlitFramebuffer
-            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, target.frameBufferId);
-            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copyFbo);
-            GL30.glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-
-            // 2. Render fullscreen quad back into mainTarget through our custom GLSL shader
+            // Fast texture copy directly from active main RenderTarget (zero FBO switch/stall!)
             GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, target.frameBufferId);
-            GL11.glViewport(0, 0, w, h);
+            GL13.glActiveTexture(GL13.GL_TEXTURE0);
+            ensureCopyTexture(w, h);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, copyTex);
+            GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+
             GL11.glDisable(GL11.GL_DEPTH_TEST);
             GL11.glDisable(GL11.GL_BLEND);
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glDepthMask(false);
 
             GL20.glUseProgram(programId);
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, copyTex);
-
-            setUniform1i("uDiffuse", 0);
-            setUniform2f("uTexelSize", 1.0F / w, 1.0F / h);
-            setUniform1f("uExposure", userExposure);
-            setUniform1f("uContrast", userContrast);
-            setUniform1f("uSaturation", userSaturation);
-            setUniform1f("uBloom", userBloom);
-            setUniform1f("uVignette", userVignette);
-            setUniform1f("uFlash", flashIntensity);
-            setUniform1f("uTime", timeSec);
+            if (uDiffuse >= 0) GL20.glUniform1i(uDiffuse, 0);
+            if (uTexelSize >= 0) GL20.glUniform2f(uTexelSize, 1.0F / w, 1.0F / h);
+            if (uExposure >= 0) GL20.glUniform1f(uExposure, userExposure);
+            if (uContrast >= 0) GL20.glUniform1f(uContrast, userContrast);
+            if (uSaturation >= 0) GL20.glUniform1f(uSaturation, userSaturation);
+            if (uBloom >= 0) GL20.glUniform1f(uBloom, userBloom);
+            if (uVignette >= 0) GL20.glUniform1f(uVignette, userVignette);
+            if (uFlash >= 0) GL20.glUniform1f(uFlash, flashIntensity);
+            if (uTime >= 0) GL20.glUniform1f(uTime, timeSec);
 
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
             if (attribPos >= 0) {
@@ -321,35 +273,16 @@ public final class TacticalShaderLoader {
             GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 6);
             if (attribPos >= 0) GL20.glDisableVertexAttribArray(attribPos);
             if (attribUv >= 0) GL20.glDisableVertexAttribArray(attribUv);
-        } catch (Throwable t) {
-            TacticalArmoryMod.LOGGER.warn("Disabling custom shader after GL error: {}", t.getMessage());
-            glBroken = true;
-        } finally {
+
+            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+            GL20.glUseProgram(0);
             GL11.glDepthMask(true);
-            if (depthWasEnabled) GL11.glEnable(GL11.GL_DEPTH_TEST); else GL11.glDisable(GL11.GL_DEPTH_TEST);
-            if (blendWasEnabled) GL11.glEnable(GL11.GL_BLEND); else GL11.glDisable(GL11.GL_BLEND);
-            if (cullWasEnabled) GL11.glEnable(GL11.GL_CULL_FACE); else GL11.glDisable(GL11.GL_CULL_FACE);
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, prevArrayBuf);
-            GL13.glActiveTexture(prevActiveTex);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTex2d);
-            GL20.glUseProgram(prevProg);
-            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevFbo);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glEnable(GL11.GL_CULL_FACE);
+        } catch (Throwable t) {
+            TacticalArmoryMod.LOGGER.warn("Disabling shader pass after GL error: {}", t.getMessage());
+            glBroken = true;
         }
-    }
-
-    private static void setUniform1i(String name, int v) {
-        int loc = GL20.glGetUniformLocation(programId, name);
-        if (loc >= 0) GL20.glUniform1i(loc, v);
-    }
-
-    private static void setUniform1f(String name, float v) {
-        int loc = GL20.glGetUniformLocation(programId, name);
-        if (loc >= 0) GL20.glUniform1f(loc, v);
-    }
-
-    private static void setUniform2f(String name, float x, float y) {
-        int loc = GL20.glGetUniformLocation(programId, name);
-        if (loc >= 0) GL20.glUniform2f(loc, x, y);
     }
 
     private static void disposeProgram() {
