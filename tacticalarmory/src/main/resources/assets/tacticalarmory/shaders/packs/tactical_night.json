@@ -1,0 +1,12 @@
+{
+  "id": "tactical_night",
+  "name": "Tactical Night Vision",
+  "description": "Amplified phosphor NVG optics with subtle grain and tube vignette.",
+  "vertexShader": "tactical_post.vsh",
+  "fragmentShader": "tactical_night.fsh",
+  "exposure": 1.25,
+  "contrast": 1.18,
+  "saturation": 1.0,
+  "bloom": 0.35,
+  "vignette": 0.7
+}

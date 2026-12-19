@@ -1,0 +1,16 @@
+{
+  "itemGroup.tacticalarmory": "Tactical Armory",
+  "item.tacticalarmory.m4a1_rifle": "M4A1 Tactical Rifle",
+  "item.tacticalarmory.glock19_pistol": "Glock 19 Pistol",
+  "item.tacticalarmory.remington870_shotgun": "Remington 870 Shotgun",
+  "item.tacticalarmory.m24_sniper": "M24 Sniper Rifle",
+  "item.tacticalarmory.ammo_556": "5.56mm NATO Rounds",
+  "item.tacticalarmory.ammo_9mm": "9mm Parabellum Rounds",
+  "item.tacticalarmory.ammo_12gauge": "12-Gauge Buckshot Shells",
+  "item.tacticalarmory.ammo_762": "7.62mm Match Rounds",
+  "entity.tacticalarmory.collapsed_structure": "Collapsed Structure",
+  "key.categories.tacticalarmory": "Tactical Armory",
+  "key.tacticalarmory.reload": "Reload Weapon",
+  "key.tacticalarmory.shader_menu": "Shader & Motion Settings",
+  "key.tacticalarmory.inspect": "Inspect Weapon"
+}
