@@ -22,7 +22,7 @@ public final class RealBallisticsCommand {
                 .then(Commands.literal("clear")
                         .then(Commands.literal("debris").executes(ctx -> {
                             ServerLevel level = ctx.getSource().getLevel();
-                            List<SettledDebrisEntity> list = level.getEntities(
+                            List<? extends SettledDebrisEntity> list = level.getEntities(
                                     com.realballistics.registry.ModEntities.SETTLED_DEBRIS.get(), e -> true);
                             int count = list.size();
                             for (SettledDebrisEntity e : list) e.discard();
