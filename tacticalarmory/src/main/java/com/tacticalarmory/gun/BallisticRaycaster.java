@@ -74,6 +74,7 @@ public final class BallisticRaycaster {
                     didHitEntity = true;
                     hitZoneOrdinal = zone.ordinal();
                 } else if (target instanceof CollapsedStructureEntity collapsed) {
+                    collapsed.applyShotImpulse(dir, Math.max(0.8F, spec.dentPower * 2.2F));
                     collapsed.applyBulletDamage(baseDmg * 2.5F);
                 }
             } else if (blockHit.getType() == HitResult.Type.BLOCK) {

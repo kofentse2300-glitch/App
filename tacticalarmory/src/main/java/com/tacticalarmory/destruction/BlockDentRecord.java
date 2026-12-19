@@ -11,16 +11,22 @@ public class BlockDentRecord {
     public static final int MAX_CRATERS = 8;
 
     public static class Crater {
-        public final float u;      // local 0..1 on face
-        public final float v;      // local 0..1 on face
+        public final float u;
+        public final float v;
         public final int faceOrdinal;
         public final float radius;
+        public final int depthPx;
 
-        public Crater(float u, float v, int faceOrdinal, float radius) {
+        public Crater(float u, float v, int faceOrdinal, float radius, int depthPx) {
             this.u = u;
             this.v = v;
             this.faceOrdinal = faceOrdinal;
             this.radius = radius;
+            this.depthPx = Math.max(2, Math.min(DentMath.MAX_DENT_PX, depthPx));
+        }
+
+        public Crater(float u, float v, int faceOrdinal, float radius) {
+            this(u, v, faceOrdinal, radius, 2);
         }
     }
 
@@ -30,11 +36,28 @@ public class BlockDentRecord {
     public final List<Crater> craters = new ArrayList<>();
 
     public void addCrater(float u, float v, int faceOrdinal, float radius, float dirX, float dirZ) {
-        if (craters.size() >= MAX_CRATERS) {
-            craters.remove(0);
+        addCrater(u, v, faceOrdinal, radius, dirX, dirZ, DentMath.computeDentDepthPx(this.remaining));
+    }
+
+    public void addCrater(float u, float v, int faceOrdinal, float radius, float dirX, float dirZ, int depthPx) {
+        // If hitting very close to an existing crater on the same face, deepen it by +2px!
+        for (int i = 0; i < craters.size(); i++) {
+            Crater existing = craters.get(i);
+            if (existing.faceOrdinal == faceOrdinal
+                    && Math.abs(existing.u - u) < 0.22F
+                    && Math.abs(existing.v - v) < 0.22F) {
+                int newDepth = Math.min(DentMath.MAX_DENT_PX, existing.depthPx + DentMath.DENT_STEP_PX);
+                craters.set(i, new Crater(existing.u, existing.v, faceOrdinal, Math.max(existing.radius, radius), Math.max(newDepth, depthPx)));
+                updateTipDir(dirX, dirZ);
+                return;
+            }
         }
-        craters.add(new Crater(u, v, faceOrdinal, radius));
-        // Tip away from incoming bullet face bias
+        if (craters.size() >= MAX_CRATERS) craters.remove(0);
+        craters.add(new Crater(u, v, faceOrdinal, radius, Math.max(DentMath.DENT_STEP_PX, depthPx)));
+        updateTipDir(dirX, dirZ);
+    }
+
+    private void updateTipDir(float dirX, float dirZ) {
         float len = (float) Math.sqrt(dirX * dirX + dirZ * dirZ);
         if (len > 0.01F) {
             this.tipDirX = dirX / len;
@@ -54,6 +77,7 @@ public class BlockDentRecord {
             ct.putFloat("v", c.v);
             ct.putInt("f", c.faceOrdinal);
             ct.putFloat("r", c.radius);
+            ct.putInt("d", c.depthPx);
             list.add(ct);
         }
         tag.put("C", list);
@@ -68,7 +92,8 @@ public class BlockDentRecord {
         ListTag list = tag.getList("C", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag ct = list.getCompound(i);
-            rec.craters.add(new Crater(ct.getFloat("u"), ct.getFloat("v"), ct.getInt("f"), ct.getFloat("r")));
+            int d = ct.contains("d") ? ct.getInt("d") : DentMath.computeDentDepthPx(rec.remaining);
+            rec.craters.add(new Crater(ct.getFloat("u"), ct.getFloat("v"), ct.getInt("f"), ct.getFloat("r"), d));
         }
         return rec;
     }

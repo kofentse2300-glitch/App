@@ -3,6 +3,8 @@ package com.tacticalarmory.client.shader;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.tacticalarmory.TacticalArmoryMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -34,11 +36,11 @@ public final class TacticalShaderLoader {
     private static final List<ShaderPackConfig> PACKS = new ArrayList<>();
     private static ShaderPackConfig activePack = ShaderPackConfig.offPreset();
 
-    public static float userExposure = 1.12F;
-    public static float userContrast = 1.14F;
-    public static float userSaturation = 1.18F;
-    public static float userBloom = 0.45F;
-    public static float userVignette = 0.30F;
+    public static float userExposure = 1.04F;
+    public static float userContrast = 1.12F;
+    public static float userSaturation = 1.16F;
+    public static float userBloom = 0.28F;
+    public static float userVignette = 0.24F;
 
     private static int programId = 0;
     private static int copyTex = 0;
@@ -56,7 +58,6 @@ public final class TacticalShaderLoader {
     private static boolean initialized = false;
     private static boolean checkedFirstDraw = false;
     private static String lastStatus = "Idle";
-    private static final int[] VIEWPORT_BUF = new int[4];
 
     private static final Pattern VERSION_LINE = Pattern.compile("(?m)^\\s*#version\\s+\\d+[^\\n]*$");
 
@@ -105,7 +106,7 @@ public final class TacticalShaderLoader {
         if ("off".equals(chosen.id)) {
             lastStatus = "Off";
         } else if (chosen.vertexSource != null && chosen.fragmentSource != null) {
-            lastStatus = "Ready (compiling on first frame)";
+            lastStatus = "Ready";
         } else {
             lastStatus = "Missing shader source";
         }
@@ -118,16 +119,10 @@ public final class TacticalShaderLoader {
             lastStatus = "Missing shader source";
             return;
         }
-        // Try GLSL 150 Core FIRST (required by OpenGL 3.2 Core / MobileGlues / Zink / desktop),
-        // then automatically fall back to GLSL 120 (used by legacy GL4ES on Android).
         String v150 = upgradeVertexTo150(activePack.vertexSource);
         String f150 = upgradeFragmentTo150(activePack.fragmentSource);
-        if (tryCompileAndLink(v150, f150, "GLSL 150 Core")) {
-            return;
-        }
-        if (tryCompileAndLink(activePack.vertexSource, activePack.fragmentSource, "GLSL 120 Compat")) {
-            return;
-        }
+        if (tryCompileAndLink(v150, f150, "GLSL 150 Core")) return;
+        if (tryCompileAndLink(activePack.vertexSource, activePack.fragmentSource, "GLSL 120 Compat")) return;
         glBroken = true;
         if (!lastStatus.startsWith("Error")) {
             lastStatus = "Error: driver rejected GLSL 150 & 120";
@@ -154,9 +149,7 @@ public final class TacticalShaderLoader {
     }
 
     private static boolean tryCompileAndLink(String vshSrc, String fshSrc, String label) {
-        int vsh = 0;
-        int fsh = 0;
-        int prog = 0;
+        int vsh = 0, fsh = 0, prog = 0;
         try {
             vsh = compileShader(GL20.GL_VERTEX_SHADER, vshSrc, label + " VSH");
             fsh = compileShader(GL20.GL_FRAGMENT_SHADER, fshSrc, label + " FSH");
@@ -170,17 +163,13 @@ public final class TacticalShaderLoader {
             GL20.glAttachShader(prog, fsh);
             GL20.glBindAttribLocation(prog, 0, "aPos");
             GL20.glBindAttribLocation(prog, 1, "aTexCoord");
-            if (label.contains("150")) {
-                GL30.glBindFragDataLocation(prog, 0, "taFragColor");
-            }
+            if (label.contains("150")) GL30.glBindFragDataLocation(prog, 0, "taFragColor");
             GL20.glLinkProgram(prog);
             GL20.glDeleteShader(vsh);
             GL20.glDeleteShader(fsh);
-            vsh = 0;
-            fsh = 0;
+            vsh = 0; fsh = 0;
             if (GL20.glGetProgrami(prog, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
-                String log = GL20.glGetProgramInfoLog(prog);
-                TacticalArmoryMod.LOGGER.warn("Shader link failed ({}): {}", label, log);
+                TacticalArmoryMod.LOGGER.warn("Shader link failed ({}): {}", label, GL20.glGetProgramInfoLog(prog));
                 lastStatus = "Error (" + label + " link)";
                 GL20.glDeleteProgram(prog);
                 return false;
@@ -202,14 +191,12 @@ public final class TacticalShaderLoader {
             uUnderWater = GL20.glGetUniformLocation(prog, "uUnderWater");
             ensureQuadVaoAndVbo();
             lastStatus = "Active (" + label + ")";
-            TacticalArmoryMod.LOGGER.info("Tactical Armory shader '{}' compiled with {}", activePack.id, label);
             return true;
         } catch (Throwable t) {
             if (vsh != 0) GL20.glDeleteShader(vsh);
             if (fsh != 0) GL20.glDeleteShader(fsh);
             if (prog != 0) GL20.glDeleteProgram(prog);
             lastStatus = "Error (" + label + "): " + t.getClass().getSimpleName();
-            TacticalArmoryMod.LOGGER.warn("Shader error ({}): {}", label, t.getMessage());
             return false;
         }
     }
@@ -219,8 +206,7 @@ public final class TacticalShaderLoader {
         GL20.glShaderSource(id, source);
         GL20.glCompileShader(id);
         if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE) {
-            String log = GL20.glGetShaderInfoLog(id);
-            TacticalArmoryMod.LOGGER.warn("GLSL compile error ({}): {}", label, log);
+            TacticalArmoryMod.LOGGER.warn("GLSL compile error ({}): {}", label, GL20.glGetShaderInfoLog(id));
             lastStatus = "Error (" + label + ")";
             GL20.glDeleteShader(id);
             return 0;
@@ -233,10 +219,8 @@ public final class TacticalShaderLoader {
         int prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
         int prevVbo = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
 
-        if (quadVao == 0) {
-            quadVao = GL30.glGenVertexArrays();
-        }
-        GL30.glBindVertexArray(quadVao);
+        if (quadVao == 0) quadVao = GL30.glGenVertexArrays();
+        GlStateManager._glBindVertexArray(quadVao);
 
         if (quadVbo == 0) {
             float[] data = {
@@ -250,10 +234,10 @@ public final class TacticalShaderLoader {
             FloatBuffer buf = BufferUtils.createFloatBuffer(data.length);
             buf.put(data).flip();
             quadVbo = GL15.glGenBuffers();
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
+            GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
             GL15.glBufferData(GL15.GL_ARRAY_BUFFER, buf, GL15.GL_STATIC_DRAW);
         } else {
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
+            GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
         }
 
         GL20.glEnableVertexAttribArray(0);
@@ -261,15 +245,15 @@ public final class TacticalShaderLoader {
         GL20.glEnableVertexAttribArray(1);
         GL20.glVertexAttribPointer(1, 2, GL11.GL_FLOAT, false, 16, 8L);
 
-        GL30.glBindVertexArray(prevVao);
-        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, prevVbo);
+        GlStateManager._glBindVertexArray(prevVao);
+        GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, prevVbo);
     }
 
     private static void ensureCopyTexture(int w, int h) {
         if (copyTex != 0 && texWidth == w && texHeight == h) return;
         if (copyTex != 0) GL11.glDeleteTextures(copyTex);
         copyTex = GL11.glGenTextures();
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, copyTex);
+        GlStateManager._bindTexture(copyTex);
         GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, w, h, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, (ByteBuffer) null);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
@@ -336,43 +320,46 @@ public final class TacticalShaderLoader {
         int h = target.height;
         if (w <= 0 || h <= 0 || target.frameBufferId <= 0) return;
 
-        float sunAngle = (mc.level.getDayTime() % 24000L) / 24000.0F;
+        // Accurate solar elevation: 0.0 = midnight, 0.5 = sunrise/sunset, 1.0 = high noon
+        long dayTime = mc.level.getDayTime() % 24000L;
+        float sunAngle = dayTime / 24000.0F;
+        // MC day: 0=6am(sunrise), 6000=noon, 12000=sunset, 18000=midnight
         float dayFactor = (float) Math.max(0.0, Math.min(1.0, Math.sin(sunAngle * Math.PI * 2.0) * 0.5 + 0.5));
         float rainLevel = mc.level.getRainLevel(1.0F);
         float underwater = mc.player.isUnderWater() ? 1.0F : 0.0F;
 
-        int prevFbo = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
         int prevProg = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         int prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
         int prevVbo = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
-        int prevActiveTex = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
-        int prevTex = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-        GL11.glGetIntegerv(GL11.GL_VIEWPORT, VIEWPORT_BUF);
-        boolean wasDepth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
-        boolean wasBlend = GL11.glIsEnabled(GL11.GL_BLEND);
-        boolean wasCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-        boolean wasScissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
 
         try {
             if (!checkedFirstDraw) {
                 for (int i = 0; i < 8 && GL11.glGetError() != GL11.GL_NO_ERROR; i++) { /* drain */ }
             }
 
-            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, target.frameBufferId);
-            GL11.glViewport(0, 0, w, h);
-            GL13.glActiveTexture(GL13.GL_TEXTURE0);
+            // Explicitly bind BOTH read and draw framebuffers cleanly through MC's RenderTarget
+            // so 1st person, 3rd person back, AND 3rd person front all read & shade the exact same buffer!
+            GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, target.frameBufferId);
+            GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, target.frameBufferId);
+            GL11.glReadBuffer(GL30.GL_COLOR_ATTACHMENT0);
+            GlStateManager._viewport(0, 0, w, h);
+
+            GlStateManager._activeTexture(GL13.GL_TEXTURE0);
             ensureCopyTexture(w, h);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, copyTex);
+            GlStateManager._bindTexture(copyTex);
             GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
 
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
-            GL11.glDisable(GL11.GL_BLEND);
-            GL11.glDisable(GL11.GL_CULL_FACE);
-            GL11.glDisable(GL11.GL_SCISSOR_TEST);
-            GL11.glDepthMask(false);
-            GL11.glColorMask(true, true, true, true);
+            // IMPORTANT: Always use RenderSystem / GlStateManager so MC's CPU state cache stays 100% synced!
+            // (Out-of-sync GL_BLEND caused transparent guns and bare arms on Zalith!)
+            RenderSystem.disableDepthTest();
+            RenderSystem.disableBlend();
+            RenderSystem.disableCull();
+            RenderSystem.disableScissor();
+            RenderSystem.depthMask(false);
+            RenderSystem.colorMask(true, true, true, true);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-            GL20.glUseProgram(programId);
+            GlStateManager._glUseProgram(programId);
             if (uDiffuse >= 0) GL20.glUniform1i(uDiffuse, 0);
             if (uTexelSize >= 0) GL20.glUniform2f(uTexelSize, 1.0F / w, 1.0F / h);
             if (uExposure >= 0) GL20.glUniform1f(uExposure, userExposure);
@@ -386,9 +373,9 @@ public final class TacticalShaderLoader {
             if (uRain >= 0) GL20.glUniform1f(uRain, rainLevel);
             if (uUnderWater >= 0) GL20.glUniform1f(uUnderWater, underwater);
 
-            GL30.glBindVertexArray(quadVao);
+            GlStateManager._glBindVertexArray(quadVao);
             if (attribPos != 0 || attribUv != 1) {
-                GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
+                GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
                 if (attribPos >= 0) {
                     GL20.glEnableVertexAttribArray(attribPos);
                     GL20.glVertexAttribPointer(attribPos, 2, GL11.GL_FLOAT, false, 16, 0L);
@@ -406,9 +393,7 @@ public final class TacticalShaderLoader {
                 if (err != GL11.GL_NO_ERROR) {
                     lastStatus = "GL Warning 0x" + Integer.toHexString(err);
                     TacticalArmoryMod.LOGGER.warn("Tactical shader first-draw GL error 0x{}", Integer.toHexString(err));
-                    if (err == GL11.GL_INVALID_OPERATION) {
-                        glBroken = true;
-                    }
+                    if (err == GL11.GL_INVALID_OPERATION) glBroken = true;
                 }
             }
         } catch (Throwable t) {
@@ -416,19 +401,18 @@ public final class TacticalShaderLoader {
             TacticalArmoryMod.LOGGER.warn("Disabling shader pass after exception: {}", t.getMessage());
             glBroken = true;
         } finally {
-            GL30.glBindVertexArray(prevVao);
-            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, prevVbo);
-            GL20.glUseProgram(prevProg);
-            GL13.glActiveTexture(prevActiveTex);
-            GL11.glBindTexture(GL11.GL_TEXTURE_2D, prevTex);
-            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, prevFbo);
-            GL11.glViewport(VIEWPORT_BUF[0], VIEWPORT_BUF[1], VIEWPORT_BUF[2], VIEWPORT_BUF[3]);
-            GL11.glDepthMask(true);
-            GL11.glColorMask(true, true, true, true);
-            if (wasDepth) GL11.glEnable(GL11.GL_DEPTH_TEST); else GL11.glDisable(GL11.GL_DEPTH_TEST);
-            if (wasBlend) GL11.glEnable(GL11.GL_BLEND); else GL11.glDisable(GL11.GL_BLEND);
-            if (wasCull) GL11.glEnable(GL11.GL_CULL_FACE); else GL11.glDisable(GL11.GL_CULL_FACE);
-            if (wasScissor) GL11.glEnable(GL11.GL_SCISSOR_TEST); else GL11.glDisable(GL11.GL_SCISSOR_TEST);
+            GlStateManager._glBindVertexArray(prevVao);
+            GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, prevVbo);
+            GlStateManager._glUseProgram(prevProg);
+            // Reset MC's cached state cleanly for solid opaque hands & weapons rendered right after!
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.enableCull();
+            RenderSystem.colorMask(true, true, true, true);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            target.bindWrite(true);
         }
     }
 

@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Slime;
 
 public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
     public RagdollCorpseRenderer(EntityRendererProvider.Context ctx) {
@@ -33,12 +34,12 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
             return;
         }
         if (puppet == null) return;
-
         EntityRenderer<?> rawRenderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(puppet);
         if (!(rawRenderer instanceof LivingEntityRenderer livingRenderer)) return;
 
         float pitch = Mth.lerp(partialTick, corpse.prevPitch, corpse.getCorpsePitch());
         float roll = Mth.lerp(partialTick, corpse.prevRoll, corpse.getCorpseRoll());
+        float squash = Mth.lerp(partialTick, corpse.prevSquash, corpse.getSquash());
         int zone = corpse.getDeathZoneOrdinal();
 
         MobInjuryState pose = new MobInjuryState();
@@ -54,27 +55,39 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
             pose.leftArmInjured = true;
             pose.rightArmInjured = true;
             pose.leftLegInjured = true;
+            pose.rightLegInjured = true;
         }
 
         ClientInjuryCache.put(puppet.getId(), pose);
         try {
             ps.pushPose();
-            ps.translate(0.0D, 0.14D, 0.0D);
-            ps.mulPose(Axis.YP.rotationDegrees(180.0F - corpse.getCorpseYaw()));
-            ps.mulPose(Axis.XP.rotationDegrees(pitch));
-            ps.mulPose(Axis.ZP.rotationDegrees(roll));
-
+            if (puppet instanceof Slime) {
+                // Gelatinous splat flattened flush onto the ground!
+                float spread = 1.0F + (1.0F - squash) * 0.65F;
+                ps.translate(0.0D, 0.02D, 0.0D);
+                ps.mulPose(Axis.YP.rotationDegrees(180.0F - corpse.getCorpseYaw()));
+                ps.mulPose(Axis.ZP.rotationDegrees(roll));
+                ps.scale(spread, Math.max(0.16F, squash), spread);
+            } else {
+                // Rotate around body mid-torso height and settle FLUSH onto the floor when lying at ±90°!
+                float halfH = Math.max(0.25F, puppet.getBbHeight() * 0.48F);
+                float flatFactor = Math.abs(Math.sin(Math.toRadians(pitch)));
+                ps.translate(0.0D, Mth.lerp(flatFactor, 0.04F, 0.19F), 0.0D);
+                ps.mulPose(Axis.YP.rotationDegrees(180.0F - corpse.getCorpseYaw()));
+                ps.translate(0.0D, halfH * (1.0F - flatFactor), 0.0D);
+                ps.mulPose(Axis.XP.rotationDegrees(pitch));
+                ps.mulPose(Axis.ZP.rotationDegrees(roll));
+                ps.translate(0.0D, -halfH, 0.0D);
+            }
             puppet.yBodyRot = 0.0F;
             puppet.yBodyRotO = 0.0F;
             puppet.setYRot(0.0F);
             puppet.yRotO = 0.0F;
             puppet.yHeadRot = 0.0F;
             puppet.yHeadRotO = 0.0F;
-
             livingRenderer.render(puppet, 0.0F, 0.0F, ps, buf, packedLight);
             ps.popPose();
         } catch (Throwable ignored) {
-            // Protect client render loop from any modded mob renderer issue
         } finally {
             ClientInjuryCache.remove(puppet.getId());
         }

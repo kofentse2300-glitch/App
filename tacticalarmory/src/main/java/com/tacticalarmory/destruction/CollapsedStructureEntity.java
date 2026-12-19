@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -53,7 +54,12 @@ public class CollapsedStructureEntity extends Entity {
     private float angVelZ = 0.0F;
     private float targetRestTiltX = 0.0F;
     private float targetRestTiltZ = 0.0F;
+    private float comHeight = 0.8F;
+    private float inertia = 1.0F;
+    private float tipDirX = 1.0F;
+    private float tipDirZ = 0.0F;
     private int airTicks = 0;
+    private int bounceCount = 0;
     private int settleDelay = 0;
     private int ageTicks = 0;
     private float health = 100.0F;
@@ -73,10 +79,12 @@ public class CollapsedStructureEntity extends Entity {
         }
 
         CollapsedStructureEntity entity = new CollapsedStructureEntity(ModEntities.COLLAPSED_STRUCTURE.get(), level);
-        entity.setPos(anchor.getX() + 0.5, anchor.getY() + 0.06, anchor.getZ() + 0.5);
+        entity.setPos(anchor.getX() + 0.5, anchor.getY() + 0.08, anchor.getZ() + 0.5);
 
         CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
+        double sumY = 0.0;
+        double sumI = 0.0;
         int maxH = 1;
         for (BlockPart p : parts) {
             CompoundTag pt = new CompoundTag();
@@ -85,29 +93,56 @@ public class CollapsedStructureEntity extends Entity {
             pt.putInt("dz", p.relPos().getZ());
             pt.put("state", NbtUtils.writeBlockState(p.state()));
             list.add(pt);
+            double py = p.relPos().getY() + 0.5;
+            sumY += py;
+            sumI += (py * py + p.relPos().getX() * p.relPos().getX() + p.relPos().getZ() * p.relPos().getZ() + 0.35);
             if (p.relPos().getY() + 1 > maxH) maxH = p.relPos().getY() + 1;
         }
         tag.put("Parts", list);
         entity.entityData.set(DATA_CLUSTER, tag);
         entity.cachedParts = new ArrayList<>(parts);
         entity.lastDecodedTag = tag;
-        entity.health = Math.max(40.0F, parts.size() * 14.0F);
 
-        // Ensure clear tipping direction even for vertical/straight-down shots
+        int n = Math.max(1, parts.size());
+        entity.comHeight = (float) Math.max(0.45, sumY / n);
+        entity.inertia = (float) Math.max(0.9, sumI / n);
+        entity.health = Math.max(40.0F, n * 14.0F);
+
         float len = (float) Math.sqrt(tipDirX * tipDirX + tipDirZ * tipDirZ);
         float dx = len > 0.05F ? tipDirX / len : 1.0F;
         float dz = len > 0.05F ? tipDirZ / len : 0.0F;
+        entity.tipDirX = dx;
+        entity.tipDirZ = dz;
 
-        float heightBoost = Math.min(2.0F, 0.9F + maxH * 0.25F);
-        entity.angVelX = dz * 5.2F * heightBoost;
-        entity.angVelZ = -dx * 5.2F * heightBoost;
-        float restAngle = Math.min(84.0F, 34.0F + maxH * 14.0F);
+        // Initial knock impulse from the shattering bullet: starts tipping gently, then gravity whips it over!
+        float initialAngularKick = 3.6F / (float) Math.sqrt(entity.inertia);
+        entity.angVelX = dz * initialAngularKick;
+        entity.angVelZ = -dx * initialAngularKick;
+
+        float restAngle = maxH <= 1
+                ? (26.0F + level.random.nextFloat() * 24.0F)
+                : Math.min(89.0F, 58.0F + maxH * 10.0F);
         entity.targetRestTiltX = dz * restAngle;
         entity.targetRestTiltZ = -dx * restAngle;
-        // Kick upward & sideways so the block visibly breaks free, arcs, and tumbles!
-        entity.setDeltaMovement(dx * 0.16, 0.18, dz * 0.16);
+
+        // Realistic pop & lateral slide impulse
+        float popVy = Math.min(0.24F, 0.14F + 0.08F / Math.max(1.0F, n * 0.25F));
+        entity.setDeltaMovement(dx * 0.18, popVy, dz * 0.18);
         entity.refreshDimensions();
         return entity;
+    }
+
+    /** Lets bullets push and torque fallen/falling rigid rubble blocks! */
+    public void applyShotImpulse(Vec3 dir, float strength) {
+        if (this.level().isClientSide) return;
+        this.entityData.set(DATA_SETTLED, false);
+        this.settleDelay = 0;
+        this.bounceCount = 0;
+        Vec3 n = dir.lengthSqr() > 1e-4 ? dir.normalize() : new Vec3(1, 0, 0);
+        float massScale = 1.0F / Math.max(1.0F, (float) Math.sqrt(Math.max(1, getBlockParts().size())));
+        this.setDeltaMovement(this.getDeltaMovement().add(n.x * strength * 0.22 * massScale, 0.09 * massScale, n.z * strength * 0.22 * massScale));
+        this.angVelX += (float) (n.z * strength * 4.2F * massScale);
+        this.angVelZ += (float) (-n.x * strength * 4.2F * massScale);
     }
 
     @Override
@@ -145,38 +180,64 @@ public class CollapsedStructureEntity extends Entity {
         this.prevTiltX = getTiltX();
         this.prevTiltZ = getTiltZ();
         this.ageTicks++;
-
         if (this.level().isClientSide) return;
         if (isSettled()) {
             this.setDeltaMovement(Vec3.ZERO);
             return;
         }
 
-        Vec3 vel = this.getDeltaMovement().add(0.0, -0.055, 0.0).scale(0.985);
+        // True gravity acceleration + air drag
+        Vec3 vel = this.getDeltaMovement().add(0.0, -0.068, 0.0).scale(0.985);
+        double prevVy = vel.y;
         this.setDeltaMovement(vel);
         boolean wasOnGround = this.onGround();
         this.move(MoverType.SELF, this.getDeltaMovement());
 
-        float tx = Math.max(-88.0F, Math.min(88.0F, getTiltX() + angVelX));
-        float tz = Math.max(-88.0F, Math.min(88.0F, getTiltZ() + angVelZ));
+        float tx = getTiltX();
+        float tz = getTiltZ();
+
+        // Real gravity topple torque: tau = g * comHeight * sin(theta) / inertia!
+        float torqueScale = (2.8F * comHeight) / Math.max(0.9F, inertia);
+        angVelX += (float) Math.sin(Math.toRadians(tx)) * torqueScale;
+        angVelZ += (float) Math.sin(Math.toRadians(tz)) * torqueScale;
+
+        tx += angVelX;
+        tz += angVelZ;
+
+        // Hard ground plane limit so tilted columns bounce off the floor realistically instead of sinking through!
+        if (tx > 89.0F)  { tx = 89.0F;  angVelX = -Math.abs(angVelX) * 0.28F; }
+        if (tx < -89.0F) { tx = -89.0F; angVelX =  Math.abs(angVelX) * 0.28F; }
+        if (tz > 89.0F)  { tz = 89.0F;  angVelZ = -Math.abs(angVelZ) * 0.28F; }
+        if (tz < -89.0F) { tz = -89.0F; angVelZ =  Math.abs(angVelZ) * 0.28F; }
 
         if (!this.onGround()) {
             airTicks++;
-            angVelX *= 0.99F;
-            angVelZ *= 0.99F;
-        } else {
-            if (!wasOnGround && airTicks > 1) {
-                impactEffect();
+            angVelX *= 0.992F;
+            angVelZ *= 0.992F;
+            // Crush damage to mobs directly underneath falling mass
+            if (vel.y < -0.18 && this.level() instanceof ServerLevel sl) {
+                for (LivingEntity hit : sl.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.15))) {
+                    hit.hurt(this.damageSources().fallingBlock(this), Math.min(18.0F, 3.0F + getBlockParts().size() * 1.4F));
+                    hit.push(tipDirX * 0.25, 0.15, tipDirZ * 0.25);
+                }
             }
-            angVelX += (targetRestTiltX - tx) * 0.16F;
-            angVelZ += (targetRestTiltZ - tz) * 0.16F;
-            angVelX *= 0.65F;
-            angVelZ *= 0.65F;
-            this.setDeltaMovement(this.getDeltaMovement().multiply(0.50, 0.0, 0.50));
+        } else {
+            if (!wasOnGround && airTicks > 0 && bounceCount < 2 && prevVy < -0.12) {
+                bounceCount++;
+                double bounceVy = Math.min(0.16, -prevVy * 0.24);
+                this.setDeltaMovement(this.getDeltaMovement().x * 0.60, bounceVy, this.getDeltaMovement().z * 0.60);
+                impactEffect();
+            } else {
+                this.setDeltaMovement(this.getDeltaMovement().multiply(0.55, 0.0, 0.55));
+            }
+            // Ground friction + gentle settle toward natural resting angle
+            angVelX += (targetRestTiltX - tx) * 0.10F;
+            angVelZ += (targetRestTiltZ - tz) * 0.10F;
+            angVelX *= 0.72F;
+            angVelZ *= 0.72F;
             settleDelay++;
-            if (settleDelay > 24 && Math.abs(targetRestTiltX - tx) < 3.0F && Math.abs(targetRestTiltZ - tz) < 3.0F) {
-                tx = targetRestTiltX;
-                tz = targetRestTiltZ;
+            if (settleDelay > 28 && Math.abs(angVelX) < 0.45F && Math.abs(angVelZ) < 0.45F
+                    && Math.abs(this.getDeltaMovement().x) < 0.01 && Math.abs(this.getDeltaMovement().z) < 0.01) {
                 this.entityData.set(DATA_SETTLED, true);
                 this.setDeltaMovement(Vec3.ZERO);
             }
@@ -184,7 +245,6 @@ public class CollapsedStructureEntity extends Entity {
 
         this.entityData.set(DATA_TILT_X, tx);
         this.entityData.set(DATA_TILT_Z, tz);
-
         if (this.getY() < this.level().getMinBuildHeight() - 16) this.discard();
     }
 
@@ -193,10 +253,10 @@ public class CollapsedStructureEntity extends Entity {
         BlockState sample = parts.isEmpty() ? Blocks.STONE.defaultBlockState() : parts.get(0).state();
         if (this.level() instanceof ServerLevel sl) {
             sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, sample),
-                    getX(), getY() + 0.25, getZ(), Math.min(36, 12 + parts.size() * 2), 0.75, 0.22, 0.75, 0.12);
+                    getX(), getY() + 0.22, getZ(), Math.min(44, 14 + parts.size() * 3), 0.85, 0.22, 0.85, 0.14);
         }
         this.level().playSound(null, blockPosition(), sample.getSoundType().getBreakSound(),
-                SoundSource.BLOCKS, 1.0F, 0.70F);
+                SoundSource.BLOCKS, 1.0F, 0.66F);
     }
 
     public void applyBulletDamage(float dmg) {
@@ -215,7 +275,12 @@ public class CollapsedStructureEntity extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide) applyBulletDamage(amount * 5.0F);
+        if (!this.level().isClientSide) {
+            if (source != null && source.getEntity() != null) {
+                applyShotImpulse(this.position().subtract(source.getEntity().position()), 1.0F);
+            }
+            applyBulletDamage(amount * 5.0F);
+        }
         return true;
     }
 
@@ -248,6 +313,8 @@ public class CollapsedStructureEntity extends Entity {
         this.angVelZ = tag.getFloat("AngVelZ");
         this.targetRestTiltX = tag.getFloat("RestX");
         this.targetRestTiltZ = tag.getFloat("RestZ");
+        this.comHeight = tag.contains("ComH") ? tag.getFloat("ComH") : 0.8F;
+        this.inertia = tag.contains("Inertia") ? tag.getFloat("Inertia") : 1.0F;
         this.health = tag.contains("Hp") ? tag.getFloat("Hp") : 100.0F;
         this.prevTiltX = getTiltX();
         this.prevTiltZ = getTiltZ();
@@ -264,6 +331,8 @@ public class CollapsedStructureEntity extends Entity {
         tag.putFloat("AngVelZ", angVelZ);
         tag.putFloat("RestX", targetRestTiltX);
         tag.putFloat("RestZ", targetRestTiltZ);
+        tag.putFloat("ComH", comHeight);
+        tag.putFloat("Inertia", inertia);
         tag.putFloat("Hp", health);
     }
 }

@@ -1,12 +1,12 @@
 {
   "id": "cinematic",
   "name": "Realistic Ultra (Cinematic)",
-  "description": "Full 8-tap golden-hour bloom, chromatic optics, sun-shaft haze, film grain & adaptive sharpening.",
+  "description": "ACES filmic curves, 8-tap selective bloom, edge optics, subtle film grain & rich day/sunset/night grading.",
   "vertexShader": "tactical_post.vsh",
   "fragmentShader": "cinematic.fsh",
-  "exposure": 1.14,
-  "contrast": 1.16,
+  "exposure": 1.06,
+  "contrast": 1.14,
   "saturation": 1.18,
-  "bloom": 0.65,
-  "vignette": 0.42
+  "bloom": 0.34,
+  "vignette": 0.28
 }

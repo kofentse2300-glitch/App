@@ -1,12 +1,12 @@
 {
   "id": "zalith_ultra",
   "name": "Realistic Lite (Zalith FPS)",
-  "description": "Sharp ACES filmic lighting, real day/sunset/night grading, aerial haze & gentle bloom tuned for Zalith.",
+  "description": "Sharp ACES filmic lighting, vivid blue skies, day/sunset/night grading & selective bloom tuned for Zalith.",
   "vertexShader": "tactical_post.vsh",
   "fragmentShader": "zalith_ultra.fsh",
-  "exposure": 1.12,
-  "contrast": 1.14,
+  "exposure": 1.04,
+  "contrast": 1.12,
   "saturation": 1.16,
-  "bloom": 0.42,
-  "vignette": 0.32
+  "bloom": 0.28,
+  "vignette": 0.24
 }
