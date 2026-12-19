@@ -23,7 +23,7 @@ public class CollapsedStructureRenderer extends EntityRenderer<CollapsedStructur
     @Override
     public void render(CollapsedStructureEntity entity, float entityYaw, float partialTick,
                        PoseStack ps, MultiBufferSource bufferSource, int packedLight) {
-        var parts = entity.getParts();
+        var parts = entity.getBlockParts();
         if (parts.isEmpty()) return;
 
         float tx = Mth.lerp(partialTick, entity.prevTiltX, entity.getTiltX());

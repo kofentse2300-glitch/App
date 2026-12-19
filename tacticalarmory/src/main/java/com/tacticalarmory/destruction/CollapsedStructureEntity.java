@@ -101,7 +101,7 @@ public class CollapsedStructureEntity extends Entity {
         this.entityData.define(DATA_SETTLED, false);
     }
 
-    public List<BlockPart> getParts() {
+    public List<BlockPart> getBlockParts() {
         CompoundTag current = this.entityData.get(DATA_CLUSTER);
         if (current != lastDecodedTag) {
             lastDecodedTag = current;
@@ -201,7 +201,7 @@ public class CollapsedStructureEntity extends Entity {
     }
 
     private void impactEffect() {
-        List<BlockPart> parts = getParts();
+        List<BlockPart> parts = getBlockParts();
         BlockState sample = parts.isEmpty() ? Blocks.STONE.defaultBlockState() : parts.get(0).state();
         if (this.level() instanceof ServerLevel sl) {
             sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, sample),
@@ -214,7 +214,7 @@ public class CollapsedStructureEntity extends Entity {
     public void applyBulletDamage(float dmg) {
         this.health -= dmg;
         if (this.health <= 0.0F && !this.level().isClientSide) {
-            for (BlockPart p : getParts()) {
+            for (BlockPart p : getBlockParts()) {
                 Block.popResource(this.level(), blockPosition().offset(p.relPos()), new ItemStack(p.state().getBlock()));
             }
             impactEffect();
@@ -242,7 +242,7 @@ public class CollapsedStructureEntity extends Entity {
 
     @Override
     protected AABB makeBoundingBox() {
-        List<BlockPart> parts = getParts();
+        List<BlockPart> parts = getBlockParts();
         if (parts.isEmpty()) {
             return new AABB(getX() - 0.5, getY(), getZ() - 0.5, getX() + 0.5, getY() + 1.0, getZ() + 0.5);
         }

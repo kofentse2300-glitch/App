@@ -89,7 +89,7 @@ public class SelfTestRunner {
             }
             var collapsedList = level.getEntitiesOfClass(CollapsedStructureEntity.class,
                     new net.minecraft.world.phys.AABB(base).inflate(4.0));
-            if (collapsedList.isEmpty() || collapsedList.get(0).getParts().size() < 3) {
+            if (collapsedList.isEmpty() || collapsedList.get(0).getBlockParts().size() < 3) {
                 throw new IllegalStateException("CollapsedStructureEntity missing stacked parts!");
             }
             if (!DentMath.shouldCollapse(0.40F) || DentMath.shouldCollapse(0.41F)) {
