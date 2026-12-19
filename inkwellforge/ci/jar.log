@@ -1,0 +1,6 @@
+Inspecting build/libs/inkwellforge-1.0.0.jar
+OK: META-INF/mods.toml
+OK: inkwellforge_logo.png
+OK: assets/inkwellforge/geo/baron_root.geo.json
+OK: assets/inkwellforge/player_animation/cup_parry.json
+OK: data/inkwellforge/dimension/inkwell_arena.json

@@ -1,0 +1,27 @@
+[09:39:44] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[09:39:45] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[09:39:45] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[09:39:45] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[09:39:45] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[09:39:45] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[09:39:45] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[09:39:49] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.773s)! For help, type "help"
+[09:39:49] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [inkwellforge]
+[09:39:49] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[09:39:51] [Server thread/INFO] [inkwell-selftest/]: SELFTEST START: Inkwell Forge 1.20.1 live server verification
+[09:39:51] [Server thread/INFO] [inkwell-selftest/]: SELFTEST REGISTRIES ok (blocks, items, entities, 4 weapons, 3 bosses)
+[09:39:51] [Server thread/INFO] [inkwell-selftest/]: SELFTEST DIMENSION ok: inkwellforge:inkwell_arena
+[09:39:52] [Server thread/INFO] [inkwell-selftest/]: SELFTEST BOSS baron_root ok (3 phases verified, hp=420.0)
+[09:39:52] [Server thread/INFO] [inkwell-selftest/]: SELFTEST BOSS brass_automaton ok (3 phases verified, hp=510.0)
+[09:39:52] [Server thread/INFO] [inkwell-selftest/]: SELFTEST BOSS king_roller ok (3 phases verified, hp=600.0)
+[09:39:52] [Server thread/INFO] [inkwell-selftest/]: SELFTEST PARRY ok (pink projectile + weapons=4, supers=3)
+[09:39:52] [Server thread/INFO] [inkwell-selftest/]: SELFTEST OK: Inkwell Forge 1.20.1 passed all checks!
+[09:39:52] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[09:39:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[09:39:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[09:39:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[09:39:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[09:39:54] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/inkwellforge:inkwell_arena
+--
+exit 0
