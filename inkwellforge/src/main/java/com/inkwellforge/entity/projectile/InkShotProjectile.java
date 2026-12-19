@@ -88,6 +88,7 @@ public class InkShotProjectile extends Projectile {
 
         // Homing behavior for Chaser orbs
         if (wt == WeaponType.CHASER && !this.level().isClientSide()) {
+            final Vec3 currentVel = vel;
             List<LivingEntity> candidates = this.level().getEntitiesOfClass(
                     LivingEntity.class,
                     this.getBoundingBox().inflate(18.0),
@@ -96,7 +97,7 @@ public class InkShotProjectile extends Projectile {
                     .min(Comparator.comparingDouble(e -> e.distanceToSqr(this)))
                     .ifPresent(target -> {
                         Vec3 toTarget = target.getEyePosition().add(0, -0.5, 0).subtract(this.position()).normalize();
-                        Vec3 blended = vel.normalize().lerp(toTarget, isEx() ? 0.34 : 0.24).normalize().scale(wt.getProjectileSpeed());
+                        Vec3 blended = currentVel.normalize().lerp(toTarget, isEx() ? 0.34 : 0.24).normalize().scale(wt.getProjectileSpeed());
                         this.setDeltaMovement(blended);
                     });
             vel = this.getDeltaMovement();
