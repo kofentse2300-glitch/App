@@ -7,6 +7,8 @@ import com.inkwellforge.client.hud.InkwellClientState;
 import com.inkwellforge.client.hud.InkwellStageOverlay;
 import com.inkwellforge.client.render.ArenaBackdropRenderer;
 import com.inkwellforge.client.render.CupBossGeoRenderer;
+import com.inkwellforge.client.render.InkwellVfxManager;
+import com.inkwellforge.client.render.InkwellVfxRenderer;
 import com.inkwellforge.client.render.SimpleInkProjectileRenderer;
 import com.inkwellforge.network.C2SActionPacket;
 import com.inkwellforge.network.InkwellNetwork;
@@ -32,7 +34,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public final class InkwellClientEvents {
-
     @Mod.EventBusSubscriber(modid = InkwellForgeMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ModBus {
         @SubscribeEvent
@@ -47,6 +48,8 @@ public final class InkwellClientEvents {
             event.register(InkwellKeybinds.EX_SHOT);
             event.register(InkwellKeybinds.SUPER_ART);
             event.register(InkwellKeybinds.CYCLE_WEAPON);
+            event.register(InkwellKeybinds.CYCLE_SUPER);
+            event.register(InkwellKeybinds.LEAVE_STAGE);
         }
 
         @SubscribeEvent
@@ -74,29 +77,30 @@ public final class InkwellClientEvents {
         private static boolean prevJumpDown = false;
         private static int airJumpsUsed = 0;
         private static boolean lastFacingRight = true;
+        private static int lastVerticalAim = 0;
 
         @SubscribeEvent
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
             InkwellClientState.clientTick();
-
+            InkwellVfxManager.tick();
             if (mc.player == null) {
                 InkwellPlayerAnimator.clearCache();
+                InkwellVfxManager.clear();
                 prevJumpDown = false;
                 airJumpsUsed = 0;
                 return;
             }
 
-            // LOCK SIDE-VIEW CAMERA: force THIRD_PERSON_BACK & block F5 toggle while inside arena!
+            // LOCK SIDE-VIEW CAMERA until leaving the arena!
             if (InkwellClientState.inArena) {
                 if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 }
                 while (mc.options.keyTogglePerspective.consumeClick()) {
-                    // Consumed! Cannot exit side view until leaving the boss arena.
+                    // Consumed inside arena!
                 }
-                // Keep player body facing cleanly left (+90) or right (-90) on the 2D stage rail!
                 float targetYaw = InkwellClientState.facingRight ? -90.0f : 90.0f;
                 mc.player.setYRot(targetYaw);
                 mc.player.yRotO = targetYaw;
@@ -105,6 +109,18 @@ public final class InkwellClientEvents {
                 mc.player.yHeadRot = targetYaw;
                 mc.player.yHeadRotO = targetYaw;
                 mc.player.setXRot(0.0f);
+
+                // W / S vertical aiming for true 8-direction Cuphead shooting!
+                int wantAim = 0;
+                if (mc.options.keyUp.isDown()) wantAim = 1;
+                else if (mc.options.keyDown.isDown()) wantAim = -1;
+                if (wantAim != lastVerticalAim) {
+                    lastVerticalAim = wantAim;
+                    InkwellClientState.verticalAim = wantAim;
+                    InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(
+                            wantAim > 0 ? C2SActionPacket.Action.AIM_UP
+                                    : (wantAim < 0 ? C2SActionPacket.Action.AIM_DOWN : C2SActionPacket.Action.AIM_NEUTRAL)));
+                }
             }
 
             // Double-Tap Space -> Double Jump + 360° Front Flip + Pink Parry!
@@ -117,14 +133,12 @@ public final class InkwellClientEvents {
                     InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.DOUBLE_JUMP_PARRY));
                     InkwellPlayerAnimator.playAction(mc.player, "cup_frontflip_parry", 2);
                 } else {
-                    // Extra mid-air parry slap on rapid taps!
                     InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.PARRY));
                     InkwellPlayerAnimator.playAction(mc.player, "cup_frontflip_parry", 2);
                 }
             }
             prevJumpDown = jumpDown;
 
-            // Keybind dispatch
             while (InkwellKeybinds.PARRY.consumeClick()) {
                 InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.PARRY));
             }
@@ -140,6 +154,14 @@ public final class InkwellClientEvents {
             while (InkwellKeybinds.CYCLE_WEAPON.consumeClick()) {
                 InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.CYCLE_WEAPON));
             }
+            while (InkwellKeybinds.CYCLE_SUPER.consumeClick()) {
+                InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.CYCLE_SUPER));
+            }
+            while (InkwellKeybinds.LEAVE_STAGE.consumeClick()) {
+                if (InkwellClientState.inArena) {
+                    InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.LEAVE_ARENA));
+                }
+            }
 
             updateLocomotion(mc.player);
         }
@@ -150,12 +172,10 @@ public final class InkwellClientEvents {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
 
-            // Read pure A/D keys directly so side-scrolling is razor sharp regardless of camera!
             float moveX = 0.0f;
             if (mc.options.keyRight.isDown()) moveX += 1.0f;
             if (mc.options.keyLeft.isDown()) moveX -= 1.0f;
 
-            // Drive horizontal velocity directly along X rail and lock Z impulse to zero!
             event.getInput().forwardImpulse = 0.0f;
             event.getInput().leftImpulse = 0.0f;
 
@@ -168,7 +188,7 @@ public final class InkwellClientEvents {
                             wantRight ? C2SActionPacket.Action.FACE_RIGHT : C2SActionPacket.Action.FACE_LEFT));
                 }
                 Vec3 cur = mc.player.getDeltaMovement();
-                double speed = mc.player.onGround() ? 0.34 : 0.30;
+                double speed = mc.player.onGround() ? 0.35 : 0.31;
                 mc.player.setDeltaMovement(moveX * speed, cur.y, 0.0);
             } else {
                 Vec3 cur = mc.player.getDeltaMovement();
@@ -182,7 +202,6 @@ public final class InkwellClientEvents {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null) return;
 
-            // Allow clicking Boss Contract Signs and Arena Exit Sign normally!
             HitResult hr = mc.hitResult;
             if (hr instanceof BlockHitResult bhr) {
                 Block b = mc.level.getBlockState(bhr.getBlockPos()).getBlock();
@@ -191,7 +210,6 @@ public final class InkwellClientEvents {
                 }
             }
 
-            // Right-click toggles built-in hand-fired ability shooter ON / OFF!
             boolean aimingAir = hr == null || hr.getType() != HitResult.Type.BLOCK;
             if (InkwellClientState.inArena || (mc.player.getMainHandItem().isEmpty() && aimingAir)) {
                 InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.TOGGLE_FIRE));
@@ -203,6 +221,7 @@ public final class InkwellClientEvents {
         @SubscribeEvent
         public static void onRenderStage(RenderLevelStageEvent event) {
             ArenaBackdropRenderer.render(event);
+            InkwellVfxRenderer.render(event);
         }
 
         private static void updateLocomotion(AbstractClientPlayer p) {
@@ -212,9 +231,11 @@ public final class InkwellClientEvents {
             }
             Vec3 vel = p.getDeltaMovement();
             String anim;
-            if (!p.onGround()) {
+            if (InkwellClientState.victoryActive) {
+                anim = "cup_victory";
+            } else if (!p.onGround()) {
                 anim = vel.y > 0.05 ? "cup_jump" : "cup_fall";
-            } else if (p.isShiftKeyDown()) {
+            } else if (p.isShiftKeyDown() || InkwellClientState.verticalAim < 0) {
                 anim = "cup_duck";
             } else if (vel.horizontalDistanceSqr() > 0.003) {
                 anim = "cup_run";

@@ -17,6 +17,10 @@ public final class InkwellKeybinds {
             "key.inkwellforge.super_art", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
     public static final KeyMapping CYCLE_WEAPON = new KeyMapping(
             "key.inkwellforge.cycle_weapon", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+    public static final KeyMapping CYCLE_SUPER = new KeyMapping(
+            "key.inkwellforge.cycle_super", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+    public static final KeyMapping LEAVE_STAGE = new KeyMapping(
+            "key.inkwellforge.leave_stage", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY);
 
     private InkwellKeybinds() {}
 }

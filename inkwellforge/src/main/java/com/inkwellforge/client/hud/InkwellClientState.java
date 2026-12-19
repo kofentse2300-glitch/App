@@ -9,6 +9,15 @@ public final class InkwellClientState {
     public static boolean inArena = false;
     public static boolean autoFire = false;
     public static boolean facingRight = true;
+    public static int verticalAim = 0;
+    public static int playerHp = 3;
+    public static int playerMaxHp = 3;
+    public static int parryCount = 0;
+    public static int superCardsUsed = 0;
+    public static boolean victoryActive = false;
+    public static int victoryTicksLeft = 0;
+    public static String victoryGrade = "A";
+    public static boolean defeatActive = false;
     public static BossType activeBoss = BossType.BARON_ROOT;
     public static float bossHealth = 0.0f;
     public static float bossMaxHealth = 420.0f;
@@ -24,10 +33,11 @@ public final class InkwellClientState {
     public static int popupColor = 0xFFD452;
     public static int popupTicks = 0;
     public static int popupMaxTicks = 1;
-
     public static float irisProgress = 1.0f;
     public static int shakeTicks = 0;
     public static int hitstopTicks = 0;
+    public static int flashTicks = 0;
+    public static int flashColor = 0xFFFFFF;
     public static float stageTime = 0.0f;
 
     public static void updateFromPacket(S2CArenaStatePacket p) {
@@ -36,6 +46,15 @@ public final class InkwellClientState {
         inArena = p.inArena();
         autoFire = p.autoFire();
         facingRight = p.facingRight();
+        verticalAim = p.verticalAim();
+        playerHp = p.playerHp();
+        playerMaxHp = Math.max(1, p.playerMaxHp());
+        parryCount = p.parryCount();
+        superCardsUsed = p.superCardsUsed();
+        victoryActive = p.victoryActive();
+        victoryTicksLeft = p.victoryTicksLeft();
+        victoryGrade = p.victoryGrade() != null && !p.victoryGrade().isEmpty() ? p.victoryGrade() : "A";
+        defeatActive = p.defeatActive();
         if (p.bossId() != null && !p.bossId().isEmpty()) {
             activeBoss = BossType.byId(p.bossId());
         }
@@ -62,9 +81,17 @@ public final class InkwellClientState {
         popupMaxTicks = popupTicks;
         if (text.contains("PARRY")) {
             hitstopTicks = 4;
-            shakeTicks = 11;
+            shakeTicks = 12;
+            flashTicks = 5;
+            flashColor = 0xFF8BE8;
+        } else if (text.contains("OUCH") || text.contains("DIED")) {
+            shakeTicks = 10;
+            flashTicks = 6;
+            flashColor = 0xFF4F5E;
         } else if (text.contains("PHASE") || text.contains("KNOCKOUT") || text.contains("EX")) {
-            shakeTicks = 14;
+            shakeTicks = 16;
+            flashTicks = 6;
+            flashColor = 0xFFF2BE;
         }
     }
 
@@ -73,6 +100,8 @@ public final class InkwellClientState {
         if (popupTicks > 0) popupTicks--;
         if (shakeTicks > 0) shakeTicks--;
         if (hitstopTicks > 0) hitstopTicks--;
+        if (flashTicks > 0) flashTicks--;
+        if (victoryTicksLeft > 0) victoryTicksLeft--;
         if (irisProgress < 1.0f) {
             irisProgress = Math.min(1.0f, irisProgress + 0.055f);
         }

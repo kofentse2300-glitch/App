@@ -2,9 +2,9 @@ package com.inkwellforge.entity.projectile;
 
 import com.inkwellforge.core.WeaponType;
 import com.inkwellforge.entity.boss.AbstractCupBossEntity;
+import com.inkwellforge.network.S2CSpawnVfxPacket;
 import com.inkwellforge.registry.InkwellEntities;
 import com.inkwellforge.world.ArenaManager;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -22,7 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 import java.util.Comparator;
 import java.util.List;
@@ -39,6 +38,7 @@ public class InkShotProjectile extends Projectile {
 
     public InkShotProjectile(EntityType<? extends InkShotProjectile> type, Level level) {
         super(type, level);
+        this.noCulling = true;
     }
 
     public InkShotProjectile(Level level, LivingEntity owner, WeaponType weapon, boolean isEx, float damage) {
@@ -66,66 +66,48 @@ public class InkShotProjectile extends Projectile {
         this.entityData.set(DATA_WEAPON, type.ordinal());
     }
 
-    public boolean isEx() {
-        return this.entityData.get(DATA_EX);
-    }
-
-    public void setEx(boolean ex) {
-        this.entityData.set(DATA_EX, ex);
-    }
+    public boolean isEx() { return this.entityData.get(DATA_EX); }
+    public void setEx(boolean ex) { this.entityData.set(DATA_EX, ex); }
 
     @Override
     public void tick() {
         super.tick();
         ageTicks++;
-        if (ageTicks > (isEx() ? 85 : 55)) {
+        if (ageTicks > (isEx() ? 90 : 60)) {
             this.discard();
             return;
         }
-
         Vec3 vel = this.getDeltaMovement();
         WeaponType wt = getWeaponType();
 
-        // Homing behavior for Chaser orbs
         if (wt == WeaponType.CHASER && !this.level().isClientSide()) {
             final Vec3 currentVel = vel;
             List<LivingEntity> candidates = this.level().getEntitiesOfClass(
                     LivingEntity.class,
-                    this.getBoundingBox().inflate(18.0),
+                    this.getBoundingBox().inflate(22.0),
                     e -> e != this.getOwner() && e.isAlive() && (e instanceof AbstractCupBossEntity || !(e instanceof net.minecraft.world.entity.player.Player)));
             candidates.stream()
                     .min(Comparator.comparingDouble(e -> e.distanceToSqr(this)))
                     .ifPresent(target -> {
                         Vec3 toTarget = target.getEyePosition().add(0, -0.5, 0).subtract(this.position()).normalize();
-                        Vec3 blended = currentVel.normalize().lerp(toTarget, isEx() ? 0.34 : 0.24).normalize().scale(wt.getProjectileSpeed());
+                        Vec3 blended = currentVel.normalize().lerp(toTarget, isEx() ? 0.36 : 0.25).normalize().scale(wt.getProjectileSpeed());
                         this.setDeltaMovement(blended);
                     });
-            vel = this.getDeltaMovement();
         }
 
-        // Lobber arc gravity
         if (wt == WeaponType.LOBBER) {
-            vel = vel.add(0, -0.055, 0);
-            this.setDeltaMovement(vel);
+            this.setDeltaMovement(this.getDeltaMovement().add(0, -0.052, 0));
         }
 
         HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         if (hit.getType() != HitResult.Type.MISS) {
             this.onHit(hit);
         }
-
         Vec3 next = this.position().add(this.getDeltaMovement());
-        this.setPos(next.x, next.y, next.z);
-
-        // If inside arena rail, keep Z nicely aligned
-        if (this.level().isClientSide()) {
-            int hex = wt.getColorHex();
-            float r = ((hex >> 16) & 0xFF) / 255.0f;
-            float g = ((hex >> 8) & 0xFF) / 255.0f;
-            float b = (hex & 0xFF) / 255.0f;
-            this.level().addParticle(new DustParticleOptions(new Vector3f(r, g, b), isEx() ? 1.6f : 0.9f),
-                    this.getX(), this.getY(), this.getZ(), 0, 0, 0);
+        if (this.level().dimension().equals(ArenaManager.ARENA_DIMENSION)) {
+            next = new Vec3(next.x, next.y, ArenaManager.STAGE_Z + 0.5);
         }
+        this.setPos(next.x, next.y, next.z);
     }
 
     @Override
@@ -145,15 +127,12 @@ public class InkShotProjectile extends Projectile {
             living.hurt(this.damageSources().thrown(this, owner), damage);
             if (owner instanceof ServerPlayer sp) {
                 ArenaManager.addHitCharge(sp, damage);
-                if (this.level() instanceof ServerLevel sl) {
-                    int hex = getWeaponType().getColorHex();
-                    float r = ((hex >> 16) & 0xFF) / 255.0f;
-                    float g = ((hex >> 8) & 0xFF) / 255.0f;
-                    float b = (hex & 0xFF) / 255.0f;
-                    sl.sendParticles(new DustParticleOptions(new Vector3f(r, g, b), isEx() ? 1.9f : 1.1f),
-                            target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                            isEx() ? 14 : 6, 0.35, 0.35, 0.35, 0.08);
-                }
+            }
+            if (this.level() instanceof ServerLevel sl) {
+                ArenaManager.broadcastVfx(sl,
+                        isEx() ? S2CSpawnVfxPacket.Kind.EXPLOSION_DOME : S2CSpawnVfxPacket.Kind.HIT_POP,
+                        this.getX(), this.getY(), this.getZ(), 0, 0,
+                        getWeaponType().getColorHex(), isEx() ? 1.8f : 0.8f, isEx() ? 16 : 8);
             }
             if (isEx()) {
                 this.level().playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE,
@@ -172,6 +151,10 @@ public class InkShotProjectile extends Projectile {
             Vec3 v = this.getDeltaMovement();
             this.setDeltaMovement(v.x * 0.85, Math.abs(v.y) * 0.72 + 0.16, v.z * 0.85);
             this.level().playSound(null, this.blockPosition(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 0.5f, 1.2f);
+            if (this.level() instanceof ServerLevel sl) {
+                ArenaManager.broadcastVfx(sl, S2CSpawnVfxPacket.Kind.HIT_POP,
+                        this.getX(), this.getY(), this.getZ(), 0, 0, getWeaponType().getColorHex(), 0.7f, 7);
+            }
             return;
         }
         super.onHit(hit);

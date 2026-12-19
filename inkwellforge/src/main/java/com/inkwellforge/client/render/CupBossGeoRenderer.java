@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -15,7 +16,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class CupBossGeoRenderer<T extends AbstractCupBossEntity> extends GeoEntityRenderer<T> {
     public CupBossGeoRenderer(EntityRendererProvider.Context ctx, String bossId) {
         super(ctx, new BossGeoModel<>(bossId));
-        this.shadowRadius = 1.9f;
+        this.shadowRadius = 2.2f;
     }
 
     @Override
@@ -25,8 +26,14 @@ public class CupBossGeoRenderer<T extends AbstractCupBossEntity> extends GeoEnti
                           float red, float green, float blue, float alpha) {
         float scale = 1.48f;
         poseStack.scale(scale, scale, scale);
+        int overlay = animatable.hurtTime > 0
+                ? OverlayTexture.pack(OverlayTexture.u(0.0f), OverlayTexture.v(true))
+                : packedOverlay;
+        float tintR = animatable.hurtTime > 0 ? 1.0f : red;
+        float tintG = animatable.hurtTime > 0 ? 0.92f : green;
+        float tintB = animatable.hurtTime > 0 ? 0.85f : blue;
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender,
-                partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                partialTick, 0xF000F0, overlay, tintR, tintG, tintB, alpha);
     }
 
     @Override

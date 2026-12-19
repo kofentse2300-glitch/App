@@ -22,5 +22,7 @@
   "key.inkwellforge.dash": "Smoke Dash",
   "key.inkwellforge.ex_shot": "EX Blast (1 Card)",
   "key.inkwellforge.super_art": "Super Art (5 Cards)",
-  "key.inkwellforge.cycle_weapon": "Cycle Weapon"
+  "key.inkwellforge.cycle_weapon": "Cycle Weapon",
+  "key.inkwellforge.cycle_super": "Cycle Super Art",
+  "key.inkwellforge.leave_stage": "Leave Boss Stage"
 }

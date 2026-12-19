@@ -15,9 +15,13 @@ public record C2SActionPacket(Action action) {
         EX_SHOT,
         SUPER_ART,
         CYCLE_WEAPON,
+        CYCLE_SUPER,
         TOGGLE_FIRE,
         FACE_RIGHT,
         FACE_LEFT,
+        AIM_UP,
+        AIM_NEUTRAL,
+        AIM_DOWN,
         LEAVE_ARENA
     }
 
@@ -41,10 +45,14 @@ public record C2SActionPacket(Action action) {
                 case EX_SHOT -> ArenaManager.fireWeapon(player, ArenaManager.getOrCreate(player.getUUID()).weapon, true);
                 case SUPER_ART -> ArenaManager.performSuperArt(player);
                 case CYCLE_WEAPON -> ArenaManager.cycleWeapon(player);
+                case CYCLE_SUPER -> ArenaManager.cycleSuperArt(player);
                 case TOGGLE_FIRE -> ArenaManager.toggleAutoFire(player);
                 case FACE_RIGHT -> ArenaManager.setFacing(player, true);
                 case FACE_LEFT -> ArenaManager.setFacing(player, false);
-                case LEAVE_ARENA -> ArenaManager.leaveArena(player, false);
+                case AIM_UP -> ArenaManager.setVerticalAim(player, 1);
+                case AIM_NEUTRAL -> ArenaManager.setVerticalAim(player, 0);
+                case AIM_DOWN -> ArenaManager.setVerticalAim(player, -1);
+                case LEAVE_ARENA -> ArenaManager.leaveArena(player, ArenaManager.getOrCreate(player.getUUID()).victoryActive);
             }
         });
         ctx.setPacketHandled(true);

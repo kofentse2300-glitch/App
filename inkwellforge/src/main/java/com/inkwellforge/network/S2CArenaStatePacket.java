@@ -20,6 +20,15 @@ public record S2CArenaStatePacket(
         boolean invulnerable,
         boolean autoFire,
         boolean facingRight,
+        int verticalAim,
+        int playerHp,
+        int playerMaxHp,
+        int parryCount,
+        int superCardsUsed,
+        boolean victoryActive,
+        int victoryTicksLeft,
+        String victoryGrade,
+        boolean defeatActive,
         int arenaTimerTicks,
         float playerX
 ) {
@@ -35,6 +44,15 @@ public record S2CArenaStatePacket(
         buf.writeBoolean(p.invulnerable);
         buf.writeBoolean(p.autoFire);
         buf.writeBoolean(p.facingRight);
+        buf.writeVarInt(p.verticalAim);
+        buf.writeVarInt(p.playerHp);
+        buf.writeVarInt(p.playerMaxHp);
+        buf.writeVarInt(p.parryCount);
+        buf.writeVarInt(p.superCardsUsed);
+        buf.writeBoolean(p.victoryActive);
+        buf.writeVarInt(p.victoryTicksLeft);
+        buf.writeUtf(p.victoryGrade);
+        buf.writeBoolean(p.defeatActive);
         buf.writeVarInt(p.arenaTimerTicks);
         buf.writeFloat(p.playerX);
     }
@@ -51,6 +69,15 @@ public record S2CArenaStatePacket(
                 buf.readVarInt(),
                 buf.readBoolean(),
                 buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readUtf(),
                 buf.readBoolean(),
                 buf.readVarInt(),
                 buf.readFloat()
