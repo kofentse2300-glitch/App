@@ -1,0 +1,28 @@
+MixinGradle did not locate the diffplug APT plugin, skipping eclipse task configuration
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_11_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_21_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_17_X64}' (Maven Toolchains) used for java installations does not exist
+Directory '/home/runner/.gradle/daemon/8.1.1/${env.JAVA_HOME_25_X64}' (Maven Toolchains) used for java installations does not exist
+
+> Task :downloadMcpConfig
+--
+[13:05:12] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[13:05:13] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[13:05:13] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[13:05:13] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[13:05:13] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[13:05:13] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[13:05:13] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[13:05:16] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.054s)! For help, type "help"
+[13:05:16] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [tacticalarmory]
+[13:05:16] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[13:05:16] [Server thread/INFO] [tacticalarmory/]: SELFTEST OK: v2.0 GeckoLib guns, limp/crawl/bow-drop/chest-bleed, persistent RagdollCorpseEntity, and 3-block collapse passed in 2 shots!
+[13:05:16] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[13:05:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[13:05:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[13:05:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[13:05:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[13:05:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+--
+exit 0
