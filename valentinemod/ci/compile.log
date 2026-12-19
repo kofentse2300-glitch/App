@@ -1,0 +1,17 @@
+> Task :test
+
+ValentineLogicTest > bouquetHealAndCooldowns() PASSED
+
+ValentineLogicTest > cupidBowAndCharmMath() PASSED
+
+ValentineLogicTest > fullSeraphSetAndGlideBehavior() PASSED
+
+ValentineLogicTest > rapierComboCyclesAndResets() PASSED
+
+ValentineLogicTest > seraphFallDamageReduction() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 2m 27s
+13 actionable tasks: 13 executed
