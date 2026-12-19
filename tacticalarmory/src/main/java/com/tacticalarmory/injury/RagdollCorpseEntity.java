@@ -124,7 +124,7 @@ public class RagdollCorpseEntity extends Entity {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(id));
             Entity created = type.create(level);
             if (created instanceof LivingEntity le) {
-                le.setNoAi(true);
+                if (le instanceof net.minecraft.world.entity.Mob mob) mob.setNoAi(true);
                 le.setSilent(true);
                 le.deathTime = 0;
                 le.hurtTime = 0;

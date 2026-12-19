@@ -11,6 +11,7 @@ public final class MobAnimHelper {
     private MobAnimHelper() {}
 
     public static void applyBodyRotations(LivingEntity entity, PoseStack ps, float ageInTicks) {
+        if (entity.isNoGravity() || entity.isSilent()) return; // Corpse puppet already rotated by RagdollCorpseRenderer
         MobInjuryState st = ClientInjuryCache.get(entity.getId());
         if (st == null || !st.hasAnyInjury()) return;
 

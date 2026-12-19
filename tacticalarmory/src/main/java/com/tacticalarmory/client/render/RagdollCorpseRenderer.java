@@ -2,10 +2,11 @@ package com.tacticalarmory.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.tacticalarmory.injury.ClientInjuryCache;
 import com.tacticalarmory.injury.HitZone;
+import com.tacticalarmory.injury.MobInjuryState;
 import com.tacticalarmory.injury.RagdollCorpseEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -35,8 +36,24 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
         float roll = Mth.lerp(partialTick, corpse.prevRoll, corpse.getCorpseRoll());
         int zone = corpse.getDeathZoneOrdinal();
 
+        // Populate ClientInjuryCache for the corpse puppet so HumanoidModelMixin locks the limb pose AFTER setupAnim!
+        MobInjuryState pose = new MobInjuryState();
+        if (zone == HitZone.HEAD.ordinal()) {
+            pose.headShot = true;
+            pose.headSnapTicks = 20;
+            pose.leftArmInjured = true;
+            pose.rightArmInjured = true;
+        } else if (zone == HitZone.CHEST.ordinal()) {
+            pose.chestWounded = true;
+            pose.chestBleedTicks = 1;
+        } else {
+            pose.leftArmInjured = true;
+            pose.rightArmInjured = true;
+            pose.leftLegInjured = true;
+        }
+        ClientInjuryCache.put(puppet.getId(), pose);
+
         ps.pushPose();
-        // Lift slightly so flat corpse rests cleanly ON TOP of ground blocks (zero z-fighting)
         ps.translate(0.0D, 0.14D, 0.0D);
         ps.mulPose(Axis.YP.rotationDegrees(180.0F - corpse.getCorpseYaw()));
         ps.mulPose(Axis.XP.rotationDegrees(pitch));
@@ -48,30 +65,6 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
         puppet.yRotO = 0.0F;
         puppet.yHeadRot = 0.0F;
         puppet.yHeadRotO = 0.0F;
-
-        // Pose articulated humanoid limbs by fatal shot zone
-        if (livingRenderer.getModel() instanceof HumanoidModel<?> hm) {
-            if (zone == HitZone.HEAD.ordinal()) {
-                hm.head.xRot = -1.35F;
-                hm.hat.xRot = -1.35F;
-                hm.rightArm.zRot = 0.55F;
-                hm.leftArm.zRot = -0.55F;
-                hm.rightLeg.zRot = 0.18F;
-                hm.leftLeg.zRot = -0.18F;
-            } else if (zone == HitZone.CHEST.ordinal()) {
-                hm.rightArm.xRot = -1.45F;
-                hm.rightArm.yRot = -0.62F;
-                hm.leftArm.xRot = -1.42F;
-                hm.leftArm.yRot = 0.62F;
-                hm.rightLeg.xRot = 0.35F;
-                hm.leftLeg.xRot = 0.52F;
-            } else {
-                hm.rightArm.xRot = -0.45F;
-                hm.rightArm.zRot = 0.72F;
-                hm.leftArm.xRot = 0.25F;
-                hm.leftArm.zRot = -0.62F;
-            }
-        }
 
         livingRenderer.render(puppet, 0.0F, 0.0F, ps, buf, packedLight);
         ps.popPose();
