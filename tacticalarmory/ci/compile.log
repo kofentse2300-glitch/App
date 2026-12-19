@@ -1,41 +1,106 @@
-> Task :reobfJarJar SKIPPED
-> Task :assemble
-> Task :compileTestJava
-> Task :processTestResources NO-SOURCE
-> Task :testClasses
+[12:22:09] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar
+Creating SRG -> MCP TSRG
+/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/ClientSetup.java:23: error: duplicate class: com.tacticalarmory.client.ClientSetup
+public final class ClientSetup {
+             ^
+/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/render/DentOverlayRenderer.java:21: error: duplicate class: com.tacticalarmory.client.render.DentOverlayRenderer
+public final class DentOverlayRenderer {
+             ^
+/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/render/CollapsedStructureRenderer.java:17: error: duplicate class: com.tacticalarmory.client.render.CollapsedStructureRenderer
+public class CollapsedStructureRenderer extends EntityRenderer<CollapsedStructureEntity> {
+       ^
+/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/shader/TacticalShaderLoader.java:29: error: duplicate class: com.tacticalarmory.client.shader.TacticalShaderLoader
+public final class TacticalShaderLoader {
+             ^
+/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/shader/ShaderSettingsScreen.java:12: error: duplicate class: com.tacticalarmory.client.shader.ShaderSettingsScreen
+public class ShaderSettingsScreen extends Screen {
+       ^
+/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/ClientEvents.java:35: error: duplicate class: com.tacticalarmory.client.ClientEvents
+public class ClientEvents {
+       ^
+/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/mixin/HumanoidModelMixin.java:13: error: duplicate class: com.tacticalarmory.mixin.HumanoidModelMixin
+public abstract class HumanoidModelMixin<T extends LivingEntity> {
+                ^
+/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:4: error: cannot find symbol
+import com.tacticalarmory.client.anim.FirstPersonBodyRenderer;
+                                     ^
+  symbol:   class FirstPersonBodyRenderer
+  location: package com.tacticalarmory.client.anim
+/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:7: error: cannot find symbol
+import com.tacticalarmory.client.render.GunItemRenderer;
+                                       ^
+  symbol:   class GunItemRenderer
+  location: package com.tacticalarmory.client.render
+/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/injury/RagdollCorpseEntity.java:127: error: cannot find symbol
+                le.setNoAi(true);
+                  ^
+  symbol:   method setNoAi(boolean)
+  location: variable le of type LivingEntity
+/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:174: error: cannot find symbol
+        GunItemRenderer.getInstance().renderFirstPerson(gun.spec, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), pose);
+        ^
+  symbol:   variable GunItemRenderer
+  location: class ClientEvents
+/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:189: error: cannot find symbol
+            FirstPersonBodyRenderer.renderOwnBody(event.getPoseStack(), buf, event.getPartialTick(), light);
+            ^
+  symbol:   variable FirstPersonBodyRenderer
+  location: class ClientEvents
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+12 errors
 
-> Task :test
+> Task :compileJava FAILED
 
-DentMathTest > unbreakableBlockTakesZeroDent() PASSED
+FAILURE: Build failed with an exception.
 
-DentMathTest > craterScaleGrowsWithDamage() PASSED
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
 
-DentMathTest > collapseTriggersExactlyAtFortyPercentRemaining() PASSED
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
 
-FirstPersonAnimControllerTest > reloadDropsMagazineAndCyclesBolt() PASSED
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:149)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:282)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:147)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:199)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+--
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.ManagedExecutorImpl$1.run(ManagedExecutorImpl.java:49)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler error output for details.
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:57)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:39)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:51)
+--
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:199)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+--
+* Get more help at https://help.gradle.org
 
-FirstPersonAnimControllerTest > recoilAndAdsRespondSmoothly() PASSED
-
-GunBallisticsTest > applySpreadReturnsUnitVector() PASSED
-
-GunBallisticsTest > damageFallsOffWithDistance() PASSED
-
-GunBallisticsTest > adsTightensSpreadAndCrouchingReducesIt() PASSED
-
-HitZoneCalculatorTest > classifiesCrawlingTargetHorizontally() PASSED
-
-HitZoneCalculatorTest > classifiesHeadChestArmsAndLegs() PASSED
-
-MobInjuryStateTest > armShotDropsBowAndBothArmsDisableMelee() PASSED
-
-MobInjuryStateTest > legsProgressFromLimpingToCrawling() PASSED
-
-MobInjuryStateTest > chestShotTriggersBleedOutAndLocksMovement() PASSED
-
-StructuralCollapseScannerTest > collectsWholeColumnAndConnectedOverhangAboveAnchor() PASSED
-
-> Task :check
-> Task :build
-
-BUILD SUCCESSFUL in 1m 28s
-13 actionable tasks: 13 executed
+BUILD FAILED in 1m 27s
+4 actionable tasks: 4 executed
