@@ -62,15 +62,25 @@ public final class ClientEvents {
 
         @SubscribeEvent
         public static void onRenderHand(RenderHandEvent event) {
-            if (event.getHand() != InteractionHand.MAIN_HAND) {
-                return;
+            if (event.getHand() == InteractionHand.MAIN_HAND) {
+                ThirdArmFirstPersonRenderer.render(
+                        event.getPoseStack(),
+                        event.getMultiBufferSource(),
+                        event.getPackedLight(),
+                        event.getPartialTick()
+                );
+            } else if (event.getHand() == InteractionHand.OFF_HAND && event.getItemStack().isEmpty()) {
+                boolean rendered = ThirdArmFirstPersonRenderer.renderEmptyOffHand(
+                        event.getPoseStack(),
+                        event.getMultiBufferSource(),
+                        event.getPackedLight(),
+                        event.getEquipProgress(),
+                        event.getSwingProgress()
+                );
+                if (rendered) {
+                    event.setCanceled(true);
+                }
             }
-            ThirdArmFirstPersonRenderer.render(
-                    event.getPoseStack(),
-                    event.getMultiBufferSource(),
-                    event.getPackedLight(),
-                    event.getPartialTick()
-            );
         }
 
         @SubscribeEvent
