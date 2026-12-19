@@ -75,8 +75,8 @@ public class ShaderSettingsScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(g);
         g.drawCenteredString(this.font, this.title, this.width / 2, 16, 0xFFF2C14E);
-        g.drawCenteredString(this.font, Component.literal(TacticalShaderLoader.getActivePack().description),
-                this.width / 2, 28, 0xFFBBBBBB);
+        g.drawCenteredString(this.font, Component.literal(TacticalShaderLoader.getActivePack().description + "  [" + TacticalShaderLoader.getLastStatus() + "]"),
+                this.width / 2, 28, 0xFFCCCCCC);
         super.render(g, mouseX, mouseY, partialTick);
         g.drawCenteredString(this.font,
                 Component.literal("Drop custom GLSL #version 120 packs in: config/tacticalarmory/shaders/"),

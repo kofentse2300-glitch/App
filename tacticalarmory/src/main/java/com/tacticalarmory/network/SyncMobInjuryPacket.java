@@ -14,16 +14,21 @@ public class SyncMobInjuryPacket {
 
     public SyncMobInjuryPacket(int entityId, CompoundTag data) {
         this.entityId = entityId;
-        this.data = data;
+        this.data = data != null ? data : new CompoundTag();
     }
+
+    public int getEntityId() { return entityId; }
+    public CompoundTag getData() { return data; }
 
     public static void encode(SyncMobInjuryPacket msg, FriendlyByteBuf buf) {
         buf.writeVarInt(msg.entityId);
-        buf.writeNbt(msg.data);
+        buf.writeNbt(msg.data != null ? msg.data : new CompoundTag());
     }
 
     public static SyncMobInjuryPacket decode(FriendlyByteBuf buf) {
-        return new SyncMobInjuryPacket(buf.readVarInt(), buf.readNbt());
+        int id = buf.readVarInt();
+        CompoundTag data = buf.readNbt();
+        return new SyncMobInjuryPacket(id, data != null ? data : new CompoundTag());
     }
 
     public static void handle(SyncMobInjuryPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {

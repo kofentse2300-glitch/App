@@ -15,21 +15,21 @@
         "tick": 0,
         "easing": "inOutSine",
         "torso": {
-          "yaw": -16,
-          "pitch": 4
+          "yaw": -18,
+          "pitch": 3
         },
         "rightArm": {
-          "pitch": -74,
-          "yaw": -8,
-          "roll": 6,
-          "bend": -22,
+          "pitch": -88,
+          "yaw": -10,
+          "roll": 4,
+          "bend": -18,
           "axis": 0
         },
         "leftArm": {
-          "pitch": -68,
-          "yaw": 34,
-          "roll": -10,
-          "bend": -36,
+          "pitch": -80,
+          "yaw": 38,
+          "roll": -8,
+          "bend": -34,
           "axis": 0
         }
       },
@@ -37,21 +37,21 @@
         "tick": 20,
         "easing": "inOutSine",
         "torso": {
-          "yaw": -16,
-          "pitch": 5.5
+          "yaw": -18,
+          "pitch": 4.2
         },
         "rightArm": {
-          "pitch": -72,
-          "yaw": -8,
-          "roll": 6,
-          "bend": -24,
+          "pitch": -86.5,
+          "yaw": -10,
+          "roll": 4,
+          "bend": -20,
           "axis": 0
         },
         "leftArm": {
-          "pitch": -66,
-          "yaw": 34,
-          "roll": -10,
-          "bend": -38,
+          "pitch": -78.5,
+          "yaw": 38,
+          "roll": -8,
+          "bend": -36,
           "axis": 0
         }
       },
@@ -59,21 +59,21 @@
         "tick": 40,
         "easing": "inOutSine",
         "torso": {
-          "yaw": -16,
-          "pitch": 4
+          "yaw": -18,
+          "pitch": 3
         },
         "rightArm": {
-          "pitch": -74,
-          "yaw": -8,
-          "roll": 6,
-          "bend": -22,
+          "pitch": -88,
+          "yaw": -10,
+          "roll": 4,
+          "bend": -18,
           "axis": 0
         },
         "leftArm": {
-          "pitch": -68,
-          "yaw": 34,
-          "roll": -10,
-          "bend": -36,
+          "pitch": -80,
+          "yaw": 38,
+          "roll": -8,
+          "bend": -34,
           "axis": 0
         }
       }

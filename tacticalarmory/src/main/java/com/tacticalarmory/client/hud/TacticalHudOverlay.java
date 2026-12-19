@@ -1,16 +1,23 @@
 package com.tacticalarmory.client.hud;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.tacticalarmory.TacticalArmoryMod;
 import com.tacticalarmory.client.ClientEvents;
 import com.tacticalarmory.gun.GunItem;
+import com.tacticalarmory.gun.GunSpec;
 import com.tacticalarmory.injury.HitZone;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 public class TacticalHudOverlay implements IGuiOverlay {
+    private static final ResourceLocation SNIPER_SCOPE_TEX =
+            new ResourceLocation(TacticalArmoryMod.MOD_ID, "textures/gui/sniper_scope.png");
+
     public static int hitmarkerTicks = 0;
     public static int lastHitZoneOrdinal = -1;
 
@@ -19,34 +26,48 @@ public class TacticalHudOverlay implements IGuiOverlay {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || mc.options.hideGui) return;
-
         ItemStack held = player.getMainHandItem();
         if (!(held.getItem() instanceof GunItem gun)) return;
 
         int cx = width / 2;
         int cy = height / 2;
+        float ads = ClientEvents.ANIM.adsProgress;
 
-        // Sniper telescopic scope overlay when ADS
-        if (gun.spec.usesScopeOverlay() && ClientEvents.ANIM.adsProgress > 0.72F) {
-            int r = Math.min(width, height) / 3;
-            g.fill(0, 0, width, cy - r, 0xE8000000);
-            g.fill(0, cy + r, width, height, 0xE8000000);
-            g.fill(0, cy - r, cx - r, cy + r, 0xE8000000);
-            g.fill(cx + r, cy - r, width, cy + r, 0xE8000000);
-            g.fill(cx - r, cy, cx + r, cy + 1, 0xCC000000);
-            g.fill(cx, cy - r, cx + 1, cy + r, 0xCC000000);
-            g.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0xFFFF3333);
-        } else {
-            // Dynamic tactical crosshair expanding with recoil/hipfire, tightening on ADS
-            float gap = (1.0F - ClientEvents.ANIM.adsProgress * 0.65F) * (6.0F + ClientEvents.ANIM.recoilPitchDeg * 1.4F);
+        if (gun.spec.usesScopeOverlay() && ads > 0.65F) {
+            // Crisp circular multi-coated telescopic sniper scope with black letterbox wings
+            int size = Math.max(height, Math.round(Math.min(width, height) * 1.04F));
+            int sx = cx - size / 2;
+            int sy = cy - size / 2;
+            // Solid outer black filling wide landscape screens (e.g. mobile Zalith Launcher)
+            if (sx > 0) g.fill(0, 0, sx + 1, height, 0xFF000000);
+            if (sx + size < width) g.fill(sx + size - 1, 0, width, height, 0xFF000000);
+            if (sy > 0) g.fill(0, 0, width, sy + 1, 0xFF000000);
+            if (sy + size < height) g.fill(0, sy + size - 1, width, height, 0xFF000000);
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            g.blit(SNIPER_SCOPE_TEX, sx, sy, size, size, 0.0F, 0.0F, 512, 512, 512, 512);
+            RenderSystem.disableBlend();
+        } else if (gun.spec == GunSpec.M4A1 && ads > 0.72F) {
+            // Crisp illuminated holographic red dot reticle right inside the M4A1 sight window
+            g.fill(cx - 5, cy, cx - 2, cy + 1, 0xAAFF3B30);
+            g.fill(cx + 3, cy, cx + 6, cy + 1, 0xAAFF3B30);
+            g.fill(cx, cy - 5, cx + 1, cy - 2, 0xAAFF3B30);
+            g.fill(cx, cy + 3, cx + 1, cy + 6, 0xAAFF3B30);
+            g.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0x55FF2218);
+            g.fill(cx, cy, cx + 1, cy + 1, 0xFFFFF0EE);
+        } else if (ads < 0.75F) {
+            // Dynamic tactical crosshair expanding with recoil/hipfire, fading cleanly as player aims down sights
+            int alpha = Math.round((1.0F - ads / 0.75F) * 230.0F);
+            int col = (alpha << 24) | 0x00F5F7FA;
+            int dotCol = (alpha << 24) | 0x00FFC145;
+            float gap = (1.0F - ads * 0.65F) * (6.0F + ClientEvents.ANIM.recoilPitchDeg * 1.4F);
             int gi = Math.max(2, Math.round(gap));
             int len = 5;
-            int col = 0xE8F5F7FA;
             g.fill(cx - gi - len, cy, cx - gi, cy + 1, col);
             g.fill(cx + gi, cy, cx + gi + len, cy + 1, col);
             g.fill(cx, cy - gi - len, cx + 1, cy - gi, col);
             g.fill(cx, cy + gi, cx + 1, cy + gi + len, col);
-            g.fill(cx, cy, cx + 1, cy + 1, 0xFFFFC145);
+            g.fill(cx, cy, cx + 1, cy + 1, dotCol);
         }
 
         // Crisp hitmarker (crimson for headshot/chest bleed-out, amber for limb cripple)
@@ -66,7 +87,6 @@ public class TacticalHudOverlay implements IGuiOverlay {
         int reserve = GunItem.countReserveAmmo(player, gun.spec);
         long now = player.level().getGameTime();
         boolean reloading = gun.isReloading(held, now);
-
         String ammoText = ammo + " / " + (player.getAbilities().instabuild ? "INF" : reserve);
         int tx = width - 92;
         int ty = height - 38;

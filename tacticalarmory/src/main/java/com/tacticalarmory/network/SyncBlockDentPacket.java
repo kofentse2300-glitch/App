@@ -16,18 +16,25 @@ public class SyncBlockDentPacket {
 
     public SyncBlockDentPacket(BlockPos pos, CompoundTag data, boolean remove) {
         this.pos = pos;
-        this.data = data;
+        this.data = data != null ? data : new CompoundTag();
         this.remove = remove;
     }
+
+    public BlockPos getPos() { return pos; }
+    public CompoundTag getData() { return data; }
+    public boolean isRemove() { return remove; }
 
     public static void encode(SyncBlockDentPacket msg, FriendlyByteBuf buf) {
         buf.writeBlockPos(msg.pos);
         buf.writeBoolean(msg.remove);
-        buf.writeNbt(msg.data);
+        buf.writeNbt(msg.data != null ? msg.data : new CompoundTag());
     }
 
     public static SyncBlockDentPacket decode(FriendlyByteBuf buf) {
-        return new SyncBlockDentPacket(buf.readBlockPos(), buf.readNbt(), buf.readBoolean());
+        BlockPos pos = buf.readBlockPos();
+        boolean remove = buf.readBoolean();
+        CompoundTag data = buf.readNbt();
+        return new SyncBlockDentPacket(pos, data != null ? data : new CompoundTag(), remove);
     }
 
     public static void handle(SyncBlockDentPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {

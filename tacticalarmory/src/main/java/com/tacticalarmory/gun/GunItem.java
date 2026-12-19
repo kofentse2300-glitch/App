@@ -46,7 +46,7 @@ public class GunItem extends Item implements GeoItem {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 2, state -> PlayState.CONTINUE)
+        controllers.add(new AnimationController<>(this, "main", 2, state -> state.setAndContinue(ANIM_IDLE))
                 .triggerableAnim("shoot", ANIM_SHOOT)
                 .triggerableAnim("reload", ANIM_RELOAD)
                 .triggerableAnim("inspect", ANIM_INSPECT)

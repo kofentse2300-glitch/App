@@ -181,15 +181,45 @@ public class ClientEvents {
                 (float) player.getDeltaMovement().y, strafe);
         ANIM.step(dt, aiming, sprinting, inspecting, yawVel, pitchVel, strafe);
 
-        // Smooth layered ADS, sway, breathing & recoil wrapping the GeckoLib animated 3D gun!
-        FirstPersonAnimController.Pose pose = ANIM.evaluate(elapsedSec, walkAmt, walkPhase, 0.0F, gun.spec.hasOptic);
+        // Hide 3D sniper model when looking cleanly through the circular telescopic scope lens!
+        if (gun.spec.usesScopeOverlay() && ANIM.adsProgress > 0.65F) {
+            event.setCanceled(true);
+            return;
+        }
+
+        // Exact per-gun calibrated hipfire, ADS optic center & scale measured from each .geo.json
+        float hipX, hipY, hipZ, adsX, adsY, adsZ, sc;
+        switch (gun.spec) {
+            case GLOCK19 -> {
+                sc = 0.85F;
+                hipX = 0.28F; hipY = -0.30F; hipZ = -0.62F;
+                adsX = 0.00F; adsY = -0.226F; adsZ = -0.52F;
+            }
+            case REMINGTON870 -> {
+                sc = 0.74F;
+                hipX = 0.35F; hipY = -0.32F; hipZ = -0.84F;
+                adsX = 0.00F; adsY = -0.171F; adsZ = -0.68F;
+            }
+            case M24 -> {
+                sc = 0.70F;
+                hipX = 0.38F; hipY = -0.36F; hipZ = -0.96F;
+                adsX = 0.00F; adsY = -0.257F; adsZ = -0.76F;
+            }
+            default -> { // M4A1
+                sc = 0.78F;
+                hipX = 0.34F; hipY = -0.34F; hipZ = -0.78F;
+                adsX = 0.00F; adsY = -0.241F; adsZ = -0.58F;
+            }
+        }
+
+        FirstPersonAnimController.Pose pose = ANIM.evaluateCalibrated(
+                elapsedSec, walkAmt, walkPhase, 0.0F, hipX, hipY, hipZ, adsX, adsY, adsZ);
         PoseStack ps = event.getPoseStack();
         ps.pushPose();
-        ps.translate(pose.tx - 0.14F, pose.ty + 0.08F, pose.tz - 0.12F);
+        ps.translate(pose.tx, pose.ty, pose.tz);
         ps.mulPose(Axis.YP.rotationDegrees(pose.ry));
         ps.mulPose(Axis.XP.rotationDegrees(pose.rx));
         ps.mulPose(Axis.ZP.rotationDegrees(pose.rz));
-        float sc = gun.spec.isPistol ? 1.05F : 1.15F;
         ps.scale(sc, sc, sc);
 
         // Delegate directly to GeckoLib's GeoGunRenderer for true keyframe arms/hands/mag/bolt animations!
