@@ -1,0 +1,17 @@
+{
+  "itemGroup.realballistics": "RealBallistics",
+  "item.realballistics.m4a1_rifle": "M4A1 Tactical Rifle",
+  "item.realballistics.m9_pistol": "M9A3 Tactical Pistol",
+  "item.realballistics.m870_shotgun": "M870 Tactical Shotgun",
+  "item.realballistics.rifle_ammo": "5.56mm Rifle Cartridge",
+  "item.realballistics.pistol_ammo": "9mm Pistol Cartridge",
+  "item.realballistics.shotgun_shell": "12-Gauge Buckshot Shell",
+  "key.categories.realballistics": "RealBallistics",
+  "key.realballistics.reload": "Reload Weapon",
+  "key.realballistics.shader_menu": "Shader Loader & Settings",
+  "key.realballistics.fire_mode": "Toggle Fire Mode",
+  "entity.realballistics.falling_structure": "Falling Structure",
+  "entity.realballistics.settled_debris": "Fallen Structure Debris",
+  "tooltip.realballistics.ammo": "Ammo: %s / %s",
+  "tooltip.realballistics.controls": "LMB: Fire | RMB: ADS | R: Reload | G: Mode"
+}

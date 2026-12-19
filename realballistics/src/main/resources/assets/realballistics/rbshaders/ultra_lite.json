@@ -1,0 +1,16 @@
+{
+  "id": "ultra_lite",
+  "name": "Ultra Lite (Zalith 60+ FPS)",
+  "description": "Single-pass ACES filmic tonemap, crisp sunlit balance & subtle vignette.",
+  "author": "RealBallistics",
+  "qualityLevel": 0,
+  "exposure": 1.06,
+  "contrast": 1.08,
+  "saturation": 1.12,
+  "bloomStrength": 0.0,
+  "fogStrength": 0.0,
+  "sunWarmth": 0.14,
+  "nightCool": 0.16,
+  "vignette": 0.18,
+  "sharpness": 0.15
+}

@@ -1,0 +1,16 @@
+{
+  "id": "cinematic",
+  "name": "Cinematic Realistic",
+  "description": "Rich golden-hour grading, enhanced bloom, adaptive sharpening & edge mood.",
+  "author": "RealBallistics",
+  "qualityLevel": 2,
+  "exposure": 1.14,
+  "contrast": 1.18,
+  "saturation": 1.24,
+  "bloomStrength": 0.36,
+  "fogStrength": 0.28,
+  "sunWarmth": 0.34,
+  "nightCool": 0.36,
+  "vignette": 0.32,
+  "sharpness": 0.3
+}

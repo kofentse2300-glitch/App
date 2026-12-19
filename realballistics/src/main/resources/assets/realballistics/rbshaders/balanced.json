@@ -1,0 +1,16 @@
+{
+  "id": "balanced",
+  "name": "Balanced Realism (Zalith Recommended)",
+  "description": "ACES tonemap + 4-tap highlight bloom + lightweight atmospheric warmth.",
+  "author": "RealBallistics",
+  "qualityLevel": 1,
+  "exposure": 1.1,
+  "contrast": 1.12,
+  "saturation": 1.18,
+  "bloomStrength": 0.22,
+  "fogStrength": 0.16,
+  "sunWarmth": 0.24,
+  "nightCool": 0.28,
+  "vignette": 0.24,
+  "sharpness": 0.22
+}
