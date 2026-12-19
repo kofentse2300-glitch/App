@@ -1,0 +1,260 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.magnet_mech",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 8,
+        "visible_bounds_height": 8,
+        "visible_bounds_offset": [
+          0,
+          2,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            16,
+            0
+          ]
+        },
+        {
+          "name": "torso_frame",
+          "parent": "root",
+          "pivot": [
+            0,
+            24,
+            4
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10,
+                16,
+                -6
+              ],
+              "size": [
+                20,
+                18,
+                12
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                21,
+                -7.2
+              ],
+              "size": [
+                8,
+                8,
+                2.5
+              ],
+              "uv": [
+                68,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -13,
+                30,
+                -5
+              ],
+              "size": [
+                26,
+                6,
+                10
+              ],
+              "uv": [
+                0,
+                34
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arm_gibson",
+          "parent": "root",
+          "pivot": [
+            14,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                11,
+                16,
+                -6
+              ],
+              "size": [
+                9,
+                14,
+                12
+              ],
+              "uv": [
+                0,
+                54
+              ]
+            },
+            {
+              "origin": [
+                12,
+                6,
+                -9
+              ],
+              "size": [
+                11,
+                12,
+                16
+              ],
+              "uv": [
+                44,
+                54
+              ]
+            },
+            {
+              "origin": [
+                10,
+                2,
+                -11
+              ],
+              "size": [
+                4,
+                8,
+                4
+              ],
+              "uv": [
+                0,
+                86
+              ]
+            },
+            {
+              "origin": [
+                15,
+                2,
+                -11
+              ],
+              "size": [
+                4,
+                8,
+                4
+              ],
+              "uv": [
+                0,
+                86
+              ]
+            },
+            {
+              "origin": [
+                20,
+                2,
+                -11
+              ],
+              "size": [
+                4,
+                8,
+                4
+              ],
+              "uv": [
+                0,
+                86
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arm_left",
+          "parent": "root",
+          "pivot": [
+            -14,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -20,
+                12,
+                -5
+              ],
+              "size": [
+                8,
+                16,
+                10
+              ],
+              "uv": [
+                74,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "coil_l",
+          "parent": "torso_frame",
+          "pivot": [
+            -12,
+            34,
+            6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -16,
+                30,
+                3
+              ],
+              "size": [
+                6,
+                14,
+                6
+              ],
+              "uv": [
+                98,
+                54
+              ]
+            }
+          ]
+        },
+        {
+          "name": "coil_r",
+          "parent": "torso_frame",
+          "pivot": [
+            12,
+            34,
+            6
+          ],
+          "cubes": [
+            {
+              "origin": [
+                10,
+                30,
+                3
+              ],
+              "size": [
+                6,
+                14,
+                6
+              ],
+              "uv": [
+                98,
+                54
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

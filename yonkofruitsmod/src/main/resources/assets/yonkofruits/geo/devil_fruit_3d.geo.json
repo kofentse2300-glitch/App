@@ -1,0 +1,177 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.devil_fruit_3d",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 8,
+        "visible_bounds_height": 8,
+        "visible_bounds_offset": [
+          0,
+          2,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            6,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                1,
+                -5
+              ],
+              "size": [
+                10,
+                10,
+                10
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                0,
+                -4
+              ],
+              "size": [
+                8,
+                12,
+                8
+              ],
+              "uv": [
+                0,
+                20
+              ],
+              "inflate": 0.15
+            },
+            {
+              "origin": [
+                -6,
+                2.5,
+                -4
+              ],
+              "size": [
+                12,
+                7,
+                8
+              ],
+              "uv": [
+                24,
+                24
+              ],
+              "inflate": 0.1
+            },
+            {
+              "origin": [
+                -4,
+                2.5,
+                -6
+              ],
+              "size": [
+                8,
+                7,
+                12
+              ],
+              "uv": [
+                20,
+                40
+              ],
+              "inflate": 0.1
+            }
+          ]
+        },
+        {
+          "name": "stem",
+          "parent": "root",
+          "pivot": [
+            0,
+            11.5,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                11.5,
+                -1
+              ],
+              "size": [
+                2,
+                4.5,
+                2
+              ],
+              "uv": [
+                44,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                15,
+                0
+              ],
+              "size": [
+                2,
+                2,
+                3.5
+              ],
+              "uv": [
+                44,
+                8
+              ],
+              "rotation": [
+                25,
+                0,
+                0
+              ],
+              "pivot": [
+                0,
+                15,
+                0
+              ]
+            },
+            {
+              "origin": [
+                0.8,
+                13.5,
+                -1.5
+              ],
+              "size": [
+                3.5,
+                1.2,
+                2.5
+              ],
+              "uv": [
+                44,
+                15
+              ],
+              "rotation": [
+                0,
+                0,
+                -28
+              ],
+              "pivot": [
+                1,
+                14,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

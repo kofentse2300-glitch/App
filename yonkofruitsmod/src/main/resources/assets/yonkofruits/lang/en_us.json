@@ -1,0 +1,19 @@
+{
+  "itemGroup.yonkofruits": "Yonko Devil Fruits",
+  "item.yonkofruits.gum_nika_fruit": "Hito Hito no Mi, Model: Nika (Gum-Gum)",
+  "item.yonkofruits.dragon_fruit": "Uo Uo no Mi, Model: Seiryu (Azure Dragon)",
+  "item.yonkofruits.magnet_fruit": "Jiki Jiki no Mi (Magnet Fruit)",
+  "item.yonkofruits.phoenix_fruit": "Tori Tori no Mi, Model: Phoenix",
+  "item.yonkofruits.sea_prism_shard": "Sea Prism Shard (Power Purge)",
+  "entity.yonkofruits.ability_vfx": "Devil Fruit Effect",
+  "entity.yonkofruits.transformation_avatar": "Devil Fruit Form",
+  "key.categories.yonkofruits": "Yonko Devil Fruits",
+  "key.yonkofruits.cycle_form": "Cycle Form / Transformation",
+  "key.yonkofruits.toggle_flight": "Toggle Flight",
+  "key.yonkofruits.ability_1": "Ability 1 (Z)",
+  "key.yonkofruits.ability_2": "Ability 2 (X)",
+  "key.yonkofruits.ability_3": "Ability 3 (C)",
+  "key.yonkofruits.ability_4": "Ability 4 (V)",
+  "key.yonkofruits.ability_5": "Ability 5 (G)",
+  "key.yonkofruits.ability_6": "Ultimate Ability 6 (B)"
+}

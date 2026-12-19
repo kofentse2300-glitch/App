@@ -1,0 +1,158 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.shockwave_ring",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 8,
+        "visible_bounds_height": 8,
+        "visible_bounds_offset": [
+          0,
+          2,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            2,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -12,
+                0,
+                -12
+              ],
+              "size": [
+                24,
+                2.5,
+                3
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -12,
+                0,
+                9
+              ],
+              "size": [
+                24,
+                2.5,
+                3
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -12,
+                0,
+                -12
+              ],
+              "size": [
+                3,
+                2.5,
+                24
+              ],
+              "uv": [
+                0,
+                10
+              ]
+            },
+            {
+              "origin": [
+                9,
+                0,
+                -12
+              ],
+              "size": [
+                3,
+                2.5,
+                24
+              ],
+              "uv": [
+                0,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "outer",
+          "parent": "root",
+          "pivot": [
+            0,
+            2,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -16,
+                0.5,
+                -16
+              ],
+              "size": [
+                32,
+                1.5,
+                2.5
+              ],
+              "uv": [
+                0,
+                20
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "pivot": [
+                0,
+                1,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -16,
+                0.5,
+                13.5
+              ],
+              "size": [
+                32,
+                1.5,
+                2.5
+              ],
+              "uv": [
+                0,
+                20
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "pivot": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
