@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "QCQ",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "valentinemod:crimson_petal"
+    },
+    "Q": {
+      "item": "minecraft:sugar"
+    },
+    "C": {
+      "item": "minecraft:cocoa_beans"
+    }
+  },
+  "result": {
+    "item": "valentinemod:heart_chocolate_box",
+    "count": 1
+  }
+}

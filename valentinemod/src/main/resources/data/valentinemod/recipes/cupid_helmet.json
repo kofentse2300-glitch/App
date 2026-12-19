@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QGQ",
+    "F F"
+  ],
+  "key": {
+    "Q": {
+      "item": "valentinemod:rose_quartz"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "valentinemod:cupid_feather"
+    }
+  },
+  "result": {
+    "item": "valentinemod:cupid_helmet",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.valentinemod.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "valentinemod.refmap.json",
+  "mixins": [
+    "OverworldBiomeBuilderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

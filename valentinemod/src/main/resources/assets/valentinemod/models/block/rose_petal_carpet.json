@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/carpet",
+  "render_type": "cutout",
+  "textures": {
+    "wool": "valentinemod:block/rose_petal_carpet"
+  }
+}

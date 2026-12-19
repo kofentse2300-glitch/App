@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "valentinemod:block/blushing_grass_top",
+    "bottom": "valentinemod:block/blushing_dirt",
+    "side": "valentinemod:block/blushing_grass_side"
+  }
+}

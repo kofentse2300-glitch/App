@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QQQ",
+    "QQQ",
+    "QQQ"
+  ],
+  "key": {
+    "Q": {
+      "item": "valentinemod:rose_quartz"
+    }
+  },
+  "result": {
+    "item": "valentinemod:rose_quartz_block",
+    "count": 1
+  }
+}

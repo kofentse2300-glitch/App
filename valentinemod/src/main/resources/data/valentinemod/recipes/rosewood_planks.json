@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "valentinemod:rosewood_log"
+    }
+  ],
+  "result": {
+    "item": "valentinemod:rosewood_planks",
+    "count": 4
+  }
+}

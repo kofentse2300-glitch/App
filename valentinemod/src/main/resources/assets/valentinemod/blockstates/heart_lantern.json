@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "valentinemod:block/heart_lantern"
+    },
+    "hanging=true": {
+      "model": "valentinemod:block/heart_lantern_hanging"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "GQG",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "Q": {
+      "item": "valentinemod:rose_quartz"
+    }
+  },
+  "result": {
+    "item": "valentinemod:valentine_key",
+    "count": 1
+  }
+}

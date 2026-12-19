@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "valentinemod:block/rose_pillar",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "valentinemod:block/rose_pillar"
+    },
+    "axis=z": {
+      "model": "valentinemod:block/rose_pillar",
+      "x": 90
+    }
+  }
+}

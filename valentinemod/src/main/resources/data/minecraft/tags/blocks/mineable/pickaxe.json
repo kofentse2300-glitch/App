@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "valentinemod:rose_quartz_block",
+    "valentinemod:rose_quartz_ore",
+    "valentinemod:rose_quartz_cluster",
+    "valentinemod:heart_lantern",
+    "valentinemod:rose_pillar"
+  ]
+}

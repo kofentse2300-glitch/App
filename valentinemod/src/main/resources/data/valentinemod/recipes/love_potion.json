@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P",
+    "Q",
+    "B"
+  ],
+  "key": {
+    "P": {
+      "item": "valentinemod:crimson_petal"
+    },
+    "Q": {
+      "item": "valentinemod:rose_quartz"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "result": {
+    "item": "valentinemod:love_potion",
+    "count": 1
+  }
+}
