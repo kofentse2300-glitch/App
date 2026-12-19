@@ -1,54 +1,13 @@
-[12:22:09] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.3.0_mapped_official_1.20.1/forge-1.20.1-47.3.0_mapped_official_1.20.1.jar
-Creating SRG -> MCP TSRG
-/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/ClientSetup.java:23: error: duplicate class: com.tacticalarmory.client.ClientSetup
-public final class ClientSetup {
-             ^
-/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/render/DentOverlayRenderer.java:21: error: duplicate class: com.tacticalarmory.client.render.DentOverlayRenderer
-public final class DentOverlayRenderer {
-             ^
-/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/render/CollapsedStructureRenderer.java:17: error: duplicate class: com.tacticalarmory.client.render.CollapsedStructureRenderer
-public class CollapsedStructureRenderer extends EntityRenderer<CollapsedStructureEntity> {
-       ^
-/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/shader/TacticalShaderLoader.java:29: error: duplicate class: com.tacticalarmory.client.shader.TacticalShaderLoader
-public final class TacticalShaderLoader {
-             ^
-/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/shader/ShaderSettingsScreen.java:12: error: duplicate class: com.tacticalarmory.client.shader.ShaderSettingsScreen
-public class ShaderSettingsScreen extends Screen {
-       ^
-/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/client/ClientEvents.java:35: error: duplicate class: com.tacticalarmory.client.ClientEvents
-public class ClientEvents {
-       ^
-/home/runner/work/App/App/tacticalarmory/src/main/java/java/com/tacticalarmory/mixin/HumanoidModelMixin.java:13: error: duplicate class: com.tacticalarmory.mixin.HumanoidModelMixin
-public abstract class HumanoidModelMixin<T extends LivingEntity> {
-                ^
-/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:4: error: cannot find symbol
-import com.tacticalarmory.client.anim.FirstPersonBodyRenderer;
-                                     ^
-  symbol:   class FirstPersonBodyRenderer
-  location: package com.tacticalarmory.client.anim
-/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:7: error: cannot find symbol
-import com.tacticalarmory.client.render.GunItemRenderer;
-                                       ^
-  symbol:   class GunItemRenderer
-  location: package com.tacticalarmory.client.render
+Note: Writing refmap to /home/runner/work/App/App/tacticalarmory/build/tmp/compileJava/compileJava-refmap.json
+Note: Writing searge composite mappings to /home/runner/work/App/App/tacticalarmory/build/tmp/compileJava/compileJava-mappings.tsrg
 /home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/injury/RagdollCorpseEntity.java:127: error: cannot find symbol
                 le.setNoAi(true);
                   ^
   symbol:   method setNoAi(boolean)
   location: variable le of type LivingEntity
-/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:174: error: cannot find symbol
-        GunItemRenderer.getInstance().renderFirstPerson(gun.spec, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), pose);
-        ^
-  symbol:   variable GunItemRenderer
-  location: class ClientEvents
-/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/client/ClientEvents.java:189: error: cannot find symbol
-            FirstPersonBodyRenderer.renderOwnBody(event.getPoseStack(), buf, event.getPartialTick(), light);
-            ^
-  symbol:   variable FirstPersonBodyRenderer
-  location: class ClientEvents
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-12 errors
+1 error
 
 > Task :compileJava FAILED
 
@@ -102,5 +61,5 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 --
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 1m 27s
+BUILD FAILED in 1m 29s
 4 actionable tasks: 4 executed
