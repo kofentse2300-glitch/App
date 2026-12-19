@@ -1,0 +1,20 @@
+{
+  "itemGroup.mythicfruits": "Mythic Fruits: Four Emperors",
+  "item.mythicfruits.gum_gum_fruit": "Hito Hito no Mi, Model: Nika (Gum-Gum)",
+  "item.mythicfruits.dragon_fruit": "Uo Uo no Mi, Model: Seiryu (Azure Dragon)",
+  "item.mythicfruits.magnet_fruit": "Jiki Jiki no Mi (Magnet)",
+  "item.mythicfruits.phoenix_fruit": "Tori Tori no Mi, Model: Phoenix",
+  "item.mythicfruits.nika_hagoromo": "Nika Cloud Hagoromo",
+  "item.mythicfruits.dragon_crown": "Seiryu Horn & Flame Crown",
+  "item.mythicfruits.magnet_rig": "Punk Rotten Magnet Rig",
+  "item.mythicfruits.phoenix_wings": "Mythical Phoenix Wings",
+  "key.categories.mythicfruits": "Mythic Fruits",
+  "key.mythicfruits.ability_1": "Ability 1 (Z)",
+  "key.mythicfruits.ability_2": "Ability 2 (X)",
+  "key.mythicfruits.ability_3": "Ability 3 (C)",
+  "key.mythicfruits.ability_4": "Ability 4 / Ultimate (V)",
+  "key.mythicfruits.ability_5": "Ability 5 / Special (R)",
+  "key.mythicfruits.form_next": "Transform / Next Form (G)",
+  "key.mythicfruits.form_prev": "Revert / Previous Form (H)",
+  "key.mythicfruits.aura_toggle": "Toggle Aura Stance (B)"
+}

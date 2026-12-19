@@ -1,0 +1,53 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "dragon_dash": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": [
+              65,
+              0,
+              0
+            ],
+            "0.5": [
+              65,
+              0,
+              0
+            ]
+          }
+        },
+        "rightArm": {
+          "rotation": {
+            "0.0": [
+              40,
+              0,
+              28
+            ],
+            "0.5": [
+              40,
+              0,
+              28
+            ]
+          }
+        },
+        "leftArm": {
+          "rotation": {
+            "0.0": [
+              40,
+              0,
+              -28
+            ],
+            "0.5": [
+              40,
+              0,
+              -28
+            ]
+          }
+        }
+      }
+    }
+  }
+}

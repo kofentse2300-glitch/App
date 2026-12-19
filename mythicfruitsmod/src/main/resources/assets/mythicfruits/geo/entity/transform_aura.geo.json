@@ -1,0 +1,170 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.transform_aura",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 6,
+        "visible_bounds_height": 6,
+        "visible_bounds_offset": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            16,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -14,
+                2,
+                -14
+              ],
+              "size": [
+                28,
+                3,
+                3
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -14,
+                2,
+                11
+              ],
+              "size": [
+                28,
+                3,
+                3
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -14,
+                2,
+                -11
+              ],
+              "size": [
+                3,
+                3,
+                22
+              ],
+              "uv": [
+                0,
+                12
+              ]
+            },
+            {
+              "origin": [
+                11,
+                2,
+                -11
+              ],
+              "size": [
+                3,
+                3,
+                22
+              ],
+              "uv": [
+                0,
+                12
+              ]
+            }
+          ]
+        },
+        {
+          "name": "upper_ring",
+          "parent": "root",
+          "pivot": [
+            0,
+            26,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -11,
+                22,
+                -11
+              ],
+              "size": [
+                22,
+                2.5,
+                2.5
+              ],
+              "uv": [
+                0,
+                24
+              ]
+            },
+            {
+              "origin": [
+                -11,
+                22,
+                8.5
+              ],
+              "size": [
+                22,
+                2.5,
+                2.5
+              ],
+              "uv": [
+                0,
+                24
+              ]
+            },
+            {
+              "origin": [
+                -11,
+                22,
+                -8.5
+              ],
+              "size": [
+                2.5,
+                2.5,
+                17
+              ],
+              "uv": [
+                0,
+                36
+              ]
+            },
+            {
+              "origin": [
+                8.5,
+                22,
+                -8.5
+              ],
+              "size": [
+                2.5,
+                2.5,
+                17
+              ],
+              "uv": [
+                0,
+                36
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
