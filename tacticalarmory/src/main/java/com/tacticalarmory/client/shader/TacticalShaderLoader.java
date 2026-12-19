@@ -58,7 +58,7 @@ public final class TacticalShaderLoader {
     private static String lastStatus = "Idle";
     private static final int[] VIEWPORT_BUF = new int[4];
 
-    private static final Pattern VERSION_LINE = Pattern.compile("(?m)^\s*#version\s+\d+[^\n]*$");
+    private static final Pattern VERSION_LINE = Pattern.compile("(?m)^\\s*#version\\s+\\d+[^\\n]*$");
 
     public static void initializeAndScan() {
         PACKS.clear();
@@ -105,7 +105,6 @@ public final class TacticalShaderLoader {
         if ("off".equals(chosen.id)) {
             lastStatus = "Off";
         } else if (chosen.vertexSource != null && chosen.fragmentSource != null) {
-            // Defer actual GL compilation to the render thread inside applyPostPass if needed
             lastStatus = "Ready (compiling on first frame)";
         } else {
             lastStatus = "Missing shader source";
@@ -138,21 +137,17 @@ public final class TacticalShaderLoader {
     private static String upgradeVertexTo150(String src) {
         if (src.contains("#version 150")) return src;
         String s = VERSION_LINE.matcher(src).replaceFirst("#version 150");
-        if (!s.startsWith("#version")) s = "#version 150
-" + s;
-        s = s.replaceAll("\battribute\s+", "in ");
-        s = s.replaceAll("\bvarying\s+", "out ");
+        if (!s.startsWith("#version")) s = "#version 150\n" + s;
+        s = s.replaceAll("\\battribute\\s+", "in ");
+        s = s.replaceAll("\\bvarying\\s+", "out ");
         return s;
     }
 
     private static String upgradeFragmentTo150(String src) {
         if (src.contains("#version 150")) return src;
-        String s = VERSION_LINE.matcher(src).replaceFirst("#version 150
-out vec4 taFragColor;");
-        if (!s.startsWith("#version")) s = "#version 150
-out vec4 taFragColor;
-" + s;
-        s = s.replaceAll("\bvarying\s+", "in ");
+        String s = VERSION_LINE.matcher(src).replaceFirst("#version 150\nout vec4 taFragColor;");
+        if (!s.startsWith("#version")) s = "#version 150\nout vec4 taFragColor;\n" + s;
+        s = s.replaceAll("\\bvarying\\s+", "in ");
         s = s.replace("texture2D(", "texture(");
         s = s.replace("gl_FragColor", "taFragColor");
         return s;
@@ -261,7 +256,6 @@ out vec4 taFragColor;
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
         }
 
-        // Location 0 = aPos (vec2), Location 1 = aTexCoord (vec2)
         GL20.glEnableVertexAttribArray(0);
         GL20.glVertexAttribPointer(0, 2, GL11.GL_FLOAT, false, 16, 0L);
         GL20.glEnableVertexAttribArray(1);
@@ -321,8 +315,7 @@ out vec4 taFragColor;
             try (BufferedReader br = new BufferedReader(new InputStreamReader(res.get().open(), StandardCharsets.UTF_8))) {
                 StringBuilder sb = new StringBuilder();
                 String line;
-                while ((line = br.readLine()) != null) sb.append(line).append('
-');
+                while ((line = br.readLine()) != null) sb.append(line).append('\n');
                 return sb.toString();
             }
         } catch (IOException e) {
@@ -348,7 +341,6 @@ out vec4 taFragColor;
         float rainLevel = mc.level.getRainLevel(1.0F);
         float underwater = mc.player.isUnderWater() ? 1.0F : 0.0F;
 
-        // Save ALL GL state modified by this pass so MC, Iris, Sodium, MobileGlues & GL4ES stay pristine
         int prevFbo = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
         int prevProg = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
         int prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
@@ -362,7 +354,6 @@ out vec4 taFragColor;
         boolean wasScissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
 
         try {
-            // Drain any unrelated prior GL errors so first-draw check only checks OUR pass
             if (!checkedFirstDraw) {
                 for (int i = 0; i < 8 && GL11.glGetError() != GL11.GL_NO_ERROR; i++) { /* drain */ }
             }
@@ -397,7 +388,6 @@ out vec4 taFragColor;
 
             GL30.glBindVertexArray(quadVao);
             if (attribPos != 0 || attribUv != 1) {
-                // Safety for drivers that ignored glBindAttribLocation
                 GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
                 if (attribPos >= 0) {
                     GL20.glEnableVertexAttribArray(attribPos);
