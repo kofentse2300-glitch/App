@@ -1,65 +1,47 @@
-Note: Writing refmap to /home/runner/work/App/App/tacticalarmory/build/tmp/compileJava/compileJava-refmap.json
-Note: Writing searge composite mappings to /home/runner/work/App/App/tacticalarmory/build/tmp/compileJava/compileJava-mappings.tsrg
-/home/runner/work/App/App/tacticalarmory/src/main/java/com/tacticalarmory/injury/RagdollCorpseEntity.java:127: error: cannot find symbol
-                le.setNoAi(true);
-                  ^
-  symbol:   method setNoAi(boolean)
-  location: variable le of type LivingEntity
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-1 error
+> Task :reobfJarJar SKIPPED
+> Task :assemble
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
 
-> Task :compileJava FAILED
+> Task :test
 
-FAILURE: Build failed with an exception.
+BodyCamControllerTest > landingDipScalesWithFallHeight() PASSED
 
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler error output for details.
+BodyCamControllerTest > recoilKicksAndRecovers() PASSED
 
-* Try:
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
+BodyCamControllerTest > strafeBanksCameraSmoothly() PASSED
 
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':compileJava'.
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:149)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:282)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:147)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:135)
-	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
-	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:199)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
---
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-	at org.gradle.internal.concurrent.ManagedExecutorImpl$1.run(ManagedExecutorImpl.java:49)
-Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler error output for details.
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:57)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:39)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
-	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
-	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:51)
---
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:199)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
---
-* Get more help at https://help.gradle.org
+DentMathTest > unbreakableBlockTakesZeroDent() PASSED
 
-BUILD FAILED in 1m 29s
-4 actionable tasks: 4 executed
+DentMathTest > craterScaleGrowsWithDamage() PASSED
+
+DentMathTest > collapseTriggersExactlyAtFortyPercentRemaining() PASSED
+
+FirstPersonAnimControllerTest > reloadDropsMagazineAndCyclesBolt() PASSED
+
+FirstPersonAnimControllerTest > recoilAndAdsRespondSmoothly() PASSED
+
+GunBallisticsTest > applySpreadReturnsUnitVector() PASSED
+
+GunBallisticsTest > damageFallsOffWithDistance() PASSED
+
+GunBallisticsTest > adsTightensSpreadAndCrouchingReducesIt() PASSED
+
+HitZoneCalculatorTest > classifiesCrawlingTargetHorizontally() PASSED
+
+HitZoneCalculatorTest > classifiesHeadChestArmsAndLegs() PASSED
+
+MobInjuryStateTest > armShotDropsBowAndBothArmsDisableMelee() PASSED
+
+MobInjuryStateTest > legsProgressFromLimpingToCrawling() PASSED
+
+MobInjuryStateTest > chestShotTriggersBleedOutAndLocksMovement() PASSED
+
+StructuralCollapseScannerTest > collectsWholeColumnAndConnectedOverhangAboveAnchor() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 1m 49s
+13 actionable tasks: 13 executed
