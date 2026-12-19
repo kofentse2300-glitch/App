@@ -71,7 +71,7 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
             } else {
                 // Rotate around body mid-torso height and settle FLUSH onto the floor when lying at ±90°!
                 float halfH = Math.max(0.25F, puppet.getBbHeight() * 0.48F);
-                float flatFactor = Math.abs(Math.sin(Math.toRadians(pitch)));
+                float flatFactor = (float) Math.abs(Math.sin(Math.toRadians(pitch)));
                 ps.translate(0.0D, Mth.lerp(flatFactor, 0.04F, 0.19F), 0.0D);
                 ps.mulPose(Axis.YP.rotationDegrees(180.0F - corpse.getCorpseYaw()));
                 ps.translate(0.0D, halfH * (1.0F - flatFactor), 0.0D);
