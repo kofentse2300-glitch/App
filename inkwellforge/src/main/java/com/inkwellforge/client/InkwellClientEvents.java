@@ -1,22 +1,30 @@
 package com.inkwellforge.client;
 
 import com.inkwellforge.InkwellForgeMod;
+import com.inkwellforge.block.ArenaExitSignBlock;
+import com.inkwellforge.block.BossSignBlock;
 import com.inkwellforge.client.hud.InkwellClientState;
 import com.inkwellforge.client.hud.InkwellStageOverlay;
+import com.inkwellforge.client.render.ArenaBackdropRenderer;
 import com.inkwellforge.client.render.CupBossGeoRenderer;
 import com.inkwellforge.client.render.SimpleInkProjectileRenderer;
-import com.inkwellforge.core.ParallaxMath;
 import com.inkwellforge.network.C2SActionPacket;
 import com.inkwellforge.network.InkwellNetwork;
 import com.inkwellforge.registry.InkwellEntities;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -63,6 +71,10 @@ public final class InkwellClientEvents {
 
     @Mod.EventBusSubscriber(modid = InkwellForgeMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
     public static class ForgeBus {
+        private static boolean prevJumpDown = false;
+        private static int airJumpsUsed = 0;
+        private static boolean lastFacingRight = true;
+
         @SubscribeEvent
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
@@ -71,8 +83,46 @@ public final class InkwellClientEvents {
 
             if (mc.player == null) {
                 InkwellPlayerAnimator.clearCache();
+                prevJumpDown = false;
+                airJumpsUsed = 0;
                 return;
             }
+
+            // LOCK SIDE-VIEW CAMERA: force THIRD_PERSON_BACK & block F5 toggle while inside arena!
+            if (InkwellClientState.inArena) {
+                if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                }
+                while (mc.options.keyTogglePerspective.consumeClick()) {
+                    // Consumed! Cannot exit side view until leaving the boss arena.
+                }
+                // Keep player body facing cleanly left (+90) or right (-90) on the 2D stage rail!
+                float targetYaw = InkwellClientState.facingRight ? -90.0f : 90.0f;
+                mc.player.setYRot(targetYaw);
+                mc.player.yRotO = targetYaw;
+                mc.player.yBodyRot = targetYaw;
+                mc.player.yBodyRotO = targetYaw;
+                mc.player.yHeadRot = targetYaw;
+                mc.player.yHeadRotO = targetYaw;
+                mc.player.setXRot(0.0f);
+            }
+
+            // Double-Tap Space -> Double Jump + 360° Front Flip + Pink Parry!
+            boolean jumpDown = mc.options.keyJump.isDown();
+            if (mc.player.onGround()) {
+                airJumpsUsed = 0;
+            } else if (jumpDown && !prevJumpDown && mc.screen == null) {
+                if (airJumpsUsed < 1) {
+                    airJumpsUsed++;
+                    InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.DOUBLE_JUMP_PARRY));
+                    InkwellPlayerAnimator.playAction(mc.player, "cup_frontflip_parry", 2);
+                } else {
+                    // Extra mid-air parry slap on rapid taps!
+                    InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.PARRY));
+                    InkwellPlayerAnimator.playAction(mc.player, "cup_frontflip_parry", 2);
+                }
+            }
+            prevJumpDown = jumpDown;
 
             // Keybind dispatch
             while (InkwellKeybinds.PARRY.consumeClick()) {
@@ -91,8 +141,68 @@ public final class InkwellClientEvents {
                 InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.CYCLE_WEAPON));
             }
 
-            // Fluid PlayerAnimator 1.0.1+ locomotion updates
             updateLocomotion(mc.player);
+        }
+
+        @SubscribeEvent
+        public static void onMovementInput(MovementInputUpdateEvent event) {
+            if (!InkwellClientState.inArena) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null) return;
+
+            // Read pure A/D keys directly so side-scrolling is razor sharp regardless of camera!
+            float moveX = 0.0f;
+            if (mc.options.keyRight.isDown()) moveX += 1.0f;
+            if (mc.options.keyLeft.isDown()) moveX -= 1.0f;
+
+            // Drive horizontal velocity directly along X rail and lock Z impulse to zero!
+            event.getInput().forwardImpulse = 0.0f;
+            event.getInput().leftImpulse = 0.0f;
+
+            if (moveX != 0.0f) {
+                boolean wantRight = moveX > 0.0f;
+                if (wantRight != lastFacingRight) {
+                    lastFacingRight = wantRight;
+                    InkwellClientState.facingRight = wantRight;
+                    InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(
+                            wantRight ? C2SActionPacket.Action.FACE_RIGHT : C2SActionPacket.Action.FACE_LEFT));
+                }
+                Vec3 cur = mc.player.getDeltaMovement();
+                double speed = mc.player.onGround() ? 0.34 : 0.30;
+                mc.player.setDeltaMovement(moveX * speed, cur.y, 0.0);
+            } else {
+                Vec3 cur = mc.player.getDeltaMovement();
+                mc.player.setDeltaMovement(cur.x * 0.62, cur.y, 0.0);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onRightClick(InputEvent.InteractionKeyMappingTriggered event) {
+            if (!event.isUseItem()) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.level == null) return;
+
+            // Allow clicking Boss Contract Signs and Arena Exit Sign normally!
+            HitResult hr = mc.hitResult;
+            if (hr instanceof BlockHitResult bhr) {
+                Block b = mc.level.getBlockState(bhr.getBlockPos()).getBlock();
+                if (b instanceof BossSignBlock || b instanceof ArenaExitSignBlock) {
+                    return;
+                }
+            }
+
+            // Right-click toggles built-in hand-fired ability shooter ON / OFF!
+            boolean aimingAir = hr == null || hr.getType() != HitResult.Type.BLOCK;
+            if (InkwellClientState.inArena || (mc.player.getMainHandItem().isEmpty() && aimingAir)) {
+                InkwellNetwork.CHANNEL.sendToServer(new C2SActionPacket(C2SActionPacket.Action.TOGGLE_FIRE));
+                event.setCanceled(true);
+                event.setSwingHand(false);
+            }
+        }
+
+        @SubscribeEvent
+        public static void onRenderStage(RenderLevelStageEvent event) {
+            ArenaBackdropRenderer.render(event);
         }
 
         private static void updateLocomotion(AbstractClientPlayer p) {
@@ -112,17 +222,6 @@ public final class InkwellClientEvents {
                 anim = "cup_idle";
             }
             InkwellPlayerAnimator.updateLocomotion(p, anim);
-        }
-
-        @SubscribeEvent
-        public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
-            // Subtle comic shake on parry / phase transition / EX blast
-            if (InkwellClientState.shakeTicks > 0) {
-                float mag = ParallaxMath.computeShakeAmount(InkwellClientState.shakeTicks, 14, 2.8f);
-                event.setPitch(event.getPitch() + (float) Math.sin(InkwellClientState.stageTime * 60.0f) * mag);
-                event.setYaw(event.getYaw() + (float) Math.cos(InkwellClientState.stageTime * 53.0f) * mag);
-                event.setRoll((float) Math.sin(InkwellClientState.stageTime * 48.0f) * mag * 0.4f);
-            }
         }
     }
 

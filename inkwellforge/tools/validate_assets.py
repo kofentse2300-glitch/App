@@ -46,7 +46,7 @@ check_json(os.path.join(ASSETS, "animations", "cup_weapon.animation.json"))
 for clip in (
     "cup_idle", "cup_run", "cup_jump", "cup_fall", "cup_duck",
     "cup_shoot_peashooter", "cup_shoot_spread", "cup_shoot_chaser", "cup_shoot_lobber",
-    "cup_dash", "cup_parry", "cup_ex_blast", "cup_super_beam",
+    "cup_dash", "cup_parry", "cup_frontflip_parry", "cup_ex_blast", "cup_super_beam",
     "cup_super_aura", "cup_super_phantom", "cup_hurt", "cup_victory"
 ):
     check_json(os.path.join(ASSETS, "player_animation", f"{clip}.json"))
@@ -54,6 +54,13 @@ for clip in (
 for p in ("stage_far.png", "stage_mid.png", "stage_curtain.png"):
     check_png(os.path.join(ASSETS, "textures", "parallax", p))
 
+for b in (
+    "white.png",
+    "baron_root_far.png", "baron_root_mid.png",
+    "brass_automaton_far.png", "brass_automaton_mid.png",
+    "king_roller_far.png", "king_roller_mid.png"):
+    check_png(os.path.join(ASSETS, "textures", "backdrop", b))
+check_json(os.path.join(RES, "inkwellforge.mixins.json"))
 check_png(os.path.join(RES, "inkwellforge_logo.png"))
 check_json(os.path.join(ASSETS, "lang", "en_us.json"))
 check_json(os.path.join(DATA, "dimension", "inkwell_arena.json"))

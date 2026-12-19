@@ -58,6 +58,8 @@ public final class ArenaManager {
         public SuperArtType superArt = SuperArtType.ENERGY_BEAM;
         public WeaponType weapon = WeaponType.PEASHOOTER;
         public boolean inArena = false;
+        public boolean autoFire = false;
+        public boolean facingRight = true;
         public BossType activeBoss = null;
         public UUID bossEntityUuid = null;
         public ResourceKey<Level> returnDim = Level.OVERWORLD;
@@ -65,6 +67,7 @@ public final class ArenaManager {
         public int invulnTicks = 0;
         public int dashCooldown = 0;
         public int shotCooldown = 0;
+        public int doubleJumpCooldown = 0;
         public int syncTicks = 0;
         public int arenaTimerTicks = 0;
         public double stageZ = STAGE_Z + 0.5;
@@ -87,6 +90,22 @@ public final class ArenaManager {
         return st != null && st.invulnTicks > 0;
     }
 
+    public static void setFacing(ServerPlayer player, boolean right) {
+        PlayerState st = getOrCreate(player.getUUID());
+        st.facingRight = right;
+    }
+
+    public static boolean toggleAutoFire(ServerPlayer player) {
+        PlayerState st = getOrCreate(player.getUUID());
+        st.autoFire = !st.autoFire;
+        sendPopup(player, st.autoFire ? "AUTO-FIRE: ON" : "AUTO-FIRE: OFF",
+                st.autoFire ? st.weapon.getColorHex() : 0xB8C7D6, 18);
+        player.level().playSound(null, player.blockPosition(),
+                SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.55f, st.autoFire ? 1.45f : 0.9f);
+        syncState(player, st, findActiveBoss(player, st));
+        return st.autoFire;
+    }
+
     public static boolean enterBossArena(ServerPlayer player, BossType bossType, BlockPos originSignPos) {
         MinecraftServer server = player.getServer();
         if (server == null) return false;
@@ -102,7 +121,6 @@ public final class ArenaManager {
         int centerX = bossType.getArenaOffsetX();
         buildArenaStage(arena, centerX, STAGE_Y, STAGE_Z);
 
-        // Remove any previous boss in that arena slot
         AABB clearBox = new AABB(centerX - 30, STAGE_Y - 6, STAGE_Z - 12, centerX + 30, STAGE_Y + 24, STAGE_Z + 12);
         for (AbstractCupBossEntity old : arena.getEntitiesOfClass(AbstractCupBossEntity.class, clearBox)) {
             old.discard();
@@ -111,14 +129,13 @@ public final class ArenaManager {
             oldP.discard();
         }
 
-        // Spawn fresh boss on right side of stage
         AbstractCupBossEntity boss = switch (bossType) {
             case BARON_ROOT -> InkwellEntities.BARON_ROOT.get().create(arena);
             case BRASS_AUTOMATON -> InkwellEntities.BRASS_AUTOMATON.get().create(arena);
             case KING_ROLLER -> InkwellEntities.KING_ROLLER.get().create(arena);
         };
         if (boss == null) return false;
-        double bx = centerX + 9.0;
+        double bx = centerX + 8.5;
         double by = STAGE_Y + 1.5;
         double bz = STAGE_Z + 0.5;
         boss.setPos(bx, by, bz);
@@ -133,8 +150,9 @@ public final class ArenaManager {
         st.stageMaxX = centerX + STAGE_HALF_WIDTH - 1.5;
         st.arenaTimerTicks = 0;
         st.invulnTicks = 30;
+        st.facingRight = true;
+        st.autoFire = false;
 
-        // Teleport player to left side of the 2D stage facing RIGHT (+X -> yaw -90)
         player.teleportTo(arena, centerX - 9.5, STAGE_Y + 1.0, STAGE_Z + 0.5, -90.0f, 0.0f);
         player.setDeltaMovement(Vec3.ZERO);
         player.setHealth(player.getMaxHealth());
@@ -157,8 +175,7 @@ public final class ArenaManager {
                 arena.setBlockAndUpdate(new BlockPos(cx + dx, y, z + dz),
                         (dx == -STAGE_HALF_WIDTH || dx == STAGE_HALF_WIDTH || dz == -2 || dz == 2) ? trim : floor);
             }
-            // Clear stage airspace
-            for (int dy = 1; dy <= 14; dy++) {
+            for (int dy = 1; dy <= 16; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     BlockPos p = new BlockPos(cx + dx, y + dy, z + dz);
                     if (!arena.getBlockState(p).isAir()) {
@@ -166,6 +183,12 @@ public final class ArenaManager {
                     }
                 }
             }
+        }
+
+        // Raised theatrical footlight pillars on left & right wings
+        for (int dy = 1; dy <= 10; dy++) {
+            arena.setBlockAndUpdate(new BlockPos(cx - STAGE_HALF_WIDTH, y + dy, z - 2), trim);
+            arena.setBlockAndUpdate(new BlockPos(cx + STAGE_HALF_WIDTH, y + dy, z - 2), trim);
         }
 
         // Three iconic elevated Cuphead jump platforms
@@ -179,7 +202,6 @@ public final class ArenaManager {
             arena.setBlockAndUpdate(new BlockPos(cx + dx, y + 3, z), plat);
         }
 
-        // Place Arena Exit Sign on the far left edge
         arena.setBlockAndUpdate(new BlockPos(cx - STAGE_HALF_WIDTH + 1, y + 1, z - 1),
                 InkwellBlocks.ARENA_EXIT_SIGN.get().defaultBlockState());
     }
@@ -190,6 +212,7 @@ public final class ArenaManager {
         if (st == null || server == null) return;
 
         st.inArena = false;
+        st.autoFire = false;
         st.activeBoss = null;
         st.bossEntityUuid = null;
         st.invulnTicks = 25;
@@ -209,11 +232,12 @@ public final class ArenaManager {
             sl.addFreshEntity(drop);
             sl.playSound(null, boss.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                     SoundSource.HOSTILE, 1.0f, 1.0f);
-            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, boss.getX(), boss.getY() + 2.0, boss.getZ(), 2, 0.5, 0.5, 0.5, 0);
+            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, boss.getX(), boss.getY() + 2.0, boss.getZ(), 3, 0.7, 0.7, 0.5, 0);
             for (ServerPlayer sp : sl.players()) {
                 PlayerState st = STATES.get(sp.getUUID());
                 if (st != null && boss.getUUID().equals(st.bossEntityUuid)) {
                     st.bossEntityUuid = null;
+                    st.autoFire = false;
                     sendPopup(sp, "KNOCKOUT!", 0xFFD452, 54);
                     sendPlayerAnim(sp, "cup_victory", 4);
                     sp.displayClientMessage(Component.literal("KNOCKOUT! Grab your Soul Contract or right-click the Exit Sign!")
@@ -232,22 +256,27 @@ public final class ArenaManager {
         if (st.invulnTicks > 0) st.invulnTicks--;
         if (st.dashCooldown > 0) st.dashCooldown--;
         if (st.shotCooldown > 0) st.shotCooldown--;
+        if (st.doubleJumpCooldown > 0) st.doubleJumpCooldown--;
+
+        // Built-in toggleable hand-fired ability shooter!
+        if (st.autoFire && st.shotCooldown <= 0) {
+            fireWeapon(player, st.weapon, false);
+        }
 
         if (st.inArena) {
             st.arenaTimerTicks++;
-            // Gently keep player on the 2D side-view rail!
             double clampedX = Math.max(st.stageMinX, Math.min(st.stageMaxX, player.getX()));
             double zDiff = st.stageZ - player.getZ();
-            if (Math.abs(zDiff) > 0.25 || clampedX != player.getX()) {
+            if (Math.abs(zDiff) > 0.2 || clampedX != player.getX()) {
                 player.setPos(clampedX, player.getY(), st.stageZ);
             }
             if (player.getY() < STAGE_Y - 4) {
                 player.teleportTo(player.serverLevel(), clampedX, STAGE_Y + 2.0, st.stageZ, player.getYRot(), 0.0f);
                 player.setDeltaMovement(Vec3.ZERO);
             }
-            // Auto-leave if player switches dimension manually
             if (!player.level().dimension().equals(ARENA_DIMENSION)) {
                 st.inArena = false;
+                st.autoFire = false;
                 st.activeBoss = null;
                 st.bossEntityUuid = null;
             }
@@ -256,8 +285,7 @@ public final class ArenaManager {
         st.syncTicks++;
         if (st.syncTicks >= 2) {
             st.syncTicks = 0;
-            AbstractCupBossEntity boss = findActiveBoss(player, st);
-            syncState(player, st, boss);
+            syncState(player, st, findActiveBoss(player, st));
         }
     }
 
@@ -294,11 +322,27 @@ public final class ArenaManager {
             st.shotCooldown = weapon.getCooldownTicks();
         }
 
-        Vec3 look = player.getLookAngle();
+        Vec3 shootDir;
+        Vec3 handOrigin;
         if (st.inArena) {
-            double dirX = look.x >= 0 ? 1.0 : -1.0;
-            double dirY = Math.max(-0.55, Math.min(0.65, look.y));
-            look = new Vec3(dirX, dirY, 0.0).normalize();
+            double dirX = st.facingRight ? 1.0 : -1.0;
+            shootDir = new Vec3(dirX, 0.0, 0.0);
+            // Spawns directly out of the player outstretched right hand / finger-gun!
+            handOrigin = new Vec3(player.getX() + dirX * 0.92, player.getY() + 1.18, st.stageZ);
+        } else {
+            shootDir = player.getLookAngle().normalize();
+            Vec3 side = shootDir.cross(new Vec3(0, 1, 0)).normalize().scale(0.32);
+            handOrigin = player.getEyePosition().add(shootDir.scale(0.85)).add(side).add(0, -0.22, 0);
+        }
+
+        // Bright fingertip muzzle flash particle!
+        if (player.level() instanceof ServerLevel sl) {
+            int hex = weapon.getColorHex();
+            float r = ((hex >> 16) & 0xFF) / 255.0f;
+            float g = ((hex >> 8) & 0xFF) / 255.0f;
+            float b = (hex & 0xFF) / 255.0f;
+            sl.sendParticles(new DustParticleOptions(new Vector3f(r, g, b), isEx ? 2.1f : 1.15f),
+                    handOrigin.x, handOrigin.y, handOrigin.z, isEx ? 10 : 3, 0.08, 0.08, 0.08, 0.02);
         }
 
         int pellets = isEx ? (weapon == WeaponType.SPREAD ? 8 : 1) : weapon.getPellets();
@@ -309,30 +353,35 @@ public final class ArenaManager {
             double rad = Math.toRadians(deg);
             double cos = Math.cos(rad);
             double sin = Math.sin(rad);
-            Vec3 shotDir;
+            Vec3 dir;
             if (st.inArena) {
-                shotDir = new Vec3(look.x * cos - look.y * sin, look.x * sin + look.y * cos, 0.0).normalize();
+                dir = new Vec3(shootDir.x * cos - shootDir.y * sin, shootDir.x * sin + shootDir.y * cos, 0.0).normalize();
             } else {
-                double rx = look.x * cos - look.z * sin;
-                double rz = look.x * sin + look.z * cos;
-                shotDir = new Vec3(rx, look.y, rz).normalize();
+                if (st.inArena) {
+                    double rx = shootDir.x * cos - shootDir.y * sin;
+                    double ry = shootDir.x * sin + shootDir.y * cos;
+                    dir = new Vec3(rx, ry, 0.0).normalize();
+                } else {
+                    double rx = shootDir.x * cos - shootDir.z * sin;
+                    double rz = shootDir.x * sin + shootDir.z * cos;
+                    dir = new Vec3(rx, shootDir.y, rz).normalize();
+                }
             }
             float dmg = isEx ? weapon.getExDamage() : weapon.getBaseDamage();
             InkShotProjectile proj = new InkShotProjectile(player.level(), player, weapon, isEx, dmg);
-            Vec3 spawn = player.getEyePosition().add(shotDir.scale(0.85)).add(0, -0.25, 0);
-            proj.setPos(spawn.x, spawn.y, spawn.z);
+            proj.setPos(handOrigin.x, handOrigin.y, handOrigin.z);
             double spd = weapon.getProjectileSpeed() * (isEx ? 1.25 : 1.0);
             if (weapon == WeaponType.LOBBER) {
-                proj.setDeltaMovement(shotDir.x * spd, shotDir.y * spd + 0.34, shotDir.z * spd);
+                proj.setDeltaMovement(dir.x * spd, dir.y * spd + 0.36, dir.z * spd);
             } else {
-                proj.setDeltaMovement(shotDir.scale(spd));
+                proj.setDeltaMovement(dir.scale(spd));
             }
             player.level().addFreshEntity(proj);
         }
 
         player.level().playSound(null, player.blockPosition(),
                 isEx ? SoundEvents.BLAZE_SHOOT : SoundEvents.ARROW_SHOOT,
-                SoundSource.PLAYERS, isEx ? 0.85f : 0.4f, isEx ? 0.9f : 1.55f);
+                SoundSource.PLAYERS, isEx ? 0.85f : 0.35f, isEx ? 0.9f : 1.6f);
         sendPlayerAnim(player, isEx ? "cup_ex_blast" : weapon.getPlayerAnim(), 2);
         if (isEx) {
             sendPopup(player, "EX BLAST!", weapon.getColorHex(), 20);
@@ -340,9 +389,34 @@ public final class ArenaManager {
         return true;
     }
 
+    public static boolean performDoubleJumpParry(ServerPlayer player) {
+        PlayerState st = getOrCreate(player.getUUID());
+        Vec3 v = player.getDeltaMovement();
+        // Give juicy second jump upward lift
+        if (st.doubleJumpCooldown <= 0) {
+            st.doubleJumpCooldown = 8;
+            player.setDeltaMovement(v.x, Math.max(0.60, v.y + 0.25), v.z);
+            player.hurtMarked = true;
+            player.fallDistance = 0.0f;
+            if (player.level() instanceof ServerLevel sl) {
+                sl.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2, player.getZ(), 10, 0.35, 0.08, 0.35, 0.04);
+                sl.sendParticles(new DustParticleOptions(new Vector3f(1.0f, 0.45f, 0.88f), 1.4f),
+                        player.getX(), player.getY() + 0.9, player.getZ(), 12, 0.45, 0.45, 0.2, 0.05);
+            }
+            player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_JUMP,
+                    SoundSource.PLAYERS, 0.65f, 1.35f);
+        }
+        sendPlayerAnim(player, "cup_frontflip_parry", 2);
+        return checkAndParryNearby(player, st);
+    }
+
     public static boolean performParry(ServerPlayer player) {
         PlayerState st = getOrCreate(player.getUUID());
-        sendPlayerAnim(player, "cup_parry", 2);
+        sendPlayerAnim(player, "cup_frontflip_parry", 2);
+        return checkAndParryNearby(player, st);
+    }
+
+    private static boolean checkAndParryNearby(ServerPlayer player, PlayerState st) {
         List<BossAttackProjectile> nearby = player.level().getEntitiesOfClass(
                 BossAttackProjectile.class,
                 player.getBoundingBox().inflate(ParryEvaluator.PARRY_RADIUS));
@@ -350,12 +424,14 @@ public final class ArenaManager {
             if (proj.tryParry(player)) {
                 st.meter.addParryCharge();
                 st.dashCooldown = 0;
-                st.invulnTicks = Math.max(st.invulnTicks, 12);
+                st.doubleJumpCooldown = 0;
+                st.invulnTicks = Math.max(st.invulnTicks, 14);
                 Vec3 v = player.getDeltaMovement();
                 player.setDeltaMovement(v.x, ParryEvaluator.PARRY_BOUNCE_Y, v.z);
                 player.hurtMarked = true;
+                player.fallDistance = 0.0f;
                 player.level().playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND,
-                        SoundSource.PLAYERS, 0.7f, 1.85f);
+                        SoundSource.PLAYERS, 0.75f, 1.9f);
                 sendPopup(player, "PARRY!", 0xFF5CE1, 24);
                 return true;
             }
@@ -368,9 +444,8 @@ public final class ArenaManager {
         if (st.dashCooldown > 0) return false;
         st.dashCooldown = 18;
         st.invulnTicks = Math.max(st.invulnTicks, 10);
-        Vec3 dir = player.getLookAngle();
-        double vx = st.inArena ? (dir.x >= 0 ? 1.15 : -1.15) : dir.x * 1.15;
-        double vz = st.inArena ? 0.0 : dir.z * 1.15;
+        double vx = st.inArena ? (st.facingRight ? 1.2 : -1.2) : player.getLookAngle().x * 1.2;
+        double vz = st.inArena ? 0.0 : player.getLookAngle().z * 1.2;
         player.setDeltaMovement(vx, Math.max(0.08, player.getDeltaMovement().y * 0.25), vz);
         player.hurtMarked = true;
         if (player.level() instanceof ServerLevel sl) {
@@ -385,7 +460,7 @@ public final class ArenaManager {
     public static boolean performSuperArt(ServerPlayer player) {
         PlayerState st = getOrCreate(player.getUUID());
         if (!st.meter.consumeSuper()) {
-            player.displayClientMessage(Component.literal("Need 5 full Super Cards! (Parry pink projectiles to charge)")
+            player.displayClientMessage(Component.literal("Need 5 full Super Cards! (Double-tap Space on pink spheres to charge)")
                     .withStyle(ChatFormatting.YELLOW), true);
             return false;
         }
@@ -397,15 +472,15 @@ public final class ArenaManager {
         switch (art) {
             case ENERGY_BEAM -> {
                 sl.playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 1.2f);
-                AABB beamBox = player.getBoundingBox().inflate(24.0, 3.5, 4.0);
+                AABB beamBox = player.getBoundingBox().inflate(24.0, 3.8, 4.0);
                 for (LivingEntity target : sl.getEntitiesOfClass(LivingEntity.class, beamBox, e -> e != player && !(e instanceof Player))) {
                     target.invulnerableTime = 0;
                     target.hurt(sl.damageSources().magic(), art.getTotalDamage());
                 }
-                for (int i = 1; i <= 18; i++) {
-                    double px = player.getX() + (player.getLookAngle().x >= 0 ? i : -i);
-                    sl.sendParticles(new DustParticleOptions(new Vector3f(0.25f, 0.88f, 1.0f), 2.8f),
-                            px, player.getY() + 1.1, player.getZ(), 4, 0.2, 0.4, 0.2, 0.02);
+                for (int i = 1; i <= 20; i++) {
+                    double px = player.getX() + (st.facingRight ? i : -i);
+                    sl.sendParticles(new DustParticleOptions(new Vector3f(0.25f, 0.88f, 1.0f), 2.9f),
+                            px, player.getY() + 1.15, player.getZ(), 5, 0.2, 0.4, 0.2, 0.02);
                 }
             }
             case INVINCIBILITY_INK -> {
@@ -416,14 +491,14 @@ public final class ArenaManager {
             }
             case GIANT_PHANTOM -> {
                 sl.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.95f, 0.85f);
-                sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(20.0),
+                sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(24.0),
                                 e -> e != player && !(e instanceof Player))
                         .stream()
                         .min(Comparator.comparingDouble(e -> e.distanceToSqr(player)))
                         .ifPresent(target -> {
                             target.invulnerableTime = 0;
                             target.hurt(sl.damageSources().magic(), art.getTotalDamage());
-                            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, target.getX(), target.getY() + 1.5, target.getZ(), 2, 0.5, 0.5, 0.5, 0);
+                            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, target.getX(), target.getY() + 1.5, target.getZ(), 3, 0.6, 0.6, 0.5, 0);
                         });
             }
         }
@@ -439,7 +514,8 @@ public final class ArenaManager {
     public static WeaponType cycleWeapon(ServerPlayer player) {
         PlayerState st = getOrCreate(player.getUUID());
         st.weapon = st.weapon.next();
-        sendPopup(player, st.weapon.getDisplayName().toUpperCase(), st.weapon.getColorHex(), 16);
+        sendPopup(player, st.weapon.getDisplayName().toUpperCase(), st.weapon.getColorHex(), 18);
+        syncState(player, st, findActiveBoss(player, st));
         return st.weapon;
     }
 
@@ -469,6 +545,8 @@ public final class ArenaManager {
                         st.weapon.ordinal(),
                         st.superArt.ordinal(),
                         st.invulnTicks > 0,
+                        st.autoFire,
+                        st.facingRight,
                         st.arenaTimerTicks,
                         (float) player.getX()
                 ));

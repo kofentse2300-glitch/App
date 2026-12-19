@@ -18,20 +18,22 @@ public class BrassAutomatonBossEntity extends AbstractCupBossEntity {
     @Override
     protected void performPhaseAttack(Player target, int phase, int attackIndex) {
         double dx = target.getX() - this.getX();
-        double dy = (target.getY() + 0.8) - (this.getY() + 1.8);
+        double dy = (target.getY() + 1.0) - (this.getY() + 2.0);
         if (phase == 1) {
-            // Horizontal cogwheel volleys
-            fireProjectile(-1.0, -0.08, 0.52, false, 0xF0A23A, 1, 3.0f, false, false);
-            fireProjectile(-1.0, 0.16, 0.50, attackIndex % 2 == 0, 0xF0A23A, 1, 3.0f, false, false);
+            if (attackIndex == 2) triggerLunge(24);
+            fireProjectile(-1.0, -0.06, 0.54, false, 0xF0A23A, 1, 3.0f, false, false);
+            fireProjectile(-1.0, 0.18, 0.52, attackIndex != 0, 0xFF5CE1, 1, 3.0f, false, false);
         } else if (phase == 2) {
-            // Dynamo rivet arcs & electric bounce spheres
+            // Sky rivet rain + bouncing dynamo arc
             for (int i = -1; i <= 1; i++) {
-                fireProjectile(-1.0, 0.28 + i * 0.22, 0.50, i == 1, 0x45E5FF, 0, 3.5f, true, true);
+                fireFrom(target.getX() + i * 4.0, this.stageAnchorY + 12.0, -0.1, -1.0, 0.44, i == 0, 0x45E5FF, 0, 3.0f, true, true);
             }
+            fireProjectile(-1.0, 0.12, 0.56, true, 0xFF5CE1, 0, 3.0f, false, false);
         } else {
-            // Overclocked furnace plasma wave
+            // Overclocked crimson furnace burst
+            triggerLunge(20);
             for (int i = -2; i <= 2; i++) {
-                fireProjectile(dx, dy + i * 1.9, 0.58, i == -1 || i == 1, 0xFF473A, 2, 4.0f, false, false);
+                fireProjectile(dx, dy + i * 1.9, 0.60, i == -1 || i == 1, 0xFF473A, 2, 4.0f, false, false);
             }
         }
     }

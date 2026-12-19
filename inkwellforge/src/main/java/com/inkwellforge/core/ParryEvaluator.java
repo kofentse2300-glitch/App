@@ -1,8 +1,8 @@
 package com.inkwellforge.core;
 
 public final class ParryEvaluator {
-    public static final double PARRY_RADIUS = 2.65;
-    public static final double PARRY_BOUNCE_Y = 0.68;
+    public static final double PARRY_RADIUS = 3.35;
+    public static final double PARRY_BOUNCE_Y = 0.72;
     public static final int PARRY_HITSTOP_TICKS = 4;
 
     private ParryEvaluator() {}

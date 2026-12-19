@@ -60,7 +60,7 @@ jobs:
           echo "Inspecting $JAR" > jar.log
           jar tf "$JAR" > jar_entries.txt
           OK=0
-          for req in "META-INF/mods.toml" "inkwellforge_logo.png" "assets/inkwellforge/geo/baron_root.geo.json" "assets/inkwellforge/player_animation/cup_parry.json" "data/inkwellforge/dimension/inkwell_arena.json"; do
+          for req in "META-INF/mods.toml" "inkwellforge_logo.png" "inkwellforge.mixins.json" "inkwellforge.refmap.json" "assets/inkwellforge/geo/baron_root.geo.json" "assets/inkwellforge/player_animation/cup_parry.json" "assets/inkwellforge/player_animation/cup_frontflip_parry.json" "assets/inkwellforge/textures/backdrop/baron_root_far.png" "assets/inkwellforge/textures/backdrop/white.png" "data/inkwellforge/dimension/inkwell_arena.json"; do
             if grep -qx "$req" jar_entries.txt; then
               echo "OK: $req" >> jar.log
             else

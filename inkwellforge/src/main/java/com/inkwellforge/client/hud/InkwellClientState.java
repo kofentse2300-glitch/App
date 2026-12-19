@@ -7,6 +7,8 @@ import com.inkwellforge.network.S2CArenaStatePacket;
 
 public final class InkwellClientState {
     public static boolean inArena = false;
+    public static boolean autoFire = false;
+    public static boolean facingRight = true;
     public static BossType activeBoss = BossType.BARON_ROOT;
     public static float bossHealth = 0.0f;
     public static float bossMaxHealth = 420.0f;
@@ -32,6 +34,8 @@ public final class InkwellClientState {
         boolean entering = p.inArena() && !inArena;
         boolean exiting = !p.inArena() && inArena;
         inArena = p.inArena();
+        autoFire = p.autoFire();
+        facingRight = p.facingRight();
         if (p.bossId() != null && !p.bossId().isEmpty()) {
             activeBoss = BossType.byId(p.bossId());
         }
@@ -58,7 +62,7 @@ public final class InkwellClientState {
         popupMaxTicks = popupTicks;
         if (text.contains("PARRY")) {
             hitstopTicks = 4;
-            shakeTicks = 10;
+            shakeTicks = 11;
         } else if (text.contains("PHASE") || text.contains("KNOCKOUT") || text.contains("EX")) {
             shakeTicks = 14;
         }

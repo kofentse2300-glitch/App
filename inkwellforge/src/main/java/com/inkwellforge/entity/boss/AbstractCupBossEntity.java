@@ -27,7 +27,6 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public abstract class AbstractCupBossEntity extends Monster implements GeoEntity {
@@ -50,11 +49,13 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
     private final BossType bossType;
     protected final BossPhaseEngine phaseEngine;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private double stageAnchorX;
-    private double stageAnchorY;
-    private double stageAnchorZ;
+    protected double stageAnchorX;
+    protected double stageAnchorY;
+    protected double stageAnchorZ;
     private boolean anchored = false;
     private int animPhaseTicks = 0;
+    private int lungeTicks = 0;
+    private int telegraphTicks = 0;
 
     protected AbstractCupBossEntity(EntityType<? extends Monster> type, Level level, BossType bossType) {
         super(type, level);
@@ -67,7 +68,7 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
     public static AttributeSupplier.Builder createBaseAttributes(float maxHealth) {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, maxHealth)
-                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.MOVEMENT_SPEED, 0.28)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(Attributes.ATTACK_DAMAGE, 4.0)
                 .add(Attributes.FOLLOW_RANGE, 48.0);
@@ -92,6 +93,10 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
         this.anchored = true;
     }
 
+    protected void triggerLunge(int durationTicks) {
+        this.lungeTicks = Math.max(this.lungeTicks, durationTicks);
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -101,10 +106,16 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
             anchorToStage(this.getX(), this.getY(), this.getZ());
         }
 
-        // Smooth rubber-hose stage float/bob
         double speed = phaseEngine.getSpeedMultiplier();
-        double bobY = Math.sin(this.tickCount * 0.08 * speed) * (getPhase() >= 3 ? 0.55 : 0.28);
-        double swayX = Math.cos(this.tickCount * 0.045 * speed) * (getPhase() >= 2 ? 2.4 : 1.0);
+        int p = getPhase();
+        // Exciting dynamic boss sweeps, hops, and lunge dives!
+        double swayAmpX = p == 1 ? 2.2 : (p == 2 ? 4.2 : 5.6);
+        double swayX = Math.cos(this.tickCount * 0.055 * speed) * swayAmpX;
+        double bobY = Math.abs(Math.sin(this.tickCount * 0.075 * speed)) * (p == 3 ? 2.6 : 1.15);
+        if (lungeTicks > 0) {
+            lungeTicks--;
+            swayX -= Math.sin((lungeTicks / 24.0) * Math.PI) * 5.8;
+        }
         this.setPos(stageAnchorX + swayX, stageAnchorY + bobY, stageAnchorZ);
         this.setDeltaMovement(Vec3.ZERO);
         this.setYRot(90.0f);
@@ -129,24 +140,40 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
 
         phaseEngine.tick();
 
-        Player target = this.level().getNearestPlayer(this, 42.0);
-        if (target != null && phaseEngine.isReadyToAttack()) {
-            int atk = phaseEngine.consumeNextAttack();
-            this.entityData.set(DATA_ACTION, phaseEngine.getPhase());
-            this.animPhaseTicks = 24;
-            this.entityData.set(DATA_ACTION_TIMER, 24);
-            performPhaseAttack(target, phaseEngine.getPhase(), atk);
+        Player target = this.level().getNearestPlayer(this, 46.0);
+        if (target != null) {
+            // Telegraph spark ring 10 ticks before each attack!
+            if (phaseEngine.getAttackCooldown() == 10 && !phaseEngine.isTransitioning()) {
+                telegraphTicks = 10;
+                if (this.level() instanceof ServerLevel sl) {
+                    int hex = bossType.getAccentColor();
+                    float r = ((hex >> 16) & 0xFF) / 255.0f;
+                    float g = ((hex >> 8) & 0xFF) / 255.0f;
+                    float b = (hex & 0xFF) / 255.0f;
+                    sl.sendParticles(new DustParticleOptions(new Vector3f(r, g, b), 2.1f),
+                            this.getX() - 1.4, this.getY() + 2.2, this.stageAnchorZ, 12, 0.7, 0.7, 0.2, 0.08);
+                }
+            }
+            if (telegraphTicks > 0) telegraphTicks--;
+
+            if (phaseEngine.isReadyToAttack()) {
+                int atk = phaseEngine.consumeNextAttack();
+                this.entityData.set(DATA_ACTION, phaseEngine.getPhase());
+                this.animPhaseTicks = 26;
+                this.entityData.set(DATA_ACTION_TIMER, 26);
+                performPhaseAttack(target, phaseEngine.getPhase(), atk);
+            }
         }
     }
 
     protected void onEnterPhase(int newPhase) {
         if (this.level() instanceof ServerLevel sl) {
-            sl.playSound(null, this.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.8f, 1.2f + newPhase * 0.12f);
-            sl.sendParticles(new DustParticleOptions(new Vector3f(1.0f, 0.82f, 0.28f), 2.2f),
-                    this.getX(), this.getY() + 2.0, this.getZ(), 32, 1.4, 1.4, 0.6, 0.15);
+            sl.playSound(null, this.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.85f, 1.15f + newPhase * 0.14f);
+            sl.sendParticles(new DustParticleOptions(new Vector3f(1.0f, 0.82f, 0.28f), 2.8f),
+                    this.getX(), this.getY() + 2.2, this.getZ(), 42, 1.8, 1.8, 0.7, 0.18);
             for (ServerPlayer sp : sl.players()) {
-                if (sp.distanceToSqr(this) < 1800) {
-                    ArenaManager.sendPopup(sp, newPhase == 2 ? "PHASE II!" : "FINAL PHASE!", bossType.getAccentColor(), 38);
+                if (sp.distanceToSqr(this) < 2200) {
+                    ArenaManager.sendPopup(sp, newPhase == 2 ? "PHASE II!" : "FINAL PHASE!", bossType.getAccentColor(), 40);
                 }
             }
         }
@@ -155,8 +182,12 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
     protected abstract void performPhaseAttack(Player target, int phase, int attackIndex);
 
     protected void fireProjectile(double dx, double dy, double speed, boolean pink, int color, int style, float damage, boolean bounce, boolean grav) {
+        fireFrom(this.getX() - 1.5, this.getY() + 2.0, dx, dy, speed, pink, color, style, damage, bounce, grav);
+    }
+
+    protected void fireFrom(double ox, double oy, double dx, double dy, double speed, boolean pink, int color, int style, float damage, boolean bounce, boolean grav) {
         BossAttackProjectile proj = new BossAttackProjectile(this.level(), this, pink, color, style, damage);
-        proj.setPos(this.getX() - 1.2, this.getY() + 1.8, this.stageAnchorZ);
+        proj.setPos(ox, oy, this.stageAnchorZ);
         Vec3 dir = new Vec3(dx, dy, 0.0).normalize().scale(speed);
         proj.setDeltaMovement(dir);
         proj.setBouncing(bounce);
@@ -173,14 +204,10 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
     }
 
     @Override
-    public boolean isNoGravity() {
-        return true;
-    }
+    public boolean isNoGravity() { return true; }
 
     @Override
-    public boolean removeWhenFarAway(double distSq) {
-        return false;
-    }
+    public boolean removeWhenFarAway(double distSq) { return false; }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -207,15 +234,11 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "boss_ctrl", 5, state -> {
-            if (this.isDeadOrDying()) {
-                return state.setAndContinue(ANIM_KO);
-            }
+        controllers.add(new AnimationController<>(this, "boss_ctrl", 4, state -> {
+            if (this.isDeadOrDying()) return state.setAndContinue(ANIM_KO);
             int action = this.entityData.get(DATA_ACTION);
             int timer = this.entityData.get(DATA_ACTION_TIMER);
-            if (action == 99 && timer > 0) {
-                return state.setAndContinue(ANIM_TRANSITION);
-            }
+            if (action == 99 && timer > 0) return state.setAndContinue(ANIM_TRANSITION);
             if (timer > 0) {
                 return state.setAndContinue(switch (action) {
                     case 2 -> ANIM_ATK_2;
@@ -232,7 +255,5 @@ public abstract class AbstractCupBossEntity extends Monster implements GeoEntity
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return cache;
-    }
+    public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 }

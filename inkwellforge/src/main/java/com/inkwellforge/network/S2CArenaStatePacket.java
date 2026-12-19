@@ -18,6 +18,8 @@ public record S2CArenaStatePacket(
         int weaponOrdinal,
         int superArtOrdinal,
         boolean invulnerable,
+        boolean autoFire,
+        boolean facingRight,
         int arenaTimerTicks,
         float playerX
 ) {
@@ -31,6 +33,8 @@ public record S2CArenaStatePacket(
         buf.writeVarInt(p.weaponOrdinal);
         buf.writeVarInt(p.superArtOrdinal);
         buf.writeBoolean(p.invulnerable);
+        buf.writeBoolean(p.autoFire);
+        buf.writeBoolean(p.facingRight);
         buf.writeVarInt(p.arenaTimerTicks);
         buf.writeFloat(p.playerX);
     }
@@ -45,6 +49,8 @@ public record S2CArenaStatePacket(
                 buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readVarInt(),
                 buf.readFloat()
