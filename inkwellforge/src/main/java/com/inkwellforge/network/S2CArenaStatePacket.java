@@ -1,0 +1,59 @@
+package com.inkwellforge.network;
+
+import com.inkwellforge.client.ClientPacketHandlers;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+
+public record S2CArenaStatePacket(
+        boolean inArena,
+        String bossId,
+        float bossHealth,
+        float bossMaxHealth,
+        int bossPhase,
+        int meterCharge,
+        int weaponOrdinal,
+        int superArtOrdinal,
+        boolean invulnerable,
+        int arenaTimerTicks,
+        float playerX
+) {
+    public static void encode(S2CArenaStatePacket p, FriendlyByteBuf buf) {
+        buf.writeBoolean(p.inArena);
+        buf.writeUtf(p.bossId);
+        buf.writeFloat(p.bossHealth);
+        buf.writeFloat(p.bossMaxHealth);
+        buf.writeVarInt(p.bossPhase);
+        buf.writeVarInt(p.meterCharge);
+        buf.writeVarInt(p.weaponOrdinal);
+        buf.writeVarInt(p.superArtOrdinal);
+        buf.writeBoolean(p.invulnerable);
+        buf.writeVarInt(p.arenaTimerTicks);
+        buf.writeFloat(p.playerX);
+    }
+
+    public static S2CArenaStatePacket decode(FriendlyByteBuf buf) {
+        return new S2CArenaStatePacket(
+                buf.readBoolean(),
+                buf.readUtf(),
+                buf.readFloat(),
+                buf.readFloat(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readVarInt(),
+                buf.readBoolean(),
+                buf.readVarInt(),
+                buf.readFloat()
+        );
+    }
+
+    public static void handle(S2CArenaStatePacket p, Supplier<NetworkEvent.Context> ctxSupplier) {
+        NetworkEvent.Context ctx = ctxSupplier.get();
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketHandlers.handleArenaState(p)));
+        ctx.setPacketHandled(true);
+    }
+}

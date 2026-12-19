@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "inkwellforge:block/stage_trim"
+    }
+  }
+}

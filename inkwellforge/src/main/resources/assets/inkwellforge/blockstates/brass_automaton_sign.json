@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "inkwellforge:block/brass_automaton_sign",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "inkwellforge:block/brass_automaton_sign"
+    },
+    "facing=east": {
+      "model": "inkwellforge:block/brass_automaton_sign",
+      "y": 270
+    },
+    "facing=west": {
+      "model": "inkwellforge:block/brass_automaton_sign",
+      "y": 90
+    }
+  }
+}
