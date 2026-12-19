@@ -1,0 +1,21 @@
+[06:01:51] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[06:01:52] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[06:01:52] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[06:01:53] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[06:01:53] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[06:01:53] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[06:01:53] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+--
+[06:01:55] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.475s)! For help, type "help"
+[06:01:55] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [yonkofruits]
+[06:01:55] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[06:01:55] [Server thread/INFO] [yonkofruits-selftest/]: SELFTEST START: Yonko Devil Fruits (Forge 1.20.1)
+[06:01:55] [Server thread/INFO] [yonkofruits-selftest/]: SELFTEST OK: 4 fruits, 15 forms, 24 abilities, entities & terrain passed on Forge 1.20.1!
+[06:01:55] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[06:01:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[06:01:55] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[06:01:56] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[06:01:57] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[06:01:57] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+--
+exit 0
