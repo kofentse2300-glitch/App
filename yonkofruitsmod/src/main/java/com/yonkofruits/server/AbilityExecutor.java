@@ -222,7 +222,7 @@ public final class AbilityExecutor {
             }
             case "phoenix_thistle" -> {
                 state.setShieldTicks(140);
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 140, 2));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 140, 2));
                 player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 240, 0));
                 damageInSphere(player, level, player.position().add(0, 1, 0), ability.radius(), damage, new Vec3(0, 0.5, 0), false);
                 level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2f, 1.35f);
