@@ -1,13 +1,12 @@
 Note: Writing refmap to /home/runner/work/App/App/realballistics/build/tmp/compileJava/compileJava-refmap.json
 Note: Writing searge composite mappings to /home/runner/work/App/App/realballistics/build/tmp/compileJava/compileJava-mappings.tsrg
-/home/runner/work/App/App/realballistics/src/main/java/com/realballistics/trauma/DisarmHandler.java:9: error: cannot find symbol
-import net.minecraft.world.entity.ai.goal.BowAttackGoal;
-                                         ^
-  symbol:   class BowAttackGoal
-  location: package net.minecraft.world.entity.ai.goal
-Note: Writing refmap to /home/runner/work/App/App/realballistics/build/tmp/compileJava/compileJava-refmap.json
-Note: Writing refmap to /home/runner/work/App/App/realballistics/build/tmp/compileJava/compileJava-refmap.json
---
+/home/runner/work/App/App/realballistics/src/main/java/com/realballistics/command/RealBallisticsCommand.java:25: error: incompatible types: no instance(s) of type variable(s) T exist so that List<? extends T> conforms to List<SettledDebrisEntity>
+                            List<SettledDebrisEntity> list = level.getEntities(
+                                                                              ^
+  where T is a type-variable:
+    T extends Entity declared in method <T>getEntities(EntityTypeTest<Entity,T>,Predicate<? super T>)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 1 error
 
 > Task :compileJava FAILED
@@ -62,5 +61,5 @@ Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Com
 --
 * Get more help at https://help.gradle.org
 
-BUILD FAILED in 1m 27s
+BUILD FAILED in 1m 7s
 4 actionable tasks: 4 executed
