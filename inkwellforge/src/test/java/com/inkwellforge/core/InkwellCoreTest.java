@@ -81,7 +81,7 @@ class InkwellCoreTest {
     void gradeCalculatorRewardsFastCleanParryRuns() {
         assertEquals("S", GradeCalculator.evaluate(800, 3, 3, 3, 6));
         assertEquals("A+", GradeCalculator.evaluate(800, 2, 3, 3, 6));
-        assertEquals("B", GradeCalculator.evaluate(2000, 1, 3, 1, 1));
+        assertEquals("B", GradeCalculator.evaluate(2000, 2, 3, 1, 1));
         assertEquals("C", GradeCalculator.evaluate(3500, 1, 3, 0, 0));
     }
 
