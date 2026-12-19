@@ -1,0 +1,15 @@
+> Task :test
+
+FruitRulesTest > allFourFruitsHaveFiveAbilities() PASSED
+
+FruitRulesTest > formCyclingWrapsAroundCleanly() PASSED
+
+FruitRulesTest > elementalImmunitiesMatchOnePieceLore() PASSED
+
+FruitRulesTest > damageScalesWithTransformationForm() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 1m 42s
+9 actionable tasks: 9 executed
