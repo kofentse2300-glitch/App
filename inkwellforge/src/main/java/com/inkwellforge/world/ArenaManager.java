@@ -619,7 +619,7 @@ public final class ArenaManager {
 
     public static void fillSuperMeter(ServerPlayer player) {
         PlayerState st = getOrCreate(player.getUUID());
-        st.meter.fillMax();
+        st.meter.setCharge(SuperMeterEngine.MAX_CHARGE);
         sendPopup(player, "SUPER READY!", 0xFFD452, 28);
         syncState(player, st, findActiveBoss(player, st));
     }
