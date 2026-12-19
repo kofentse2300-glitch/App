@@ -1,0 +1,70 @@
+{
+  "version": 3,
+  "name": "pistol_reload",
+  "author": "Tactical Armory",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 24,
+    "stopTick": 24,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inOutSine",
+        "rightArm": {
+          "pitch": -70,
+          "yaw": -10,
+          "roll": 22,
+          "bend": -15,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -18,
+          "yaw": 12,
+          "roll": 14,
+          "bend": -30,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 14,
+        "easing": "outExpo",
+        "rightArm": {
+          "pitch": -78,
+          "yaw": -8,
+          "roll": 12,
+          "bend": -12,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -88,
+          "yaw": 24,
+          "roll": -8,
+          "bend": -22,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 24,
+        "easing": "inOutSine",
+        "rightArm": {
+          "pitch": -86,
+          "yaw": -4,
+          "roll": 4,
+          "bend": -8,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -84,
+          "yaw": 28,
+          "roll": -6,
+          "bend": -18,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

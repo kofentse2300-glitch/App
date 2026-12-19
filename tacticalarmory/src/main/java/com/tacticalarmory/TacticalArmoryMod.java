@@ -12,6 +12,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import software.bernie.geckolib.GeckoLib;
 
 @Mod(TacticalArmoryMod.MOD_ID)
 public class TacticalArmoryMod {
@@ -19,6 +20,7 @@ public class TacticalArmoryMod {
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 
     public TacticalArmoryMod() {
+        GeckoLib.initialize();
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
         ModItems.CREATIVE_TABS.register(modBus);
@@ -33,6 +35,6 @@ public class TacticalArmoryMod {
 
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
-        LOGGER.info("Tactical Armory initialized: guns, limb injury physics, Zalith shader loader & structural collapse ready.");
+        LOGGER.info("Tactical Armory v2.0 ready: GeckoLib 3D guns, playerAnimator, ragdoll corpses, body-cam & fast Zalith shaders.");
     }
 }

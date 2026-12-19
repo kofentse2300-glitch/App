@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "name": "rifle_sprint",
+  "author": "Tactical Armory",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 16,
+    "stopTick": 16,
+    "isLoop": true,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 16,
+          "yaw": 10
+        },
+        "rightArm": {
+          "pitch": -42,
+          "yaw": -28,
+          "roll": 18,
+          "bend": -45,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -48,
+          "yaw": 48,
+          "roll": -22,
+          "bend": -48,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 18,
+          "yaw": -4
+        },
+        "rightArm": {
+          "pitch": -38,
+          "yaw": -22,
+          "roll": 22,
+          "bend": -48,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -44,
+          "yaw": 44,
+          "roll": -18,
+          "bend": -50,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 16,
+          "yaw": 10
+        },
+        "rightArm": {
+          "pitch": -42,
+          "yaw": -28,
+          "roll": 18,
+          "bend": -45,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -48,
+          "yaw": 48,
+          "roll": -22,
+          "bend": -48,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

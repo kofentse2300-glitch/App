@@ -15,7 +15,7 @@ required = [
     "assets/tacticalarmory/textures/entity/muzzle_flash.png",
     "assets/tacticalarmory/textures/entity/dent_crater.png",
     "assets/tacticalarmory/shaders/glsl/tactical_post.vsh",
-    "assets/tacticalarmory/shaders/glsl/zalith_lite.fsh",
+    "assets/tacticalarmory/shaders/glsl/zalith_ultra.fsh",
     "assets/tacticalarmory/shaders/glsl/cinematic.fsh",
     "assets/tacticalarmory/shaders/glsl/tactical_night.fsh",
 ]

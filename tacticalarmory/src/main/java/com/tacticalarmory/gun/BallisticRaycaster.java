@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,7 +42,6 @@ public final class BallisticRaycaster {
             double[] dirArr = GunBallistics.applySpread(look.x, look.y, look.z, spread, RNG);
             Vec3 dir = new Vec3(dirArr[0], dirArr[1], dirArr[2]);
             Vec3 rawEnd = eye.add(dir.scale(spec.maxRange));
-            // Subtle ballistic gravity drop
             double drop = GunBallistics.computeGravityDropAtDistance(spec, spec.maxRange);
             Vec3 end = new Vec3(rawEnd.x, rawEnd.y - drop, rawEnd.z);
 
@@ -69,10 +67,10 @@ public final class BallisticRaycaster {
                             living.getBbWidth(), living.getBbHeight(),
                             living.yBodyRot, prev.isCrawling()
                     );
+                    MobInjuryManager.registerHit(living, zone, hitPos, dir);
                     float finalDmg = baseDmg * zone.damageMultiplier();
                     living.invulnerableTime = 0;
                     living.hurt(shooter.damageSources().playerAttack(shooter), finalDmg);
-                    MobInjuryManager.registerHit(living, zone, hitPos);
                     didHitEntity = true;
                     hitZoneOrdinal = zone.ordinal();
                 } else if (target instanceof CollapsedStructureEntity collapsed) {
@@ -87,7 +85,6 @@ public final class BallisticRaycaster {
                 lastEnd = end;
             }
 
-            // Broadcast crisp tracer line
             ModNetwork.CHANNEL.send(
                     PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> shooter),
                     new GunShotFxPacket(shooter.getId(), spec.ordinal(), eye.add(look.scale(0.6)), lastEnd, p == 0 && didHitEntity, hitZoneOrdinal)
@@ -101,9 +98,7 @@ public final class BallisticRaycaster {
         for (Entity candidate : shooter.level().getEntities(shooter, box, e -> !e.isSpectator() && e.isPickable())) {
             AABB inflate = candidate.getBoundingBox().inflate(0.14);
             Optional<Vec3> clip = inflate.clip(start, end);
-            if (inflate.contains(start)) {
-                return new EntityHitResult(candidate, start);
-            }
+            if (inflate.contains(start)) return new EntityHitResult(candidate, start);
             if (clip.isPresent()) {
                 double d = start.distanceToSqr(clip.get());
                 if (d < closest) {

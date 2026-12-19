@@ -1,9 +1,12 @@
 package com.tacticalarmory.server;
 
 import com.tacticalarmory.gun.GunItem;
+import com.tacticalarmory.injury.HitZone;
 import com.tacticalarmory.injury.MobInjuryManager;
 import com.tacticalarmory.injury.MobInjuryState;
+import com.tacticalarmory.injury.RagdollCorpseEntity;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -12,8 +15,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class ServerEvents {
@@ -23,11 +28,31 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
+    public void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer sp && event.getTarget() instanceof LivingEntity living) {
+            MobInjuryManager.syncToPlayer(living, sp);
+        }
+    }
+
+    @SubscribeEvent
+    public void onLivingDeath(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (dead.level().isClientSide || dead instanceof Player) return;
+        MobInjuryState st = MobInjuryManager.getState(dead);
+        if (st.hasAnyInjury() || event.getSource().getEntity() instanceof Player) {
+            HitZone zone = (st.lastHitZoneOrdinal >= 0 && st.lastHitZoneOrdinal < HitZone.values().length)
+                    ? HitZone.values()[st.lastHitZoneOrdinal] : HitZone.CHEST;
+            RagdollCorpseEntity.spawnFromLiving(dead, zone, MobInjuryManager.getLastShotDir(dead));
+            // Hide vanilla despawn puff by discarding after loot drops? Better: set deathTime=19 right after spawn
+            dead.deathTime = 19;
+        }
+    }
+
+    @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
         Entity attacker = event.getSource().getEntity();
         if (attacker instanceof LivingEntity living && !(attacker instanceof Player)) {
-            MobInjuryState state = MobInjuryManager.getState(living);
-            if (!state.canUseMeleeAttack()) {
+            if (!MobInjuryManager.getState(living).canUseMeleeAttack()) {
                 event.setCanceled(true);
             }
         }
@@ -37,8 +62,7 @@ public class ServerEvents {
     public void onLivingHurt(LivingHurtEvent event) {
         Entity attacker = event.getSource().getEntity();
         if (attacker instanceof LivingEntity living && !(attacker instanceof Player)) {
-            MobInjuryState state = MobInjuryManager.getState(living);
-            float scale = state.meleeDamageScale();
+            float scale = MobInjuryManager.getState(living).meleeDamageScale();
             if (scale <= 0.0F) {
                 event.setCanceled(true);
             } else if (scale < 0.99F) {

@@ -1,0 +1,104 @@
+{
+  "version": 3,
+  "name": "rifle_reload",
+  "author": "Tactical Armory",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 30,
+    "stopTick": 30,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "inOutSine",
+        "torso": {
+          "yaw": -12,
+          "pitch": 8
+        },
+        "rightArm": {
+          "pitch": -62,
+          "yaw": -12,
+          "roll": 22,
+          "bend": -25,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -40,
+          "yaw": 18,
+          "roll": 10,
+          "bend": -20,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 12,
+        "easing": "inOutSine",
+        "torso": {
+          "yaw": -16,
+          "pitch": 12
+        },
+        "rightArm": {
+          "pitch": -58,
+          "yaw": -14,
+          "roll": 26,
+          "bend": -28,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -8,
+          "yaw": 12,
+          "roll": 18,
+          "bend": -35,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 22,
+        "easing": "outExpo",
+        "torso": {
+          "yaw": -12,
+          "pitch": 6
+        },
+        "rightArm": {
+          "pitch": -68,
+          "yaw": -10,
+          "roll": 16,
+          "bend": -22,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -78,
+          "yaw": 26,
+          "roll": -12,
+          "bend": -45,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 30,
+        "easing": "inOutSine",
+        "torso": {
+          "yaw": -16,
+          "pitch": 4
+        },
+        "rightArm": {
+          "pitch": -74,
+          "yaw": -8,
+          "roll": 6,
+          "bend": -22,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -68,
+          "yaw": 34,
+          "roll": -10,
+          "bend": -36,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

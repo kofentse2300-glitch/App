@@ -13,7 +13,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -28,9 +27,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class CollapsedStructureEntity extends Entity {
+    public static final int MAX_ACTIVE = 24;
+
     private static final EntityDataAccessor<CompoundTag> DATA_CLUSTER =
             SynchedEntityData.defineId(CollapsedStructureEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Float> DATA_TILT_X =
@@ -53,6 +55,7 @@ public class CollapsedStructureEntity extends Entity {
     private float targetRestTiltZ = 0.0F;
     private int airTicks = 0;
     private int settleDelay = 0;
+    private int ageTicks = 0;
     private float health = 100.0F;
 
     public CollapsedStructureEntity(EntityType<? extends CollapsedStructureEntity> type, Level level) {
@@ -61,8 +64,16 @@ public class CollapsedStructureEntity extends Entity {
     }
 
     public static CollapsedStructureEntity create(Level level, BlockPos anchor, List<BlockPart> parts, float tipDirX, float tipDirZ) {
+        if (level instanceof ServerLevel sl) {
+            List<CollapsedStructureEntity> existing = sl.getEntitiesOfClass(
+                    CollapsedStructureEntity.class, new AABB(anchor).inflate(96.0));
+            if (existing.size() >= MAX_ACTIVE) {
+                existing.stream().max(Comparator.comparingInt(c -> c.ageTicks)).ifPresent(Entity::discard);
+            }
+        }
+
         CollapsedStructureEntity entity = new CollapsedStructureEntity(ModEntities.COLLAPSED_STRUCTURE.get(), level);
-        entity.setPos(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5);
+        entity.setPos(anchor.getX() + 0.5, anchor.getY() + 0.06, anchor.getZ() + 0.5);
 
         CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
@@ -82,13 +93,19 @@ public class CollapsedStructureEntity extends Entity {
         entity.lastDecodedTag = tag;
         entity.health = Math.max(40.0F, parts.size() * 14.0F);
 
-        // Give realistic tipping angular velocity based on bullet impact direction & cluster height
-        float heightBoost = Math.min(1.8F, 0.7F + maxH * 0.22F);
-        entity.angVelX = tipDirZ * 2.8F * heightBoost;
-        entity.angVelZ = -tipDirX * 2.8F * heightBoost;
-        entity.targetRestTiltX = tipDirZ * Math.min(82.0F, 18.0F + maxH * 14.0F);
-        entity.targetRestTiltZ = -tipDirX * Math.min(82.0F, 18.0F + maxH * 14.0F);
-        entity.setDeltaMovement(tipDirX * 0.08, 0.04, tipDirZ * 0.08);
+        // Ensure clear tipping direction even for vertical/straight-down shots
+        float len = (float) Math.sqrt(tipDirX * tipDirX + tipDirZ * tipDirZ);
+        float dx = len > 0.05F ? tipDirX / len : 1.0F;
+        float dz = len > 0.05F ? tipDirZ / len : 0.0F;
+
+        float heightBoost = Math.min(2.0F, 0.9F + maxH * 0.25F);
+        entity.angVelX = dz * 5.2F * heightBoost;
+        entity.angVelZ = -dx * 5.2F * heightBoost;
+        float restAngle = Math.min(84.0F, 34.0F + maxH * 14.0F);
+        entity.targetRestTiltX = dz * restAngle;
+        entity.targetRestTiltZ = -dx * restAngle;
+        // Kick upward & sideways so the block visibly breaks free, arcs, and tumbles!
+        entity.setDeltaMovement(dx * 0.16, 0.18, dz * 0.16);
         entity.refreshDimensions();
         return entity;
     }
@@ -118,86 +135,57 @@ public class CollapsedStructureEntity extends Entity {
         return cachedParts;
     }
 
-    public float getTiltX() {
-        return this.entityData.get(DATA_TILT_X);
-    }
-
-    public float getTiltZ() {
-        return this.entityData.get(DATA_TILT_Z);
-    }
-
-    public boolean isSettled() {
-        return this.entityData.get(DATA_SETTLED);
-    }
+    public float getTiltX() { return this.entityData.get(DATA_TILT_X); }
+    public float getTiltZ() { return this.entityData.get(DATA_TILT_Z); }
+    public boolean isSettled() { return this.entityData.get(DATA_SETTLED); }
 
     @Override
     public void tick() {
         super.tick();
         this.prevTiltX = getTiltX();
         this.prevTiltZ = getTiltZ();
+        this.ageTicks++;
 
-        if (this.level().isClientSide) {
-            return;
-        }
-
+        if (this.level().isClientSide) return;
         if (isSettled()) {
-            // Stays permanently how it fell!
             this.setDeltaMovement(Vec3.ZERO);
             return;
         }
 
-        // Apply real gravity & air drag
-        Vec3 vel = this.getDeltaMovement();
-        vel = vel.add(0.0, -0.055, 0.0).scale(0.985);
+        Vec3 vel = this.getDeltaMovement().add(0.0, -0.055, 0.0).scale(0.985);
         this.setDeltaMovement(vel);
         boolean wasOnGround = this.onGround();
         this.move(MoverType.SELF, this.getDeltaMovement());
 
-        // Update rigid-body tilt angle during fall and impact settle
-        float tx = getTiltX() + angVelX;
-        float tz = getTiltZ() + angVelZ;
-
-        // Clamp realistic resting angle (so blocks never spin endlessly underground)
-        float maxAngle = 86.0F;
-        tx = Math.max(-maxAngle, Math.min(maxAngle, tx));
-        tz = Math.max(-maxAngle, Math.min(maxAngle, tz));
+        float tx = Math.max(-88.0F, Math.min(88.0F, getTiltX() + angVelX));
+        float tz = Math.max(-88.0F, Math.min(88.0F, getTiltZ() + angVelZ));
 
         if (!this.onGround()) {
             airTicks++;
-            angVelX *= 0.992F;
-            angVelZ *= 0.992F;
+            angVelX *= 0.99F;
+            angVelZ *= 0.99F;
         } else {
-            // Just struck ground: emit heavy impact dust & sound
-            if (!wasOnGround && airTicks > 2) {
+            if (!wasOnGround && airTicks > 1) {
                 impactEffect();
             }
-            // Damp toward natural resting tilt (stays tilted how it fell!)
-            if (Math.abs(targetRestTiltX) > 1.0F) {
-                angVelX = (targetRestTiltX - tx) * 0.14F + angVelX * 0.65F;
-            } else {
-                angVelX *= 0.60F;
-            }
-            if (Math.abs(targetRestTiltZ) > 1.0F) {
-                angVelZ = (targetRestTiltZ - tz) * 0.14F + angVelZ * 0.65F;
-            } else {
-                angVelZ *= 0.60F;
-            }
-            this.setDeltaMovement(this.getDeltaMovement().multiply(0.45, 0.0, 0.45));
+            angVelX += (targetRestTiltX - tx) * 0.16F;
+            angVelZ += (targetRestTiltZ - tz) * 0.16F;
+            angVelX *= 0.65F;
+            angVelZ *= 0.65F;
+            this.setDeltaMovement(this.getDeltaMovement().multiply(0.50, 0.0, 0.50));
             settleDelay++;
-            if (settleDelay > 22 && Math.abs(angVelX) < 0.25F && Math.abs(angVelZ) < 0.25F) {
+            if (settleDelay > 24 && Math.abs(targetRestTiltX - tx) < 3.0F && Math.abs(targetRestTiltZ - tz) < 3.0F) {
+                tx = targetRestTiltX;
+                tz = targetRestTiltZ;
                 this.entityData.set(DATA_SETTLED, true);
                 this.setDeltaMovement(Vec3.ZERO);
-                angVelX = 0.0F;
-                angVelZ = 0.0F;
             }
         }
 
         this.entityData.set(DATA_TILT_X, tx);
         this.entityData.set(DATA_TILT_Z, tz);
 
-        if (this.getY() < this.level().getMinBuildHeight() - 16) {
-            this.discard();
-        }
+        if (this.getY() < this.level().getMinBuildHeight() - 16) this.discard();
     }
 
     private void impactEffect() {
@@ -205,10 +193,10 @@ public class CollapsedStructureEntity extends Entity {
         BlockState sample = parts.isEmpty() ? Blocks.STONE.defaultBlockState() : parts.get(0).state();
         if (this.level() instanceof ServerLevel sl) {
             sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, sample),
-                    getX(), getY() + 0.15, getZ(), Math.min(40, 12 + parts.size() * 2), 0.7, 0.18, 0.7, 0.12);
+                    getX(), getY() + 0.25, getZ(), Math.min(36, 12 + parts.size() * 2), 0.75, 0.22, 0.75, 0.12);
         }
         this.level().playSound(null, blockPosition(), sample.getSoundType().getBreakSound(),
-                SoundSource.BLOCKS, 1.0F, 0.72F);
+                SoundSource.BLOCKS, 1.0F, 0.70F);
     }
 
     public void applyBulletDamage(float dmg) {
@@ -222,21 +210,12 @@ public class CollapsedStructureEntity extends Entity {
         }
     }
 
-    @Override
-    public boolean isPickable() {
-        return true;
-    }
-
-    @Override
-    public boolean canBeCollidedWith() {
-        return true;
-    }
+    @Override public boolean isPickable() { return true; }
+    @Override public boolean canBeCollidedWith() { return true; }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide) {
-            applyBulletDamage(amount * 5.0F);
-        }
+        if (!this.level().isClientSide) applyBulletDamage(amount * 5.0F);
         return true;
     }
 
@@ -255,20 +234,13 @@ public class CollapsedStructureEntity extends Entity {
             minZ = Math.min(minZ, p.relPos().getZ() - 0.5);
             maxZ = Math.max(maxZ, p.relPos().getZ() + 0.5);
         }
-        // Keep base bounding compact when tilted so players can navigate around wreckage
-        float maxTilt = Math.max(Math.abs(getTiltX()), Math.abs(getTiltZ()));
-        double heightScale = Math.max(0.45, Math.cos(Math.toRadians(Math.min(70.0F, maxTilt))));
-        return new AABB(
-                getX() + minX, getY() + minY, getZ() + minZ,
-                getX() + maxX, getY() + minY + (maxY - minY) * heightScale, getZ() + maxZ
-        );
+        return new AABB(getX() + minX, getY() + minY, getZ() + minZ,
+                getX() + maxX, getY() + maxY * 0.72, getZ() + maxZ);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("Cluster")) {
-            this.entityData.set(DATA_CLUSTER, tag.getCompound("Cluster"));
-        }
+        if (tag.contains("Cluster")) this.entityData.set(DATA_CLUSTER, tag.getCompound("Cluster"));
         this.entityData.set(DATA_TILT_X, tag.getFloat("TiltX"));
         this.entityData.set(DATA_TILT_Z, tag.getFloat("TiltZ"));
         this.entityData.set(DATA_SETTLED, tag.getBoolean("Settled"));

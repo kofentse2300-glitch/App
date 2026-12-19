@@ -2,6 +2,7 @@ package com.tacticalarmory.registry;
 
 import com.tacticalarmory.TacticalArmoryMod;
 import com.tacticalarmory.destruction.CollapsedStructureEntity;
+import com.tacticalarmory.injury.RagdollCorpseEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -20,6 +21,15 @@ public final class ModEntities {
                             .updateInterval(2)
                             .fireImmune()
                             .build(TacticalArmoryMod.MOD_ID + ":collapsed_structure"));
+
+    public static final RegistryObject<EntityType<RagdollCorpseEntity>> RAGDOLL_CORPSE =
+            ENTITY_TYPES.register("ragdoll_corpse", () ->
+                    EntityType.Builder.<RagdollCorpseEntity>of(RagdollCorpseEntity::new, MobCategory.MISC)
+                            .sized(0.85F, 0.35F)
+                            .clientTrackingRange(10)
+                            .updateInterval(2)
+                            .fireImmune()
+                            .build(TacticalArmoryMod.MOD_ID + ":ragdoll_corpse"));
 
     private ModEntities() {}
 }

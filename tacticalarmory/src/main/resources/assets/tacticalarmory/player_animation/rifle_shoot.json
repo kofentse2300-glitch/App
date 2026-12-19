@@ -1,0 +1,60 @@
+{
+  "version": 3,
+  "name": "rifle_shoot",
+  "author": "Tactical Armory",
+  "emote": {
+    "beginTick": 0,
+    "endTick": 6,
+    "stopTick": 6,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "outCubic",
+        "torso": {
+          "pitch": -6,
+          "yaw": -18
+        },
+        "rightArm": {
+          "pitch": -92,
+          "yaw": -6,
+          "roll": 6,
+          "bend": -18,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -84,
+          "yaw": 34,
+          "roll": -10,
+          "bend": -28,
+          "axis": 0
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "inOutSine",
+        "torso": {
+          "pitch": 4,
+          "yaw": -16
+        },
+        "rightArm": {
+          "pitch": -74,
+          "yaw": -8,
+          "roll": 6,
+          "bend": -22,
+          "axis": 0
+        },
+        "leftArm": {
+          "pitch": -68,
+          "yaw": 34,
+          "roll": -10,
+          "bend": -36,
+          "axis": 0
+        }
+      }
+    ]
+  }
+}

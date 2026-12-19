@@ -8,9 +8,9 @@ public final class DentMath {
 
     public static float computeDentDelta(float weaponDentPower, float blockHardness) {
         if (blockHardness < 0.0F) return 0.0F; // Unbreakable (e.g., bedrock)
-        float resistance = Math.max(0.5F, 1.0F + blockHardness * 0.45F);
+        float resistance = Math.max(0.6F, 0.85F + blockHardness * 0.28F);
         float delta = weaponDentPower / resistance;
-        return Math.max(0.04F, Math.min(0.45F, delta));
+        return Math.max(0.09F, Math.min(0.45F, delta));
     }
 
     public static float applyDent(float currentRemaining, float dentDelta) {
@@ -23,6 +23,6 @@ public final class DentMath {
 
     public static float craterScale(float remainingRatio) {
         float damage = Math.max(0.0F, Math.min(1.0F, 1.0F - remainingRatio));
-        return 0.14F + damage * 0.46F;
+        return 0.24F + damage * 0.56F;
     }
 }

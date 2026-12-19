@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 public class GunActionPacket {
     public static final byte ACTION_SHOOT = 0;
     public static final byte ACTION_RELOAD = 1;
+    public static final byte ACTION_INSPECT = 2;
 
     private final byte action;
     private final boolean aiming;
@@ -54,12 +55,17 @@ public class GunActionPacket {
 
                 gun.setAmmo(held, gun.getAmmo(held) - 1);
                 tag.putLong(GunItem.TAG_COOLDOWN_END, now + gun.spec.fireIntervalTicks);
+                gun.triggerGunAnim(held, player, "shoot");
 
                 player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE,
                         SoundSource.PLAYERS, 0.85F, gun.spec.shotSoundPitch + 0.55F);
                 BallisticRaycaster.fireWeapon(player, gun.spec, msg.aiming);
             } else if (msg.action == ACTION_RELOAD) {
                 startReload(player, held, gun, now);
+            } else if (msg.action == ACTION_INSPECT) {
+                if (!gun.isReloading(held, now)) {
+                    gun.triggerGunAnim(held, player, "inspect");
+                }
             }
         });
         ctx.setPacketHandled(true);
@@ -74,6 +80,7 @@ public class GunActionPacket {
             return;
         }
         held.getOrCreateTag().putLong(GunItem.TAG_RELOAD_END, now + gun.spec.reloadTicks);
+        gun.triggerGunAnim(held, player, "reload");
         player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_DOOR_CLOSE,
                 SoundSource.PLAYERS, 0.65F, gun.spec.reloadSoundPitch);
     }

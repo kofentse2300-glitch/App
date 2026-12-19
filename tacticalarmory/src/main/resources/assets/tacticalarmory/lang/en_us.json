@@ -9,8 +9,9 @@
   "item.tacticalarmory.ammo_12gauge": "12-Gauge Buckshot Shells",
   "item.tacticalarmory.ammo_762": "7.62mm Match Rounds",
   "entity.tacticalarmory.collapsed_structure": "Collapsed Structure",
+  "entity.tacticalarmory.ragdoll_corpse": "Fallen Corpse",
   "key.categories.tacticalarmory": "Tactical Armory",
   "key.tacticalarmory.reload": "Reload Weapon",
-  "key.tacticalarmory.shader_menu": "Shader & Motion Settings",
+  "key.tacticalarmory.shader_menu": "Shader & Body-Cam Settings",
   "key.tacticalarmory.inspect": "Inspect Weapon"
 }

@@ -1,10 +1,11 @@
 package com.tacticalarmory.gun;
 
-import com.tacticalarmory.client.render.GunItemRenderer;
+import com.tacticalarmory.client.render.GeoGunRenderer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,21 +14,56 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import software.bernie.geckolib.animatable.GeoItem;
+import software.bernie.geckolib.animatable.SingletonGeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class GunItem extends Item {
+public class GunItem extends Item implements GeoItem {
     public static final String TAG_AMMO = "Ammo";
     public static final String TAG_RELOAD_END = "ReloadEndTick";
     public static final String TAG_COOLDOWN_END = "CooldownEndTick";
 
+    public static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
+    public static final RawAnimation ANIM_SHOOT = RawAnimation.begin().thenPlay("shoot");
+    public static final RawAnimation ANIM_RELOAD = RawAnimation.begin().thenPlay("reload");
+    public static final RawAnimation ANIM_INSPECT = RawAnimation.begin().thenPlay("inspect");
+
     public final GunSpec spec;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public GunItem(GunSpec spec) {
         super(new Item.Properties().stacksTo(1));
         this.spec = spec;
+        SingletonGeoAnimatable.registerSyncedAnimatable(this);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 2, state -> PlayState.CONTINUE)
+                .triggerableAnim("shoot", ANIM_SHOOT)
+                .triggerableAnim("reload", ANIM_RELOAD)
+                .triggerableAnim("inspect", ANIM_INSPECT)
+                .triggerableAnim("idle", ANIM_IDLE));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.cache;
+    }
+
+    public void triggerGunAnim(ItemStack stack, Player player, String animName) {
+        if (player.level() instanceof ServerLevel sl) {
+            triggerAnim(player, GeoItem.getOrAssignId(stack, sl), "main", animName);
+        }
     }
 
     public int getAmmo(ItemStack stack) {
@@ -98,16 +134,21 @@ public class GunItem extends Item {
         tip.add(Component.literal("Ammo: " + getAmmo(stack) + " / " + spec.magSize).withStyle(ChatFormatting.GOLD));
         tip.add(Component.literal("Damage: " + String.format("%.1f", spec.damagePerPellet)
                 + (spec.pellets > 1 ? " x" + spec.pellets : "")).withStyle(ChatFormatting.GRAY));
-        tip.add(Component.literal("R: Reload | RMB: Aim | O: Shaders").withStyle(ChatFormatting.DARK_GRAY));
+        tip.add(Component.literal("R: Reload | RMB: Aim | G: Inspect | O: Shaders").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
+            private GeoGunRenderer renderer;
+
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return GunItemRenderer.getInstance();
+                if (this.renderer == null) {
+                    this.renderer = new GeoGunRenderer();
+                }
+                return this.renderer;
             }
         });
     }
