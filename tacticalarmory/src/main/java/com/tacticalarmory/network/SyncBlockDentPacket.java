@@ -1,7 +1,5 @@
 package com.tacticalarmory.network;
 
-import com.tacticalarmory.destruction.BlockDentRecord;
-import com.tacticalarmory.destruction.ClientDentCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -34,13 +32,8 @@ public class SyncBlockDentPacket {
 
     public static void handle(SyncBlockDentPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
         NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            if (msg.remove || msg.data == null) {
-                ClientDentCache.remove(msg.pos);
-            } else {
-                ClientDentCache.put(msg.pos, BlockDentRecord.load(msg.data));
-            }
-        }));
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.tacticalarmory.client.ClientPacketHandlers.handleBlockDent(msg.pos, msg.data, msg.remove)));
         ctx.setPacketHandled(true);
     }
 }

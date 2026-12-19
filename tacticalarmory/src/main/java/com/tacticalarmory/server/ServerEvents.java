@@ -11,6 +11,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
@@ -19,12 +21,15 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class ServerEvents {
     @SubscribeEvent
     public void onLivingTick(LivingEvent.LivingTickEvent event) {
-        MobInjuryManager.tickEntity(event.getEntity());
+        LivingEntity living = event.getEntity();
+        if (living == null || living.isRemoved() || !living.isAlive()) return;
+        MobInjuryManager.tickEntity(living);
     }
 
     @SubscribeEvent
@@ -34,22 +39,28 @@ public class ServerEvents {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onLivingDeath(LivingDeathEvent event) {
+        if (event.isCanceled()) return;
         LivingEntity dead = event.getEntity();
-        if (dead.level().isClientSide || dead instanceof Player) return;
-        MobInjuryState st = MobInjuryManager.getState(dead);
-        if (st.hasAnyInjury() || event.getSource().getEntity() instanceof Player) {
-            HitZone zone = (st.lastHitZoneOrdinal >= 0 && st.lastHitZoneOrdinal < HitZone.values().length)
-                    ? HitZone.values()[st.lastHitZoneOrdinal] : HitZone.CHEST;
-            RagdollCorpseEntity.spawnFromLiving(dead, zone, MobInjuryManager.getLastShotDir(dead));
-            // Hide vanilla despawn puff by discarding after loot drops? Better: set deathTime=19 right after spawn
-            dead.deathTime = 19;
+        if (dead == null || dead.level().isClientSide || dead instanceof Player) return;
+        if (dead instanceof EnderDragon || dead instanceof WitherBoss) return;
+        try {
+            MobInjuryState st = MobInjuryManager.getState(dead);
+            if (st.hasAnyInjury() || event.getSource().getEntity() instanceof Player) {
+                HitZone zone = (st.lastHitZoneOrdinal >= 0 && st.lastHitZoneOrdinal < HitZone.values().length)
+                        ? HitZone.values()[st.lastHitZoneOrdinal] : HitZone.CHEST;
+                RagdollCorpseEntity.spawnFromLiving(dead, zone, MobInjuryManager.getLastShotDir(dead));
+                dead.deathTime = 19;
+            }
+        } catch (Throwable ignored) {
+            // Never crash a server during entity death handling
         }
     }
 
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
+        if (event.getSource() == null) return;
         Entity attacker = event.getSource().getEntity();
         if (attacker instanceof LivingEntity living && !(attacker instanceof Player)) {
             if (!MobInjuryManager.getState(living).canUseMeleeAttack()) {
@@ -60,6 +71,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onLivingHurt(LivingHurtEvent event) {
+        if (event.getSource() == null) return;
         Entity attacker = event.getSource().getEntity();
         if (attacker instanceof LivingEntity living && !(attacker instanceof Player)) {
             float scale = MobInjuryManager.getState(living).meleeDamageScale();
@@ -73,7 +85,7 @@ public class ServerEvents {
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
+        if (event.phase != TickEvent.Phase.END || event.player == null || event.player.level().isClientSide) return;
         Player player = event.player;
         ItemStack held = player.getMainHandItem();
         if (!(held.getItem() instanceof GunItem gun)) return;

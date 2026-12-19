@@ -24,7 +24,7 @@ import java.util.Map;
 
 public class WorldDentManager extends SavedData {
     private static final String DATA_NAME = "tacticalarmory_dents";
-    private static final int MAX_CLUSTER_BLOCKS = 64;
+    private static final int MAX_CLUSTER_BLOCKS = 48;
 
     private final Map<BlockPos, BlockDentRecord> dents = new HashMap<>();
 
@@ -63,7 +63,7 @@ public class WorldDentManager extends SavedData {
 
     public void applyBulletImpact(ServerLevel level, BlockPos pos, Vec3 hitPos, Direction face, Vec3 shotDir, float dentPower) {
         BlockState state = level.getBlockState(pos);
-        if (state.isAir() || state.liquid()) return;
+        if (!level.isLoaded(pos) || state.isAir() || state.liquid()) return;
 
         float hardness = state.getDestroySpeed(level, pos);
         float delta = DentMath.computeDentDelta(dentPower, hardness);

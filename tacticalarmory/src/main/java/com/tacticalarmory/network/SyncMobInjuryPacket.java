@@ -1,7 +1,5 @@
 package com.tacticalarmory.network;
 
-import com.tacticalarmory.injury.ClientInjuryCache;
-import com.tacticalarmory.injury.MobInjuryState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
@@ -30,13 +28,8 @@ public class SyncMobInjuryPacket {
 
     public static void handle(SyncMobInjuryPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
         NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            if (msg.data != null) {
-                MobInjuryState st = new MobInjuryState();
-                st.load(msg.data);
-                ClientInjuryCache.put(msg.entityId, st);
-            }
-        }));
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.tacticalarmory.client.ClientPacketHandlers.handleMobInjury(msg.entityId, msg.data)));
         ctx.setPacketHandled(true);
     }
 }

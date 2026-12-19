@@ -1,12 +1,12 @@
 {
   "id": "zalith_ultra",
-  "name": "Zalith Ultra (Max FPS)",
-  "description": "Single-tap ACES filmic tone mapping & realistic warm/cool grading with zero bloom lag.",
+  "name": "Realistic Lite (Zalith FPS)",
+  "description": "Sharp ACES filmic lighting, real day/sunset/night grading, aerial haze & gentle bloom tuned for Zalith.",
   "vertexShader": "tactical_post.vsh",
   "fragmentShader": "zalith_ultra.fsh",
-  "exposure": 1.1,
-  "contrast": 1.12,
-  "saturation": 1.14,
-  "bloom": 0.0,
-  "vignette": 0.3
+  "exposure": 1.12,
+  "contrast": 1.14,
+  "saturation": 1.16,
+  "bloom": 0.42,
+  "vignette": 0.32
 }

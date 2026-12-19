@@ -14,15 +14,16 @@ public final class ClientInjuryCache {
         }
     }
 
+    public static void remove(int entityId) {
+        STATES.remove(entityId);
+    }
+
     public static MobInjuryState get(int entityId) {
         return STATES.get(entityId);
     }
 
     public static void tickClient() {
-        STATES.entrySet().removeIf(e -> {
-            e.getValue().tick();
-            return false;
-        });
+        STATES.forEach((id, st) -> st.tick());
     }
 
     public static void clear() {

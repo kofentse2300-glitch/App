@@ -1,12 +1,12 @@
 {
   "id": "cinematic",
-  "name": "Cinematic (4-Tap Bloom)",
-  "description": "Balanced golden-hour filmic look with lightweight 4-tap soft bloom.",
+  "name": "Realistic Ultra (Cinematic)",
+  "description": "Full 8-tap golden-hour bloom, chromatic optics, sun-shaft haze, film grain & adaptive sharpening.",
   "vertexShader": "tactical_post.vsh",
   "fragmentShader": "cinematic.fsh",
-  "exposure": 1.12,
-  "contrast": 1.14,
-  "saturation": 1.16,
-  "bloom": 0.55,
+  "exposure": 1.14,
+  "contrast": 1.16,
+  "saturation": 1.18,
+  "bloom": 0.65,
   "vignette": 0.42
 }

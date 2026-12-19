@@ -26,7 +26,12 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public void render(RagdollCorpseEntity corpse, float entityYaw, float partialTick,
                        PoseStack ps, MultiBufferSource buf, int packedLight) {
-        LivingEntity puppet = corpse.getOrCreateClientPuppet(corpse.level());
+        LivingEntity puppet;
+        try {
+            puppet = corpse.getOrCreateClientPuppet(corpse.level());
+        } catch (Throwable t) {
+            return;
+        }
         if (puppet == null) return;
 
         EntityRenderer<?> rawRenderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(puppet);
@@ -36,7 +41,6 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
         float roll = Mth.lerp(partialTick, corpse.prevRoll, corpse.getCorpseRoll());
         int zone = corpse.getDeathZoneOrdinal();
 
-        // Populate ClientInjuryCache for the corpse puppet so HumanoidModelMixin locks the limb pose AFTER setupAnim!
         MobInjuryState pose = new MobInjuryState();
         if (zone == HitZone.HEAD.ordinal()) {
             pose.headShot = true;
@@ -51,23 +55,29 @@ public class RagdollCorpseRenderer extends EntityRenderer<RagdollCorpseEntity> {
             pose.rightArmInjured = true;
             pose.leftLegInjured = true;
         }
+
         ClientInjuryCache.put(puppet.getId(), pose);
+        try {
+            ps.pushPose();
+            ps.translate(0.0D, 0.14D, 0.0D);
+            ps.mulPose(Axis.YP.rotationDegrees(180.0F - corpse.getCorpseYaw()));
+            ps.mulPose(Axis.XP.rotationDegrees(pitch));
+            ps.mulPose(Axis.ZP.rotationDegrees(roll));
 
-        ps.pushPose();
-        ps.translate(0.0D, 0.14D, 0.0D);
-        ps.mulPose(Axis.YP.rotationDegrees(180.0F - corpse.getCorpseYaw()));
-        ps.mulPose(Axis.XP.rotationDegrees(pitch));
-        ps.mulPose(Axis.ZP.rotationDegrees(roll));
+            puppet.yBodyRot = 0.0F;
+            puppet.yBodyRotO = 0.0F;
+            puppet.setYRot(0.0F);
+            puppet.yRotO = 0.0F;
+            puppet.yHeadRot = 0.0F;
+            puppet.yHeadRotO = 0.0F;
 
-        puppet.yBodyRot = 0.0F;
-        puppet.yBodyRotO = 0.0F;
-        puppet.setYRot(0.0F);
-        puppet.yRotO = 0.0F;
-        puppet.yHeadRot = 0.0F;
-        puppet.yHeadRotO = 0.0F;
-
-        livingRenderer.render(puppet, 0.0F, 0.0F, ps, buf, packedLight);
-        ps.popPose();
+            livingRenderer.render(puppet, 0.0F, 0.0F, ps, buf, packedLight);
+            ps.popPose();
+        } catch (Throwable ignored) {
+            // Protect client render loop from any modded mob renderer issue
+        } finally {
+            ClientInjuryCache.remove(puppet.getId());
+        }
     }
 
     @Override

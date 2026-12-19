@@ -33,11 +33,11 @@ public final class TacticalShaderLoader {
     private static final List<ShaderPackConfig> PACKS = new ArrayList<>();
     private static ShaderPackConfig activePack = ShaderPackConfig.offPreset();
 
-    public static float userExposure = 1.10F;
-    public static float userContrast = 1.12F;
-    public static float userSaturation = 1.14F;
-    public static float userBloom = 0.0F;
-    public static float userVignette = 0.30F;
+    public static float userExposure = 1.12F;
+    public static float userContrast = 1.14F;
+    public static float userSaturation = 1.16F;
+    public static float userBloom = 0.42F;
+    public static float userVignette = 0.32F;
 
     private static int programId = 0;
     private static int copyTex = 0;
@@ -47,12 +47,13 @@ public final class TacticalShaderLoader {
     private static int attribPos = -1;
     private static int attribUv = -1;
 
-    // Cached uniform locations (zero per-frame GL queries!)
     private static int uDiffuse = -1, uTexelSize = -1, uExposure = -1, uContrast = -1;
     private static int uSaturation = -1, uBloom = -1, uVignette = -1, uFlash = -1, uTime = -1;
+    private static int uDayTime = -1, uRain = -1, uUnderWater = -1;
 
     private static boolean glBroken = false;
     private static boolean initialized = false;
+    private static boolean checkedFirstDraw = false;
 
     public static void initializeAndScan() {
         PACKS.clear();
@@ -69,9 +70,8 @@ public final class TacticalShaderLoader {
             TacticalArmoryMod.LOGGER.warn("Could not scan external shader dir: {}", e.getMessage());
         }
 
-        // Default to ultra-fast single-tap shader for silky-smooth FPS on Zalith Launcher!
         selectPack("zalith_ultra");
-        initialized = true;
+        initialized = PACKS.size() > 1;
     }
 
     public static Path getShaderDir() {
@@ -86,7 +86,7 @@ public final class TacticalShaderLoader {
     public static ShaderPackConfig getActivePack() { return activePack; }
 
     public static void selectPack(String id) {
-        if (!initialized && PACKS.isEmpty()) return;
+        if (PACKS.isEmpty()) return;
         ShaderPackConfig chosen = PACKS.stream().filter(p -> p.id.equalsIgnoreCase(id)).findFirst().orElse(PACKS.get(0));
         activePack = chosen;
         userExposure = chosen.exposure;
@@ -95,6 +95,7 @@ public final class TacticalShaderLoader {
         userBloom = chosen.bloom;
         userVignette = chosen.vignette;
         glBroken = false;
+        checkedFirstDraw = false;
         disposeProgram();
 
         if (!"off".equals(chosen.id) && chosen.vertexSource != null && chosen.fragmentSource != null) {
@@ -181,6 +182,9 @@ public final class TacticalShaderLoader {
             uVignette = GL20.glGetUniformLocation(prog, "uVignette");
             uFlash = GL20.glGetUniformLocation(prog, "uFlash");
             uTime = GL20.glGetUniformLocation(prog, "uTime");
+            uDayTime = GL20.glGetUniformLocation(prog, "uDayTime");
+            uRain = GL20.glGetUniformLocation(prog, "uRain");
+            uUnderWater = GL20.glGetUniformLocation(prog, "uUnderWater");
             ensureQuadVbo();
         } catch (Throwable t) {
             glBroken = true;
@@ -201,10 +205,7 @@ public final class TacticalShaderLoader {
 
     private static void ensureQuadVbo() {
         if (quadVbo != 0) return;
-        float[] data = {
-                -1,-1,0,0,  1,-1,1,0,  1,1,1,1,
-                -1,-1,0,0,  1, 1,1,1, -1,1,0,1
-        };
+        float[] data = {-1,-1,0,0, 1,-1,1,0, 1,1,1,1, -1,-1,0,0, 1,1,1,1, -1,1,0,1};
         FloatBuffer buf = BufferUtils.createFloatBuffer(data.length);
         buf.put(data).flip();
         quadVbo = GL15.glGenBuffers();
@@ -232,13 +233,19 @@ public final class TacticalShaderLoader {
         if (glBroken || "off".equals(activePack.id) || programId == 0) return;
 
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
         RenderTarget target = mc.getMainRenderTarget();
         int w = target.width;
         int h = target.height;
         if (w <= 0 || h <= 0) return;
 
+        // Compute normalized daylight factor: 1.0 = noon, 0.5 = dawn/dusk, 0.0 = midnight
+        float sunAngle = (mc.level.getDayTime() % 24000L) / 24000.0F;
+        float dayFactor = (float) Math.max(0.0, Math.min(1.0, Math.sin(sunAngle * Math.PI * 2.0) * 0.5 + 0.5));
+        float rainLevel = mc.level.getRainLevel(1.0F);
+        float underwater = mc.player.isUnderWater() ? 1.0F : 0.0F;
+
         try {
-            // Fast texture copy directly from active main RenderTarget (zero FBO switch/stall!)
             GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, target.frameBufferId);
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
             ensureCopyTexture(w, h);
@@ -260,6 +267,9 @@ public final class TacticalShaderLoader {
             if (uVignette >= 0) GL20.glUniform1f(uVignette, userVignette);
             if (uFlash >= 0) GL20.glUniform1f(uFlash, flashIntensity);
             if (uTime >= 0) GL20.glUniform1f(uTime, timeSec);
+            if (uDayTime >= 0) GL20.glUniform1f(uDayTime, dayFactor);
+            if (uRain >= 0) GL20.glUniform1f(uRain, rainLevel);
+            if (uUnderWater >= 0) GL20.glUniform1f(uUnderWater, underwater);
 
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, quadVbo);
             if (attribPos >= 0) {
@@ -274,14 +284,24 @@ public final class TacticalShaderLoader {
             if (attribPos >= 0) GL20.glDisableVertexAttribArray(attribPos);
             if (attribUv >= 0) GL20.glDisableVertexAttribArray(attribUv);
 
+            if (!checkedFirstDraw) {
+                checkedFirstDraw = true;
+                int err = GL11.glGetError();
+                if (err != GL11.GL_NO_ERROR) {
+                    TacticalArmoryMod.LOGGER.warn("Disabling shader pass after GL error 0x{}", Integer.toHexString(err));
+                    glBroken = true;
+                }
+            }
+        } catch (Throwable t) {
+            TacticalArmoryMod.LOGGER.warn("Disabling shader pass after exception: {}", t.getMessage());
+            glBroken = true;
+        } finally {
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
             GL20.glUseProgram(0);
             GL11.glDepthMask(true);
             GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glEnable(GL11.GL_BLEND);
             GL11.glEnable(GL11.GL_CULL_FACE);
-        } catch (Throwable t) {
-            TacticalArmoryMod.LOGGER.warn("Disabling shader pass after GL error: {}", t.getMessage());
-            glBroken = true;
         }
     }
 

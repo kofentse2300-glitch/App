@@ -121,7 +121,9 @@ public class RagdollCorpseEntity extends Entity {
         String id = this.entityData.get(DATA_ENTITY_ID);
         if (clientPuppet == null || !id.equals(lastPuppetId)) {
             lastPuppetId = id;
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(id));
+            ResourceLocation rl = ResourceLocation.tryParse(id);
+            if (rl == null || !BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) return null;
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl);
             Entity created = type.create(level);
             if (created instanceof LivingEntity le) {
                 if (le instanceof net.minecraft.world.entity.Mob mob) mob.setNoAi(true);

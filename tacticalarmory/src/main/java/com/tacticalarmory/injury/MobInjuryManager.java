@@ -121,7 +121,7 @@ public final class MobInjuryManager {
             if (entity.level() instanceof ServerLevel sl && entity.tickCount % 6 == 0) {
                 spawnBloodBurst(sl, entity.getX(), entity.getY() + 0.35, entity.getZ(), 5);
             }
-            if (bleedDmg) {
+            if (bleedDmg && entity.isAlive() && !entity.isRemoved()) {
                 entity.hurt(entity.damageSources().magic(), 3.0F);
             }
         }

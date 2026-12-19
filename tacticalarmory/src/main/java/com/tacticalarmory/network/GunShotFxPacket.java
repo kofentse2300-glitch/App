@@ -1,7 +1,5 @@
 package com.tacticalarmory.network;
 
-import com.tacticalarmory.client.ClientEvents;
-import com.tacticalarmory.gun.GunSpec;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -53,11 +51,9 @@ public class GunShotFxPacket {
 
     public static void handle(GunShotFxPacket msg, Supplier<NetworkEvent.Context> ctxSupplier) {
         NetworkEvent.Context ctx = ctxSupplier.get();
-        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            GunSpec[] specs = GunSpec.values();
-            GunSpec spec = (msg.specOrdinal >= 0 && msg.specOrdinal < specs.length) ? specs[msg.specOrdinal] : GunSpec.M4A1;
-            ClientEvents.onShotFx(msg.shooterId, spec, msg.start, msg.end, msg.hitEntity, msg.hitZoneOrdinal);
-        }));
+        ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                com.tacticalarmory.client.ClientPacketHandlers.handleShotFx(
+                        msg.shooterId, msg.specOrdinal, msg.start, msg.end, msg.hitEntity, msg.hitZoneOrdinal)));
         ctx.setPacketHandled(true);
     }
 }

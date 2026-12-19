@@ -1,8 +1,6 @@
 package com.tacticalarmory.gun;
 
-import com.tacticalarmory.client.render.GeoGunRenderer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -61,16 +59,19 @@ public class GunItem extends Item implements GeoItem {
     }
 
     public void triggerGunAnim(ItemStack stack, Player player, String animName) {
+        if (stack.isEmpty() || player == null) return;
         if (player.level() instanceof ServerLevel sl) {
-            triggerAnim(player, GeoItem.getOrAssignId(stack, sl), "main", animName);
+            try {
+                triggerAnim(player, GeoItem.getOrAssignId(stack, sl), "main", animName);
+            } catch (Throwable ignored) {
+                // Never crash the server if GeckoLib hasn't assigned an ID yet
+            }
         }
     }
 
     public int getAmmo(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(TAG_AMMO)) {
-            return spec.magSize;
-        }
+        if (tag == null || !tag.contains(TAG_AMMO)) return spec.magSize;
         return Math.max(0, Math.min(spec.magSize, tag.getInt(TAG_AMMO)));
     }
 
@@ -93,8 +94,7 @@ public class GunItem extends Item implements GeoItem {
     }
 
     public boolean canFire(ItemStack stack, long gameTime) {
-        if (getAmmo(stack) <= 0) return false;
-        if (isReloading(stack, gameTime)) return false;
+        if (getAmmo(stack) <= 0 || isReloading(stack, gameTime)) return false;
         CompoundTag tag = stack.getTag();
         return tag == null || tag.getLong(TAG_COOLDOWN_END) <= gameTime;
     }
@@ -103,9 +103,7 @@ public class GunItem extends Item implements GeoItem {
         int total = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack st = player.getInventory().getItem(i);
-            if (st.getItem() instanceof AmmoItem ammo && ammo.ammoId.equals(spec.ammoId)) {
-                total += st.getCount();
-            }
+            if (st.getItem() instanceof AmmoItem ammo && ammo.ammoId.equals(spec.ammoId)) total += st.getCount();
         }
         return total;
     }
@@ -140,16 +138,6 @@ public class GunItem extends Item implements GeoItem {
     @Override
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-        consumer.accept(new IClientItemExtensions() {
-            private GeoGunRenderer renderer;
-
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (this.renderer == null) {
-                    this.renderer = new GeoGunRenderer();
-                }
-                return this.renderer;
-            }
-        });
+        consumer.accept(com.tacticalarmory.client.render.GeoGunRenderer.createClientExtensions());
     }
 }
