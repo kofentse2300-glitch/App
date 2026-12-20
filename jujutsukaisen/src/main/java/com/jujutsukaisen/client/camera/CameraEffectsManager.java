@@ -29,6 +29,8 @@ public final class CameraEffectsManager {
     private static int shakeDuration = 1;
 
     private static float fovDelta = 0.0F;
+    private static float sprintFovTarget = 0.0F;
+    private static float sprintFovCurrent = 0.0F;
     private static int fovTicks = 0;
     private static int fovDuration = 1;
 
@@ -66,6 +68,10 @@ public final class CameraEffectsManager {
         shakeIntensity = Math.max(shakeIntensity, Mth.clamp(intensity, 0.0F, 3.0F));
         shakeDuration = Math.max(1, durationTicks);
         shakeTicks = Math.max(shakeTicks, shakeDuration);
+    }
+
+    public static void setSprintFovTarget(float target) {
+        sprintFovTarget = Mth.clamp(target, 0.0F, 12.0F);
     }
 
     public static void triggerFovKick(float delta, int durationTicks) {
@@ -113,6 +119,8 @@ public final class CameraEffectsManager {
             fovTicks--;
             if (fovTicks == 0) {
                 fovDelta = 0.0F;
+        sprintFovTarget = 0.0F;
+        sprintFovCurrent = 0.0F;
             }
         }
         if (impactFrameTicks > 0) {
@@ -130,6 +138,9 @@ public final class CameraEffectsManager {
         if (letterboxAmount < 0.005F) {
             letterboxAmount = 0.0F;
         }
+
+        sprintFovCurrent = Mth.lerp(0.16F, sprintFovCurrent, sprintFovTarget);
+        if (sprintFovCurrent < 0.05F) sprintFovCurrent = 0.0F;
 
         float targetDarken = cutsceneActive ? 0.42F : 0.0F;
         worldDarkenAmount = Mth.lerp(0.18F, worldDarkenAmount, targetDarken);
@@ -194,6 +205,7 @@ public final class CameraEffectsManager {
             fov += fovDelta * Mth.sin(t * Mth.PI);
         }
 
+        fov += sprintFovCurrent;
         event.setFOV(fov);
     }
 
@@ -291,6 +303,8 @@ public final class CameraEffectsManager {
         shakeIntensity = 0.0F;
         shakeTicks = 0;
         fovDelta = 0.0F;
+        sprintFovTarget = 0.0F;
+        sprintFovCurrent = 0.0F;
         fovTicks = 0;
         hitStopTicks = 0;
         impactFrameTicks = 0;

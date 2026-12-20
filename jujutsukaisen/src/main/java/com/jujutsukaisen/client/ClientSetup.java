@@ -2,6 +2,8 @@ package com.jujutsukaisen.client;
 
 import com.jujutsukaisen.JujutsuKaisenMod;
 import com.jujutsukaisen.capability.JujutsuDataClient;
+import com.jujutsukaisen.client.animation.ClientAnimationEvents;
+import com.jujutsukaisen.client.animation.JujutsuPlayerAnimator;
 import com.jujutsukaisen.client.camera.CameraEffectsManager;
 import com.jujutsukaisen.client.camera.ClientCameraEvents;
 import com.jujutsukaisen.client.hud.JujutsuHudOverlay;
@@ -28,8 +30,10 @@ public final class ClientSetup {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             TextureAssets.ensureInitialized();
+            JujutsuPlayerAnimator.register();
             MinecraftForge.EVENT_BUS.register(ClientInputHandler.class);
             MinecraftForge.EVENT_BUS.register(ClientCameraEvents.class);
+            MinecraftForge.EVENT_BUS.register(ClientAnimationEvents.class);
             MinecraftForge.EVENT_BUS.addListener(ClientSetup::onLoggingOut);
         });
     }
@@ -53,6 +57,7 @@ public final class ClientSetup {
         JujutsuDataClient.clear();
         CameraEffectsManager.clear();
         VfxBurstManager.clear();
+        JujutsuPlayerAnimator.clearCache();
     }
 
     private ClientSetup() {}

@@ -5,6 +5,7 @@ import com.jujutsukaisen.capability.CapabilityEvents;
 import com.jujutsukaisen.capability.CursedTechnique;
 import com.jujutsukaisen.capability.PlayerJujutsuData;
 import com.jujutsukaisen.capability.PlayerJujutsuDataProvider;
+import com.jujutsukaisen.combat.CombatHandler;
 import com.jujutsukaisen.entity.vfx.CursedVfxEntity;
 import com.jujutsukaisen.network.ModNetwork;
 import com.jujutsukaisen.registry.ModEntities;
@@ -83,38 +84,7 @@ public class AbilityInputC2SPacket {
                 if (data.isCutsceneActive()) {
                     return;
                 }
-                int step = data.advanceCombo(level.getGameTime(), PlayerJujutsuData.DEFAULT_COMBO_WINDOW_TICKS);
-                Vec3 arcPos = eye.add(look.scale(1.6)).add(0.0, -0.25, 0.0);
-                boolean isFinisher = (step == PlayerJujutsuData.MAX_COMBO_STEPS - 1);
-                int primary = tech.getPrimaryColor();
-                int core = isFinisher ? 0xFF0A0206 : 0xFFFFFFFF;
-
-                ModNetwork.sendToNearby(level, arcPos.x, arcPos.y, arcPos.z, 48.0,
-                        new VfxBurstS2CPacket(
-                                VfxBurstS2CPacket.BurstType.SLASH_RIBBON,
-                                arcPos.x, arcPos.y, arcPos.z,
-                                look.x, look.y, look.z,
-                                isFinisher ? 2.4F : 1.55F,
-                                isFinisher ? 12 : 8,
-                                isFinisher ? 0xFFFF1A2F : primary,
-                                core
-                        ));
-
-                if (isFinisher) {
-                    ModNetwork.sendToNearby(level, arcPos.x, arcPos.y, arcPos.z, 48.0,
-                            new VfxBurstS2CPacket(
-                                    VfxBurstS2CPacket.BurstType.BLACK_FLASH_CRACK,
-                                    arcPos.x, arcPos.y, arcPos.z,
-                                    look.x, look.y, look.z,
-                                    2.1F, 14, 0xFFFF1428, 0xFF080205
-                            ));
-                    ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.hitStop(3));
-                    ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.impactFrame(3, 0xFFFF1E34));
-                    ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.shake(1.1F, 8));
-                    level.playSound(null, player.blockPosition(), ModSounds.BLACK_FLASH.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
-                } else {
-                    ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.shake(0.28F, 4));
-                }
+                CombatHandler.executeComboHit(player, data, moveForward, moveStrafe);
             }
             case STATE_O -> {
                 if (data.isOnCooldown(AbilitySlot.STATE_O)) {
@@ -164,6 +134,11 @@ public class AbilityInputC2SPacket {
                     level.addFreshEntity(vfx);
                 }
 
+                String handSignAnim = (tech == CursedTechnique.SHRINE) ? "handsign_shrine" : "handsign_limitless";
+                PlayAnimationS2CPacket signPkt = new PlayAnimationS2CPacket(player.getId(), handSignAnim, 4, false);
+                ModNetwork.sendToPlayer(player, signPkt);
+                ModNetwork.sendToTracking(player, signPkt);
+
                 ModNetwork.sendToPlayer(player,
                         CameraEffectS2CPacket.startCutscene(tech.getId(), cutsceneTicks, tech.getPrimaryColor()));
                 ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.fovKick(-9.0F, 24));
@@ -184,6 +159,9 @@ public class AbilityInputC2SPacket {
                     return;
                 }
                 data.setCooldown(AbilitySlot.ABILITY_G, 24);
+                PlayAnimationS2CPacket dashPkt = new PlayAnimationS2CPacket(player.getId(), "dash_evade", 2, true);
+                ModNetwork.sendToPlayer(player, dashPkt);
+                ModNetwork.sendToTracking(player, dashPkt);
                 Vec3 dir = computeMoveDirection(player, moveForward, moveStrafe, look);
                 player.setDeltaMovement(dir.scale(1.45).add(0.0, 0.22, 0.0));
                 player.hurtMarked = true;
@@ -201,6 +179,9 @@ public class AbilityInputC2SPacket {
                     return;
                 }
                 data.setCooldown(AbilitySlot.ABILITY_X, 90);
+                PlayAnimationS2CPacket castPkt = new PlayAnimationS2CPacket(player.getId(), "ability_cast", 3, true);
+                ModNetwork.sendToPlayer(player, castPkt);
+                ModNetwork.sendToTracking(player, castPkt);
                 Vec3 center = eye.add(look.scale(3.0));
                 CursedVfxEntity vfx = ModEntities.CURSED_VFX.get().create(level);
                 if (vfx != null) {
@@ -225,6 +206,9 @@ public class AbilityInputC2SPacket {
                     return;
                 }
                 data.setCooldown(AbilitySlot.DASH, 18);
+                PlayAnimationS2CPacket dashPkt = new PlayAnimationS2CPacket(player.getId(), "dash_evade", 2, true);
+                ModNetwork.sendToPlayer(player, dashPkt);
+                ModNetwork.sendToTracking(player, dashPkt);
                 Vec3 dir = computeMoveDirection(player, moveForward, moveStrafe, look);
                 player.setDeltaMovement(dir.scale(1.15).add(0.0, 0.14, 0.0));
                 player.hurtMarked = true;
@@ -239,6 +223,9 @@ public class AbilityInputC2SPacket {
             return;
         }
         data.setCooldown(slot, cooldownTicks);
+        PlayAnimationS2CPacket castPkt = new PlayAnimationS2CPacket(player.getId(), "ability_cast", 2, true);
+        ModNetwork.sendToPlayer(player, castPkt);
+        ModNetwork.sendToTracking(player, castPkt);
         Vec3 start = player.getEyePosition().add(player.getLookAngle().normalize().scale(1.4));
         Vec3 end = start.add(player.getLookAngle().normalize().scale(6.0));
         ModNetwork.sendToNearby(level, start.x, start.y, start.z, 56.0,

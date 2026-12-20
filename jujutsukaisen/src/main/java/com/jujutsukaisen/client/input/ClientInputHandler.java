@@ -67,8 +67,12 @@ public final class ClientInputHandler {
         }
         byte forward = (byte) ((mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0));
         byte strafe = (byte) ((mc.options.keyLeft.isDown() ? 1 : 0) - (mc.options.keyRight.isDown() ? 1 : 0));
-        rightClickThrottle = 5;
-        ModNetwork.sendToServer(new AbilityInputC2SPacket(AbilityInputC2SPacket.Action.COMBO_RIGHT_CLICK, forward, strafe));
+        boolean sneakDash = mc.player.isShiftKeyDown() && (forward != 0 || strafe != 0);
+        rightClickThrottle = sneakDash ? 8 : 5;
+        AbilityInputC2SPacket.Action action = sneakDash
+                ? AbilityInputC2SPacket.Action.DASH
+                : AbilityInputC2SPacket.Action.COMBO_RIGHT_CLICK;
+        ModNetwork.sendToServer(new AbilityInputC2SPacket(action, forward, strafe));
     }
 
     private ClientInputHandler() {}

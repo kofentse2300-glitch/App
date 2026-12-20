@@ -3,6 +3,7 @@ package com.jujutsukaisen.network;
 import com.jujutsukaisen.JujutsuKaisenMod;
 import com.jujutsukaisen.network.packet.AbilityInputC2SPacket;
 import com.jujutsukaisen.network.packet.CameraEffectS2CPacket;
+import com.jujutsukaisen.network.packet.PlayAnimationS2CPacket;
 import com.jujutsukaisen.network.packet.SyncJujutsuDataS2CPacket;
 import com.jujutsukaisen.network.packet.VfxBurstS2CPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -59,6 +60,15 @@ public final class ModNetwork {
                 VfxBurstS2CPacket::encode,
                 VfxBurstS2CPacket::decode,
                 VfxBurstS2CPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
+        );
+
+        CHANNEL.registerMessage(
+                packetId++,
+                PlayAnimationS2CPacket.class,
+                PlayAnimationS2CPacket::encode,
+                PlayAnimationS2CPacket::decode,
+                PlayAnimationS2CPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
 
