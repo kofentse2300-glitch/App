@@ -2,6 +2,7 @@ package com.jujutsukaisen.registry;
 
 import com.jujutsukaisen.JujutsuKaisenMod;
 import com.jujutsukaisen.entity.vfx.CursedVfxEntity;
+import com.jujutsukaisen.entity.vfx.MalevolentShrineEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -16,11 +17,22 @@ public final class ModEntities {
             "cursed_vfx",
             () -> EntityType.Builder.<CursedVfxEntity>of(CursedVfxEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
-                    .clientTrackingRange(128)
+                    .clientTrackingRange(160)
                     .updateInterval(1)
                     .fireImmune()
                     .noSave()
                     .build("cursed_vfx")
+    );
+
+    public static final RegistryObject<EntityType<MalevolentShrineEntity>> MALEVOLENT_SHRINE = ENTITIES.register(
+            "malevolent_shrine",
+            () -> EntityType.Builder.<MalevolentShrineEntity>of(MalevolentShrineEntity::new, MobCategory.MISC)
+                    .sized(4.0F, 6.0F)
+                    .clientTrackingRange(192)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSave()
+                    .build("malevolent_shrine")
     );
 
     private ModEntities() {}

@@ -10,6 +10,7 @@ import com.jujutsukaisen.client.hud.JujutsuHudOverlay;
 import com.jujutsukaisen.client.input.ClientInputHandler;
 import com.jujutsukaisen.client.input.ModKeyMappings;
 import com.jujutsukaisen.client.render.CursedVfxRenderer;
+import com.jujutsukaisen.client.render.MalevolentShrineRenderer;
 import com.jujutsukaisen.client.render.TextureAssets;
 import com.jujutsukaisen.client.render.VfxBurstManager;
 import com.jujutsukaisen.registry.ModEntities;
@@ -46,6 +47,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CURSED_VFX.get(), CursedVfxRenderer::new);
+        event.registerEntityRenderer(ModEntities.MALEVOLENT_SHRINE.get(), MalevolentShrineRenderer::new);
     }
 
     @SubscribeEvent

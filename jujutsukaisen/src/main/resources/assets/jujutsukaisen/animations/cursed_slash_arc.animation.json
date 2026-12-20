@@ -1,0 +1,71 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cursed_slash_arc.play": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "root": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.4,
+                0.7,
+                0.4
+              ]
+            },
+            "0.12": {
+              "vector": [
+                1.25,
+                1.0,
+                1.15
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.45": {
+              "vector": [
+                1.55,
+                0.5,
+                1.35
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.6": {
+              "vector": [
+                1.75,
+                0.05,
+                1.4
+              ]
+            }
+          }
+        },
+        "inner_core": {
+          "position": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                -2
+              ]
+            },
+            "0.2": {
+              "vector": [
+                0,
+                0,
+                1.2
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.6": {
+              "vector": [
+                0,
+                0,
+                3.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -7,6 +7,8 @@ import com.jujutsukaisen.capability.PlayerJujutsuData;
 import com.jujutsukaisen.capability.PlayerJujutsuDataProvider;
 import com.jujutsukaisen.combat.CombatHandler;
 import com.jujutsukaisen.entity.vfx.CursedVfxEntity;
+import com.jujutsukaisen.entity.vfx.JujutsuVfxSpawner;
+import com.jujutsukaisen.entity.vfx.VfxModelType;
 import com.jujutsukaisen.network.ModNetwork;
 import com.jujutsukaisen.registry.ModEntities;
 import com.jujutsukaisen.registry.ModSounds;
@@ -126,12 +128,12 @@ public class AbilityInputC2SPacket {
                 data.startDomain(tech.getId(), 200, player.getX(), player.getY(), player.getZ());
                 data.setCooldown(AbilitySlot.DOMAIN_C, 120);
 
-                // Spawn Phase 1 GeckoLib 3D animated VFX sphere/ring prototype centered on caster
-                CursedVfxEntity vfx = ModEntities.CURSED_VFX.get().create(level);
-                if (vfx != null) {
-                    vfx.moveTo(player.getX(), player.getY() + 1.0, player.getZ(), player.getYRot(), 0.0F);
-                    vfx.configure(tech.getPrimaryColor(), 2.8F, 60);
-                    level.addFreshEntity(vfx);
+                JujutsuVfxSpawner.spawnDomainBarrier(level, player.position().add(0.0, 1.0, 0.0), tech.getPrimaryColor(), 4.5F, 200);
+                if (tech == CursedTechnique.SHRINE) {
+                    Vec3 behind = player.position().subtract(new Vec3(look.x, 0.0, look.z).normalize().scale(5.5));
+                    JujutsuVfxSpawner.spawnMalevolentShrine(level, behind, player.getYRot(), 1.65F, 200);
+                } else {
+                    JujutsuVfxSpawner.spawnVortex(level, player.position(), tech.getPrimaryColor(), 2.2F, 60);
                 }
 
                 String handSignAnim = (tech == CursedTechnique.SHRINE) ? "handsign_shrine" : "handsign_limitless";
@@ -183,12 +185,8 @@ public class AbilityInputC2SPacket {
                 ModNetwork.sendToPlayer(player, castPkt);
                 ModNetwork.sendToTracking(player, castPkt);
                 Vec3 center = eye.add(look.scale(3.0));
-                CursedVfxEntity vfx = ModEntities.CURSED_VFX.get().create(level);
-                if (vfx != null) {
-                    vfx.moveTo(center.x, center.y, center.z, player.getYRot(), player.getXRot());
-                    vfx.configure(tech == CursedTechnique.LIMITLESS ? 0xFFA23BFF : 0xFFFF3A18, 2.2F, 40);
-                    level.addFreshEntity(vfx);
-                }
+                JujutsuVfxSpawner.spawnEnergySphere(level, center,
+                        tech == CursedTechnique.LIMITLESS ? 0xFFA23BFF : 0xFFFF3A18, 2.0F, 50);
                 ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.impactFrame(3, tech.getPrimaryColor()));
                 ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.shake(1.3F, 16));
                 ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.fovKick(14.0F, 14));

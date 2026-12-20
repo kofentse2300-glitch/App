@@ -1,0 +1,131 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.energy_sphere.play": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "core": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1.0": {
+              "vector": [
+                180,
+                180,
+                90
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.0": {
+              "vector": [
+                360,
+                360,
+                180
+              ]
+            }
+          },
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.94,
+                0.94,
+                0.94
+              ]
+            },
+            "0.5": {
+              "vector": [
+                1.12,
+                1.12,
+                1.12
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "1.0": {
+              "vector": [
+                0.9,
+                0.9,
+                0.9
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "1.5": {
+              "vector": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.0": {
+              "vector": [
+                0.94,
+                0.94,
+                0.94
+              ]
+            }
+          }
+        },
+        "ring_a": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                10,
+                0,
+                -6
+              ]
+            },
+            "2.0": {
+              "vector": [
+                10,
+                360,
+                -6
+              ]
+            }
+          }
+        },
+        "ring_b": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                55,
+                0,
+                20
+              ]
+            },
+            "2.0": {
+              "vector": [
+                55,
+                -360,
+                20
+              ]
+            }
+          }
+        },
+        "ring_c": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -45,
+                35,
+                -35
+              ]
+            },
+            "2.0": {
+              "vector": [
+                -45,
+                395,
+                325
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

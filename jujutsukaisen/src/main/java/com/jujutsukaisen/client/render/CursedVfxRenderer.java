@@ -1,8 +1,10 @@
 package com.jujutsukaisen.client.render;
 
 import com.jujutsukaisen.entity.vfx.CursedVfxEntity;
+import com.jujutsukaisen.entity.vfx.VfxModelType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -23,9 +25,13 @@ public class CursedVfxRenderer extends GeoEntityRenderer<CursedVfxEntity> {
     @Override
     public RenderType getRenderType(CursedVfxEntity animatable, ResourceLocation texture,
                                     @Nullable MultiBufferSource bufferSource, float partialTick) {
-        float scrollU = (animatable.tickCount + partialTick) * 0.025F;
-        float scrollV = (animatable.tickCount + partialTick) * 0.015F;
-        return JujutsuRenderTypes.cursedEmissiveScroll(texture, scrollU, scrollV);
+        VfxModelType type = animatable.getModelType();
+        if (!type.isAdditive()) {
+            return JujutsuRenderTypes.cursedTranslucentNoCull(texture);
+        }
+        float t = animatable.tickCount + partialTick;
+        float speed = type.getScrollSpeed();
+        return JujutsuRenderTypes.cursedEmissiveScroll(texture, t * speed, t * speed * 0.62F);
     }
 
     @Override
@@ -33,17 +39,29 @@ public class CursedVfxRenderer extends GeoEntityRenderer<CursedVfxEntity> {
                           MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
                           float partialTick, int packedLight, int packedOverlay,
                           float red, float green, float blue, float alpha) {
+        VfxModelType type = animatable.getModelType();
         float p = animatable.getProgress(partialTick);
-        float popIn = Math.min(1.0F, p / 0.15F);
+        float popIn = Math.min(1.0F, p / (type == VfxModelType.DOMAIN_BARRIER ? 0.18F : 0.14F));
         float fadeOut = p > 0.72F ? 1.0F - (p - 0.72F) / 0.28F : 1.0F;
-        float easedScale = animatable.getVfxScale() * (0.25F + 0.75F * easeOutCubic(popIn)) * (0.85F + 0.15F * fadeOut);
+
+        // Align directional slash arcs and spatial cracks along entity yaw/pitch
+        if (type == VfxModelType.SLASH_ARC || type == VfxModelType.SPATIAL_CRACK) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(-animatable.getYRot()));
+            poseStack.mulPose(Axis.XP.rotationDegrees(animatable.getXRot()));
+        }
+
+        float scaleFactor = type == VfxModelType.DOMAIN_BARRIER
+                ? easeOutCubic(popIn)
+                : (0.28F + 0.72F * easeOutCubic(popIn));
+        float easedScale = animatable.getVfxScale() * scaleFactor;
         poseStack.scale(easedScale, easedScale, easedScale);
 
         int color = animatable.getColor();
         float r = ((color >> 16) & 0xFF) / 255.0F;
         float g = ((color >> 8) & 0xFF) / 255.0F;
         float b = (color & 0xFF) / 255.0F;
-        float a = Mth.clamp(fadeOut * popIn, 0.0F, 1.0F);
+        float baseAlpha = type == VfxModelType.DOMAIN_BARRIER ? 0.62F : 1.0F;
+        float a = Mth.clamp(fadeOut * popIn * baseAlpha, 0.0F, 1.0F);
 
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender,
                 partialTick, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, a);
@@ -54,14 +72,16 @@ public class CursedVfxRenderer extends GeoEntityRenderer<CursedVfxEntity> {
                                RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                                boolean isReRender, float partialTick, int packedLight, int packedOverlay,
                                float red, float green, float blue, float alpha) {
+        VfxModelType type = animatable.getModelType();
         int color = animatable.getColor();
         float p = animatable.getProgress(partialTick);
         float fadeOut = p > 0.72F ? 1.0F - (p - 0.72F) / 0.28F : 1.0F;
-        float popIn = Math.min(1.0F, p / 0.15F);
+        float popIn = Math.min(1.0F, p / (type == VfxModelType.DOMAIN_BARRIER ? 0.18F : 0.14F));
         float r = ((color >> 16) & 0xFF) / 255.0F;
         float g = ((color >> 8) & 0xFF) / 255.0F;
         float b = (color & 0xFF) / 255.0F;
-        float a = Mth.clamp(fadeOut * popIn, 0.0F, 1.0F);
+        float baseAlpha = type == VfxModelType.DOMAIN_BARRIER ? 0.62F : 1.0F;
+        float a = Mth.clamp(fadeOut * popIn * baseAlpha, 0.0F, 1.0F);
 
         super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer,
                 isReRender, partialTick, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, r, g, b, a);

@@ -1,0 +1,97 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.shockwave_ring.play": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "base_ring": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.25,
+                1.0,
+                0.25
+              ]
+            },
+            "0.35": {
+              "vector": [
+                1.35,
+                0.7,
+                1.35
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.9": {
+              "vector": [
+                2.2,
+                0.15,
+                2.2
+              ]
+            }
+          }
+        },
+        "upper_ring": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.2,
+                1.0,
+                0.2
+              ]
+            },
+            "0.9": {
+              "vector": [
+                1.85,
+                0.35,
+                1.85
+              ]
+            }
+          },
+          "position": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.9": {
+              "vector": [
+                0,
+                8,
+                0
+              ]
+            }
+          }
+        },
+        "crown": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.2,
+                1.2,
+                0.2
+              ]
+            },
+            "0.4": {
+              "vector": [
+                1.15,
+                1.5,
+                1.15
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.9": {
+              "vector": [
+                1.9,
+                0.1,
+                1.9
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.energy_vortex.play": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "tier_0": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1.6": {
+              "vector": [
+                0,
+                360,
+                0
+              ]
+            }
+          }
+        },
+        "tier_1": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                4,
+                0,
+                -4
+              ]
+            },
+            "1.6": {
+              "vector": [
+                4,
+                -360,
+                -4
+              ]
+            }
+          }
+        },
+        "tier_2": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -4,
+                0,
+                4
+              ]
+            },
+            "1.6": {
+              "vector": [
+                -4,
+                360,
+                4
+              ]
+            }
+          }
+        },
+        "tier_3": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1.6": {
+              "vector": [
+                0,
+                -360,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

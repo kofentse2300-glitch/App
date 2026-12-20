@@ -1,0 +1,145 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.malevolent_shrine.rise": {
+      "loop": false,
+      "animation_length": 2.4,
+      "bones": {
+        "root": {
+          "position": {
+            "0.0": {
+              "vector": [
+                0,
+                -72,
+                0
+              ]
+            },
+            "1.5": {
+              "vector": [
+                0,
+                4,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.4": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.7,
+                0.7,
+                0.7
+              ]
+            },
+            "1.6": {
+              "vector": [
+                1.04,
+                1.02,
+                1.04
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.4": {
+              "vector": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "glow_eyes_and_halo": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.2,
+                0.2,
+                0.2
+              ]
+            },
+            "1.8": {
+              "vector": [
+                1.15,
+                1.15,
+                1.15
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "2.4": {
+              "vector": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "animation.malevolent_shrine.idle": {
+      "loop": true,
+      "animation_length": 3.0,
+      "bones": {
+        "glow_eyes_and_halo": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                0.96,
+                0.96,
+                0.96
+              ]
+            },
+            "1.5": {
+              "vector": [
+                1.06,
+                1.06,
+                1.06
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "3.0": {
+              "vector": [
+                0.96,
+                0.96,
+                0.96
+              ]
+            }
+          }
+        },
+        "ox_skulls": {
+          "position": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "1.5": {
+              "vector": [
+                0,
+                0.6,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "3.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

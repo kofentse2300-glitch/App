@@ -3,11 +3,11 @@ package com.jujutsukaisen.command;
 import com.jujutsukaisen.capability.CapabilityEvents;
 import com.jujutsukaisen.capability.CursedTechnique;
 import com.jujutsukaisen.capability.PlayerJujutsuDataProvider;
-import com.jujutsukaisen.entity.vfx.CursedVfxEntity;
+import com.jujutsukaisen.entity.vfx.JujutsuVfxSpawner;
+import com.jujutsukaisen.entity.vfx.VfxModelType;
 import com.jujutsukaisen.network.ModNetwork;
 import com.jujutsukaisen.network.packet.CameraEffectS2CPacket;
 import com.jujutsukaisen.network.packet.VfxBurstS2CPacket;
-import com.jujutsukaisen.registry.ModEntities;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.Commands;
@@ -52,6 +52,40 @@ public final class JujutsuCommand {
                                                     Component.literal("Set Cursed Energy to " + amount), false);
                                             return 1;
                                         })))
+                        .then(Commands.literal("spawnvfx")
+                                .then(Commands.argument("type", StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            String typeName = StringArgumentType.getString(ctx, "type").toLowerCase();
+                                            Vec3 look = player.getLookAngle().normalize();
+                                            Vec3 pos = player.getEyePosition().add(look.scale(4.5));
+
+                                            if ("shrine".equals(typeName) || "malevolent_shrine".equals(typeName)) {
+                                                Vec3 ground = player.position().add(new Vec3(look.x, 0, look.z).normalize().scale(8.0));
+                                                JujutsuVfxSpawner.spawnMalevolentShrine(player.serverLevel(), ground, player.getYRot() + 180.0F, 1.5F, 240);
+                                                ctx.getSource().sendSuccess(() -> Component.literal("Spawned Malevolent Shrine"), false);
+                                                return 1;
+                                            }
+                                            VfxModelType type = VfxModelType.byName(typeName);
+                                            int color = switch (type) {
+                                                case SLASH_ARC -> 0xFFFF2436;
+                                                case ENERGY_SPHERE -> 0xFFA23BFF;
+                                                case SHOCKWAVE_RING -> 0xFF3CE0FF;
+                                                case ENERGY_VORTEX -> 0xFF2B88FF;
+                                                case SPATIAL_CRACK -> 0xFFFF1834;
+                                                case DOMAIN_BARRIER -> 0xFF6B3CFF;
+                                                default -> 0xFF3CE0FF;
+                                            };
+                                            Vec3 spawnPos = (type == VfxModelType.SHOCKWAVE_RING || type == VfxModelType.ENERGY_VORTEX)
+                                                    ? player.position().add(new Vec3(look.x, 0, look.z).normalize().scale(4.0))
+                                                    : pos;
+                                            JujutsuVfxSpawner.spawn(player.serverLevel(), type, spawnPos,
+                                                    player.getYRot(), player.getXRot(), color,
+                                                    type.getDefaultScale(), type.getDefaultLifeTicks());
+                                            ctx.getSource().sendSuccess(() ->
+                                                    Component.literal("Spawned VFX: " + type.getSerializedName()), false);
+                                            return 1;
+                                        })))
                         .then(Commands.literal("test")
                                 .then(Commands.literal("impact").executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -68,12 +102,7 @@ public final class JujutsuCommand {
                                 .then(Commands.literal("vfx").executes(ctx -> {
                                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                                     Vec3 pos = player.getEyePosition().add(player.getLookAngle().normalize().scale(3.0));
-                                    CursedVfxEntity entity = ModEntities.CURSED_VFX.get().create(player.serverLevel());
-                                    if (entity != null) {
-                                        entity.moveTo(pos.x, pos.y, pos.z, player.getYRot(), 0.0F);
-                                        entity.configure(0xFF3CE0FF, 2.0F, 80);
-                                        player.serverLevel().addFreshEntity(entity);
-                                    }
+                                    JujutsuVfxSpawner.spawnEnergySphere(player.serverLevel(), pos, 0xFF3CE0FF, 2.0F, 80);
                                     ModNetwork.sendToNearby(player.serverLevel(), pos.x, pos.y, pos.z, 48.0,
                                             new VfxBurstS2CPacket(
                                                     VfxBurstS2CPacket.BurstType.BLACK_FLASH_CRACK,
