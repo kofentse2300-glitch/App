@@ -1,0 +1,17 @@
+> Task :test
+
+PlayerJujutsuDataTest > cooldownsAndCutsceneAndDomainTickDown() PASSED
+
+PlayerJujutsuDataTest > nbtRoundtripAndClonePreservePersistentDataAndResetTransientCombat() PASSED
+
+PlayerJujutsuDataTest > utilityStateCyclesAndShutsDownWhenExhausted() PASSED
+
+PlayerJujutsuDataTest > cursedEnergyClampsAndConsumesProperly() PASSED
+
+PlayerJujutsuDataTest > comboChainLoopsAndResetsOnWindowExpiry() PASSED
+
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 1m 18s
+9 actionable tasks: 9 executed

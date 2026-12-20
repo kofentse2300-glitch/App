@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.jujutsukaisen.capability.PlayerJujutsuDataTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-20T17:22:47" hostname="runnervmee2he" time="0.087">
+  <properties/>
+  <testcase name="cooldownsAndCutsceneAndDomainTickDown()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.015"/>
+  <testcase name="nbtRoundtripAndClonePreservePersistentDataAndResetTransientCombat()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.064"/>
+  <testcase name="utilityStateCyclesAndShutsDownWhenExhausted()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.001"/>
+  <testcase name="cursedEnergyClampsAndConsumesProperly()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.001"/>
+  <testcase name="comboChainLoopsAndResetsOnWindowExpiry()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
