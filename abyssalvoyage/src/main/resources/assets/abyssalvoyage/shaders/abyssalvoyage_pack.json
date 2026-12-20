@@ -1,0 +1,8 @@
+{
+  "id": "abyssalvoyage_core",
+  "name": "Abyssal Voyage Ocean Shaders",
+  "vertex": "core/abyssalvoyage_ocean.vsh",
+  "fragment": "core/abyssalvoyage_ocean.fsh",
+  "foamIntensity": 1.35,
+  "waveBrightness": 1.08
+}

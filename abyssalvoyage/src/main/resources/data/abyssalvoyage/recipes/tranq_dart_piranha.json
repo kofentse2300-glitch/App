@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    " V ",
+    " P "
+  ],
+  "key": {
+    "F": {
+      "item": "abyssalvoyage:piranha_fang"
+    },
+    "V": {
+      "item": "abyssalvoyage:piranha_venom_gland"
+    },
+    "P": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "item": "abyssalvoyage:tranq_dart",
+    "count": 12
+  }
+}

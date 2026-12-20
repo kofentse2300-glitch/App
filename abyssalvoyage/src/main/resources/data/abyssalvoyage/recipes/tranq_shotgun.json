@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IIP",
+    "IDF",
+    "  S"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "abyssalvoyage:piranha_fang"
+    },
+    "D": {
+      "item": "abyssalvoyage:tranq_dart"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    },
+    "S": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "item": "abyssalvoyage:tranq_shotgun",
+    "count": 1
+  }
+}

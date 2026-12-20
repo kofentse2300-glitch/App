@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " GI",
+    "IMD",
+    "S  "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:spyglass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "abyssalvoyage:megalodon_tooth"
+    },
+    "D": {
+      "item": "abyssalvoyage:tranq_dart"
+    },
+    "S": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "item": "abyssalvoyage:tranq_sniper",
+    "count": 1
+  }
+}
