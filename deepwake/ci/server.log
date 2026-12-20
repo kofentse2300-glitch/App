@@ -1,17 +1,17 @@
-[14:33:34] [Server thread/INFO] [minecraft/DedicatedServer]: Done (9.048s)! For help, type "help"
-[14:33:34] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [deepwake]
-[14:33:34] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[14:33:34] [Server thread/INFO] [deepwake/]: SELFTEST GEN: OceanWorldChunkGenerator
-[14:33:34] [Server thread/INFO] [deepwake/]: SELFTEST ISLAND: centerY=69 block=Block{minecraft:grass_block} trees=3
-[14:33:34] [Server thread/INFO] [deepwake/]: SELFTEST OCEAN: surface=true mid=true deep=true
-[14:33:34] [Server thread/INFO] [deepwake/]: SELFTEST SHIP: name=Oak Skiff blocks=17 helm=BlockPos{x=0, y=1, z=-1}
-[14:33:34] [Server thread/INFO] [deepwake/]: SELFTEST TRANQ: meg sedation=120.0/120.0 capturable=true
-[14:33:34] [Server thread/INFO] [deepwake/]: SELFTEST OK: All Deepwake ocean, 3-tree island, ship, tranq & fishing checks passed!
-[14:33:34] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[14:33:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[14:33:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[14:33:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[14:33:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[14:33:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[15:19:34] [Server thread/INFO] [minecraft/DedicatedServer]: Done (9.059s)! For help, type "help"
+[15:19:34] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [deepwake]
+[15:19:34] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[15:19:34] [Server thread/INFO] [deepwake/]: SELFTEST GEN: OceanWorldChunkGenerator
+[15:19:34] [Server thread/INFO] [deepwake/]: SELFTEST ISLAND: centerY=69 block=Block{minecraft:grass_block} trees=3
+[15:19:34] [Server thread/INFO] [deepwake/]: SELFTEST OCEAN: surface=true mid=true deep=true
+[15:19:34] [Server thread/INFO] [deepwake/]: SELFTEST SHIP: name=Oak Skiff blocks=17 helm=BlockPos{x=0, y=1, z=-1}
+[15:19:34] [Server thread/INFO] [deepwake/]: SELFTEST TRANQ: meg sedation=120.0/120.0 capturable=true
+[15:19:34] [Server thread/INFO] [deepwake/]: SELFTEST OK: All Deepwake ocean, 3-tree island, ship, tranq & fishing checks passed!
+[15:19:34] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[15:19:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[15:19:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[15:19:36] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[15:19:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[15:19:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
 --
 exit 0

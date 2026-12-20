@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.deepwake.core.ShipPhysicsEngineTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-20T14:32:53" hostname="runnervmee2he" time="0.006">
+<testsuite name="com.deepwake.core.ShipPhysicsEngineTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-20T15:18:53" hostname="runnervmee2he" time="0.053">
   <properties/>
-  <testcase name="krakenSlamCanRollAndCapsizeSmallRaft()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.003"/>
+  <testcase name="biggerShipsHaveLongerNaturalPeriodsAndFollowShortWavesLess()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.028"/>
+  <testcase name="samplePointsFollowTheRealFootprintAndKeepWeightsNormalised()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.004"/>
+  <testcase name="krakenSlamCanRollAndCapsizeSmallRaft()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.001"/>
+  <testcase name="krakenSlamFlipsARaftButOnlyHeelsAGalleon()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.006"/>
   <testcase name="sailsIncreaseTopSpeedAndSmallAndLargeShipsBothFloat()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.002"/>
+  <testcase name="shipsRideTheSameWaterTheOceanIsDrawnWith()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.005"/>
+  <testcase name="tsunamiCrestCarriesShipsAlongItsTravelDirection()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
