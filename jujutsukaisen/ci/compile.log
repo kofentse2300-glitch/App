@@ -22,8 +22,14 @@ CombatLogicTest > blackFlashTimingCooldownAndDamageScaleCorrectly() PASSED
 
 CombatLogicTest > comboTimingDefinesAllFiveDistinctSteps() PASSED
 
+VfxModelTypeTest > barrierIsTranslucentWhileCombatEffectsAreAdditive() PASSED
+
+VfxModelTypeTest > allIdsAndPathsAreUniqueAndValid() PASSED
+
+VfxModelTypeTest > lookupByIdAndNameFallsBackSafely() PASSED
+
 > Task :check
 > Task :build
 
-BUILD SUCCESSFUL in 1m 14s
+BUILD SUCCESSFUL in 1m 42s
 9 actionable tasks: 9 executed
