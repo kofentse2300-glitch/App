@@ -1,5 +1,0 @@
-Compiled from "IEntityAdditionalSpawnData.java"
-public interface net.minecraftforge.entity.IEntityAdditionalSpawnData {
-  public abstract void writeSpawnData(net.minecraft.network.FriendlyByteBuf);
-  public abstract void readSpawnData(net.minecraft.network.FriendlyByteBuf);
-}

@@ -1,4 +1,39 @@
+> Task :test
+
+FishingMinigameLogicTest > stormsBoostMythicChance() PASSED
+
+FishingMinigameLogicTest > rhythmicRSpamCatchesFishWithoutSnapping() PASSED
+
+IslandGeneratorMathTest > farOceanIsAlwaysVeryDeepWater() PASSED
+
+IslandGeneratorMathTest > centerSpawnIsDryIslandWithThreeOakTrees() PASSED
+
+OceanWeatherEngineTest > waveHeightStaysBoundedAroundSeaLevelWithoutTsunami() PASSED
+
+OceanWeatherEngineTest > windCompassMapsCardinals() PASSED
+
+OceanWeatherEngineTest > tsunamiRaisesToweringCrestAtMovingFront() PASSED
+
+ShaderManifestParserTest > validatesBasicGlslStructure() PASSED
+
+ShaderManifestParserTest > parsesValidManifestAndRejectsTraversal() PASSED
+
+ShipPhysicsEngineTest > biggerShipsHaveLongerNaturalPeriodsAndFollowShortWavesLess() PASSED
+
+ShipPhysicsEngineTest > samplePointsFollowTheRealFootprintAndKeepWeightsNormalised() PASSED
+
+ShipPhysicsEngineTest > krakenSlamCanRollAndCapsizeSmallRaft() PASSED
+
+ShipPhysicsEngineTest > krakenSlamFlipsARaftButOnlyHeelsAGalleon() PASSED
+
+ShipPhysicsEngineTest > sailsIncreaseTopSpeedAndSmallAndLargeShipsBothFloat() PASSED
+
+ShipPhysicsEngineTest > shipsRideTheSameWaterTheOceanIsDrawnWith() PASSED
+
+ShipPhysicsEngineTest > tsunamiCrestCarriesShipsAlongItsTravelDirection() PASSED
+
+> Task :check
 > Task :build
 
-BUILD SUCCESSFUL in 1m 33s
-11 actionable tasks: 11 executed
+BUILD SUCCESSFUL in 1m 52s
+13 actionable tasks: 13 executed

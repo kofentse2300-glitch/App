@@ -1,6 +1,0 @@
-Compiled from "PlayerAnimationFactory.java"
-public interface dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory {
-  public static final dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory$FactoryHolder ANIMATION_DATA_FACTORY;
-  public abstract dev.kosmx.playerAnim.api.layered.IAnimation invoke(net.minecraft.client.player.AbstractClientPlayer);
-  static {};
-}
