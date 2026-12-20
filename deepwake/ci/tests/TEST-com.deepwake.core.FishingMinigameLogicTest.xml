@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.deepwake.core.FishingMinigameLogicTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-20T13:47:59" hostname="runnervmee2he" time="0.017">
+  <properties/>
+  <testcase name="stormsBoostMythicChance()" classname="com.deepwake.core.FishingMinigameLogicTest" time="0.014"/>
+  <testcase name="rhythmicRSpamCatchesFishWithoutSnapping()" classname="com.deepwake.core.FishingMinigameLogicTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

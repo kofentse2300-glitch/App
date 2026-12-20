@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.deepwake.core.ShipPhysicsEngineTest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-12-20T13:47:59" hostname="runnervmee2he" time="0.011">
+  <properties/>
+  <testcase name="krakenSlamCanRollAndCapsizeSmallRaft()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.008">
+    <failure message="org.opentest4j.AssertionFailedError: Expected strong roll impulse after kraken slam ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Expected strong roll impulse after kraken slam ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at app//com.deepwake.core.ShipPhysicsEngineTest.krakenSlamCanRollAndCapsizeSmallRaft(ShipPhysicsEngineTest.java:51)
+	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
+  <testcase name="sailsIncreaseTopSpeedAndSmallAndLargeShipsBothFloat()" classname="com.deepwake.core.ShipPhysicsEngineTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
