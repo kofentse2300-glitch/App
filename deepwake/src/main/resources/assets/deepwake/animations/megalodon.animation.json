@@ -1,0 +1,87 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.megalodon.swim": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "tail": {
+          "rotation": {
+            "0.0": [
+              0,
+              -18,
+              0
+            ],
+            "0.6": [
+              0,
+              18,
+              0
+            ],
+            "1.2": [
+              0,
+              -18,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              4,
+              0
+            ],
+            "0.6": [
+              0,
+              -4,
+              0
+            ],
+            "1.2": [
+              0,
+              4,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.megalodon.bite": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "jaw": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              34,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.megalodon.sedated": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            18
+          ]
+        }
+      }
+    }
+  }
+}

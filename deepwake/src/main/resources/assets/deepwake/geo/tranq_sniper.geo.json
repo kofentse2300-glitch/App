@@ -1,0 +1,95 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.tranq_sniper",
+        "texture_width": 32,
+        "texture_height": 32,
+        "visible_bounds_width": 6,
+        "visible_bounds_height": 6,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            2,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0,
+                -6
+              ],
+              "size": [
+                3,
+                4,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                2,
+                -20
+              ],
+              "size": [
+                2,
+                2,
+                16
+              ],
+              "uv": [
+                0,
+                14
+              ]
+            },
+            {
+              "origin": [
+                -1.5,
+                4.5,
+                -8
+              ],
+              "size": [
+                3,
+                3,
+                10
+              ],
+              "uv": [
+                16,
+                8
+              ]
+            },
+            {
+              "origin": [
+                -1.5,
+                -3,
+                4
+              ],
+              "size": [
+                3,
+                5,
+                4
+              ],
+              "uv": [
+                18,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

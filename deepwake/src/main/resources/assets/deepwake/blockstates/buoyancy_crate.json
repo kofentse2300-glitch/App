@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "deepwake:block/buoyancy_crate"
+    }
+  }
+}

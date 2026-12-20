@@ -1,0 +1,22 @@
+{
+  "wrench_pack": {
+    "sounds": [
+      { "name": "minecraft:block/wooden_door/close1", "volume": 0.9, "pitch": 1.15 }
+    ]
+  },
+  "tranq_shot": {
+    "sounds": [
+      { "name": "minecraft:item/crossbow/shoot1", "volume": 1.0, "pitch": 1.35 }
+    ]
+  },
+  "harpoon_fire": {
+    "sounds": [
+      { "name": "minecraft:item/trident/throw1", "volume": 1.0, "pitch": 0.9 }
+    ]
+  },
+  "tsunami_horn": {
+    "sounds": [
+      { "name": "minecraft:event/raid/raidhorn_01", "volume": 1.2, "pitch": 0.62 }
+    ]
+  }
+}

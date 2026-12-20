@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "deepwake:block/steering_wheel"
+    },
+    "facing=south": {
+      "model": "deepwake:block/steering_wheel",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "deepwake:block/steering_wheel",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "deepwake:block/steering_wheel",
+      "y": 270
+    }
+  }
+}

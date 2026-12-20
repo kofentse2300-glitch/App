@@ -1,0 +1,14 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "deepwake:ocean_world",
+        "biome_source": {
+          "type": "minecraft:fixed",
+          "biome": "minecraft:deep_ocean"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.giant_piranha.swim": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "tail": {
+          "rotation": {
+            "0.0": [
+              0,
+              -24,
+              0
+            ],
+            "0.4": [
+              0,
+              24,
+              0
+            ],
+            "0.8": [
+              0,
+              -24,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.giant_piranha.chomp": {
+      "loop": false,
+      "animation_length": 0.35,
+      "bones": {
+        "jaw": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.18": [
+              38,
+              0,
+              0
+            ],
+            "0.35": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.giant_piranha.sedated": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "body": {
+          "rotation": [
+            0,
+            0,
+            26
+          ]
+        }
+      }
+    }
+  }
+}

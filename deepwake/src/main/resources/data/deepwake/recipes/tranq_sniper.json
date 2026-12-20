@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " GI",
+    "IMD",
+    "S  "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:spyglass"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "M": {
+      "item": "deepwake:megalodon_tooth"
+    },
+    "D": {
+      "item": "deepwake:tranq_dart"
+    },
+    "S": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "item": "deepwake:tranq_sniper",
+    "count": 1
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.giant_piranha",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 6,
+        "visible_bounds_height": 6,
+        "visible_bounds_offset": [
+          0,
+          1.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            9,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                2,
+                -12
+              ],
+              "size": [
+                12,
+                16,
+                24
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "jaw",
+          "parent": "body",
+          "pivot": [
+            0,
+            6,
+            -12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                3,
+                -18
+              ],
+              "size": [
+                10,
+                6,
+                7
+              ],
+              "uv": [
+                0,
+                26
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "body",
+          "pivot": [
+            0,
+            10,
+            12
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                4,
+                12
+              ],
+              "size": [
+                4,
+                12,
+                10
+              ],
+              "uv": [
+                26,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fin_top",
+          "parent": "body",
+          "pivot": [
+            0,
+            18,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                18,
+                -5
+              ],
+              "size": [
+                2,
+                6,
+                12
+              ],
+              "uv": [
+                30,
+                24
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

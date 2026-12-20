@@ -1,0 +1,8 @@
+{
+  "id": "deepwake_core",
+  "name": "Deepwake Ocean Shaders",
+  "vertex": "core/deepwake_ocean.vsh",
+  "fragment": "core/deepwake_ocean.fsh",
+  "foamIntensity": 1.35,
+  "waveBrightness": 1.08
+}

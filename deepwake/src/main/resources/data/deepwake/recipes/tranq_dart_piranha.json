@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    " V ",
+    " P "
+  ],
+  "key": {
+    "F": {
+      "item": "deepwake:piranha_fang"
+    },
+    "V": {
+      "item": "deepwake:piranha_venom_gland"
+    },
+    "P": {
+      "item": "minecraft:feather"
+    }
+  },
+  "result": {
+    "item": "deepwake:tranq_dart",
+    "count": 12
+  }
+}
