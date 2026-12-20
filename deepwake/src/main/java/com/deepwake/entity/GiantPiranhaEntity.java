@@ -34,13 +34,12 @@ import java.util.List;
 public class GiantPiranhaEntity extends WaterAnimal implements GeoEntity, SedatableCreature {
     private static final EntityDataAccessor<Float> DATA_SEDATION = SynchedEntityData.defineId(GiantPiranhaEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_CHOMPING = SynchedEntityData.defineId(GiantPiranhaEntity.class, EntityDataSerializers.BOOLEAN);
-
     private static final RawAnimation ANIM_SWIM = RawAnimation.begin().thenLoop("animation.giant_piranha.swim");
     private static final RawAnimation ANIM_CHOMP = RawAnimation.begin().thenPlay("animation.giant_piranha.chomp");
     private static final RawAnimation ANIM_SEDATED = RawAnimation.begin().thenLoop("animation.giant_piranha.sedated");
-
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int chompCooldown = 0;
+    private int sedatedHoldTicks = 0;
 
     public GiantPiranhaEntity(EntityType<? extends GiantPiranhaEntity> type, Level level) {
         super(type, level);
@@ -67,12 +66,20 @@ public class GiantPiranhaEntity extends WaterAnimal implements GeoEntity, Sedata
     @Override public String getSpeciesDisplayName() { return "Giant Piranha"; }
     @Override public String getSpeciesId() { return "giant_piranha"; }
 
+    private boolean isImmobilized() {
+        MobEffectInstance eff = getEffect(ModEffects.SEDATED.get());
+        return isFullySedated() || (eff != null && eff.getAmplifier() >= 1);
+    }
+
     @Override
     public void addSedation(float amount) {
         float next = Math.min(getMaxSedation(), getSedation() + amount);
         this.entityData.set(DATA_SEDATION, next);
-        if (next >= getMaxSedation() * 0.5f) {
-            this.addEffect(new MobEffectInstance(ModEffects.SEDATED.get(), 120, next >= getMaxSedation() ? 2 : 0));
+        if (next >= getMaxSedation()) {
+            this.sedatedHoldTicks = 360;
+            this.addEffect(new MobEffectInstance(ModEffects.SEDATED.get(), 400, 2));
+        } else if (next >= getMaxSedation() * 0.45f) {
+            this.addEffect(new MobEffectInstance(ModEffects.SEDATED.get(), 240, 1));
         }
     }
 
@@ -80,23 +87,26 @@ public class GiantPiranhaEntity extends WaterAnimal implements GeoEntity, Sedata
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
-        if (getSedation() > 0f) this.entityData.set(DATA_SEDATION, Math.max(0f, getSedation() - 0.14f));
+        if (sedatedHoldTicks > 0) {
+            sedatedHoldTicks--;
+        } else if (getSedation() > 0f) {
+            this.entityData.set(DATA_SEDATION, Math.max(0f, getSedation() - 0.08f));
+        }
         if (chompCooldown > 0) chompCooldown--;
-
-        if (isFullySedated()) {
-            setDeltaMovement(getDeltaMovement().multiply(0.7, 0.8, 0.7));
+        if (isImmobilized()) {
+            setDeltaMovement(Vec3.ZERO);
+            setTarget(null);
+            getNavigation().stop();
             this.entityData.set(DATA_CHOMPING, false);
             return;
         }
-
-        // Priority 1: eat nearby player-built ships!
         List<CustomShipEntity> ships = level().getEntitiesOfClass(CustomShipEntity.class, getBoundingBox().inflate(28.0));
         if (!ships.isEmpty()) {
             CustomShipEntity ship = ships.get(0);
             Vec3 toShip = new Vec3(ship.getX() - getX(), (ship.getY() - 0.4) - getY(), ship.getZ() - getZ());
             double d = toShip.length();
             if (d > 0.1) {
-                double sp = hasEffect(ModEffects.SEDATED.get()) ? 0.12 : 0.28;
+                double sp = hasEffect(ModEffects.SEDATED.get()) ? 0.09 : 0.28;
                 setDeltaMovement(toShip.normalize().scale(sp));
                 setYRot((float) (Math.toDegrees(Math.atan2(toShip.z, toShip.x)) - 90.0));
                 this.yBodyRot = getYRot();
@@ -109,8 +119,6 @@ public class GiantPiranhaEntity extends WaterAnimal implements GeoEntity, Sedata
             }
             return;
         }
-
-        // Priority 2: bite swimming players
         Player p = level().getNearestPlayer(this, 26.0);
         if (p != null && !p.isCreative()) {
             Vec3 toP = p.position().subtract(position());
@@ -146,7 +154,7 @@ public class GiantPiranhaEntity extends WaterAnimal implements GeoEntity, Sedata
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 3, state -> {
-            if (isFullySedated()) return state.setAndContinue(ANIM_SEDATED);
+            if (isImmobilized()) return state.setAndContinue(ANIM_SEDATED);
             if (this.entityData.get(DATA_CHOMPING)) return state.setAndContinue(ANIM_CHOMP);
             return state.setAndContinue(ANIM_SWIM);
         }));

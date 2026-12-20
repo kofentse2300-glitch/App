@@ -31,13 +31,12 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class MegalodonEntity extends WaterAnimal implements GeoEntity, SedatableCreature {
     private static final EntityDataAccessor<Float> DATA_SEDATION = SynchedEntityData.defineId(MegalodonEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_ATTACKING = SynchedEntityData.defineId(MegalodonEntity.class, EntityDataSerializers.BOOLEAN);
-
     private static final RawAnimation ANIM_SWIM = RawAnimation.begin().thenLoop("animation.megalodon.swim");
     private static final RawAnimation ANIM_BITE = RawAnimation.begin().thenPlay("animation.megalodon.bite");
     private static final RawAnimation ANIM_SEDATED = RawAnimation.begin().thenLoop("animation.megalodon.sedated");
-
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int biteCooldown = 0;
+    private int sedatedHoldTicks = 0;
 
     public MegalodonEntity(EntityType<? extends MegalodonEntity> type, Level level) {
         super(type, level);
@@ -64,12 +63,20 @@ public class MegalodonEntity extends WaterAnimal implements GeoEntity, Sedatable
     @Override public String getSpeciesDisplayName() { return "Megalodon"; }
     @Override public String getSpeciesId() { return "megalodon"; }
 
+    private boolean isImmobilized() {
+        MobEffectInstance eff = getEffect(ModEffects.SEDATED.get());
+        return isFullySedated() || (eff != null && eff.getAmplifier() >= 1);
+    }
+
     @Override
     public void addSedation(float amount) {
         float next = Math.min(getMaxSedation(), getSedation() + amount);
         this.entityData.set(DATA_SEDATION, next);
-        if (next >= getMaxSedation() * 0.55f) {
-            this.addEffect(new MobEffectInstance(ModEffects.SEDATED.get(), 160, next >= getMaxSedation() ? 2 : 0));
+        if (next >= getMaxSedation()) {
+            this.sedatedHoldTicks = 360;
+            this.addEffect(new MobEffectInstance(ModEffects.SEDATED.get(), 400, 2));
+        } else if (next >= getMaxSedation() * 0.45f) {
+            this.addEffect(new MobEffectInstance(ModEffects.SEDATED.get(), 240, 1));
         }
     }
 
@@ -77,18 +84,19 @@ public class MegalodonEntity extends WaterAnimal implements GeoEntity, Sedatable
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
-
-        if (getSedation() > 0f) {
-            this.entityData.set(DATA_SEDATION, Math.max(0f, getSedation() - 0.12f));
+        if (sedatedHoldTicks > 0) {
+            sedatedHoldTicks--;
+        } else if (getSedation() > 0f) {
+            this.entityData.set(DATA_SEDATION, Math.max(0f, getSedation() - 0.08f));
         }
         if (biteCooldown > 0) biteCooldown--;
-
-        if (isFullySedated()) {
-            setDeltaMovement(getDeltaMovement().multiply(0.75, 0.8, 0.75));
+        if (isImmobilized()) {
+            setDeltaMovement(Vec3.ZERO);
+            setTarget(null);
+            getNavigation().stop();
             this.entityData.set(DATA_ATTACKING, false);
             return;
         }
-
         Player target = level().getNearestPlayer(this, 42.0);
         if (target != null && !target.isCreative()) {
             Vec3 toTarget = new Vec3(target.getX() - getX(), (OceanWeatherEngine.SEA_LEVEL - 1.5) - getY(), target.getZ() - getZ());
@@ -96,7 +104,7 @@ public class MegalodonEntity extends WaterAnimal implements GeoEntity, Sedatable
             if (dist > 0.2) {
                 Vec3 dir = toTarget.normalize();
                 double speed = isInWater() ? 0.34 : 0.14;
-                if (hasEffect(ModEffects.SEDATED.get())) speed *= 0.45;
+                if (hasEffect(ModEffects.SEDATED.get())) speed *= 0.35;
                 setDeltaMovement(dir.scale(speed));
                 setYRot((float) (Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90.0));
                 this.yBodyRot = getYRot();
@@ -113,7 +121,6 @@ public class MegalodonEntity extends WaterAnimal implements GeoEntity, Sedatable
                 }
             }
         } else {
-            // Cruise lazily beneath the surface waves
             double ang = (tickCount * 0.025) + getId();
             setDeltaMovement(Math.cos(ang) * 0.16, ((OceanWeatherEngine.SEA_LEVEL - 3.0) - getY()) * 0.08, Math.sin(ang) * 0.16);
             setYRot((float) (Math.toDegrees(ang) - 90.0));
@@ -133,7 +140,7 @@ public class MegalodonEntity extends WaterAnimal implements GeoEntity, Sedatable
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 4, state -> {
-            if (isFullySedated()) return state.setAndContinue(ANIM_SEDATED);
+            if (isImmobilized()) return state.setAndContinue(ANIM_SEDATED);
             if (this.entityData.get(DATA_ATTACKING)) return state.setAndContinue(ANIM_BITE);
             return state.setAndContinue(ANIM_SWIM);
         }));

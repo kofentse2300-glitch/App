@@ -24,8 +24,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 /**
- * Generates an endless, ultra-deep ocean world (water depth ~115 blocks down to Y=-54)
- * with exactly ONE small starter island centered at (0, 0) carrying exactly 3 oak trees.
+ * Generates an endless, ultra-deep ocean world (seabed Y=-54, sea level Y=63 -> ~117 blocks deep)
+ * with EXACTLY ONE small starter island centered at (0, 0) carrying 3 choppable oak trees.
  */
 public class OceanWorldChunkGenerator extends ChunkGenerator {
     public static final Codec<OceanWorldChunkGenerator> CODEC = RecordCodecBuilder.create(instance ->
@@ -37,41 +37,13 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
         super(biomeSource);
     }
 
-    @Override
-    protected Codec<? extends ChunkGenerator> codec() {
-        return CODEC;
-    }
-
-    @Override
-    public void applyCarvers(WorldGenRegion region, long seed, RandomState randomState, BiomeManager biomeManager,
-                             StructureManager structureManager, ChunkAccess chunk, GenerationStep.Carving step) {
-        // No caves — solid bedrock floor beneath the deep ocean basin.
-    }
-
-    @Override
-    public void buildSurface(WorldGenRegion region, StructureManager structureManager, RandomState randomState, ChunkAccess chunk) {
-        // Surface strata are already laid deterministically inside fillFromNoise.
-    }
-
-    @Override
-    public void spawnOriginalMobs(WorldGenRegion region) {
-        // Dynamic pelagic mobs spawn through OceanWorldEvents.
-    }
-
-    @Override
-    public int getGenDepth() {
-        return IslandGeneratorMath.GEN_DEPTH;
-    }
-
-    @Override
-    public int getSeaLevel() {
-        return IslandGeneratorMath.SEA_LEVEL;
-    }
-
-    @Override
-    public int getMinY() {
-        return IslandGeneratorMath.MIN_Y;
-    }
+    @Override protected Codec<? extends ChunkGenerator> codec() { return CODEC; }
+    @Override public void applyCarvers(WorldGenRegion r, long s, RandomState rs, BiomeManager bm, StructureManager sm, ChunkAccess c, GenerationStep.Carving st) {}
+    @Override public void buildSurface(WorldGenRegion r, StructureManager sm, RandomState rs, ChunkAccess c) {}
+    @Override public void spawnOriginalMobs(WorldGenRegion r) {}
+    @Override public int getGenDepth() { return IslandGeneratorMath.GEN_DEPTH; }
+    @Override public int getSeaLevel() { return IslandGeneratorMath.SEA_LEVEL; }
+    @Override public int getMinY() { return IslandGeneratorMath.MIN_Y; }
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, RandomState randomState,
@@ -104,19 +76,18 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
                 int wz = baseZ + dz;
                 int surfY = IslandGeneratorMath.surfaceHeightAt(wx, wz);
                 boolean islandColumn = surfY >= IslandGeneratorMath.SEA_LEVEL;
+                int maxY = Math.max(surfY, getSeaLevel());
 
-                for (int y = getMinY(); y <= Math.max(surfY, getSeaLevel()); y++) {
+                for (int y = getMinY(); y <= maxY; y++) {
                     mpos.set(dx, y, dz);
                     if (y == getMinY()) {
                         chunk.setBlockState(mpos, bedrock, false);
                     } else if (y <= surfY) {
                         if (islandColumn) {
                             if (y == surfY) {
-                                boolean beach = surfY <= IslandGeneratorMath.SEA_LEVEL + 2;
-                                chunk.setBlockState(mpos, beach ? sand : grass, false);
+                                chunk.setBlockState(mpos, surfY <= IslandGeneratorMath.SEA_LEVEL + 2 ? sand : grass, false);
                             } else if (y >= surfY - 3) {
-                                boolean beach = surfY <= IslandGeneratorMath.SEA_LEVEL + 2;
-                                chunk.setBlockState(mpos, beach ? sand : dirt, false);
+                                chunk.setBlockState(mpos, surfY <= IslandGeneratorMath.SEA_LEVEL + 2 ? sand : dirt, false);
                             } else if (y >= 0) {
                                 chunk.setBlockState(mpos, stone, false);
                             } else {
@@ -137,11 +108,10 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
                     }
                 }
 
-                // Sparse seabed flora far below the surface for visual depth when diving
-                if (!islandColumn && surfY < getSeaLevel() - 12) {
+                if (!islandColumn && surfY < getSeaLevel() - 14) {
                     int h = Math.floorMod(wx * 31337 ^ wz * 97151, 97);
                     if (h == 0 && surfY + 1 < getSeaLevel()) {
-                        int kTop = Math.min(getSeaLevel() - 12, surfY + 8 + Math.floorMod(wx + wz, 9));
+                        int kTop = Math.min(getSeaLevel() - 14, surfY + 8 + Math.floorMod(wx + wz, 9));
                         for (int ky = surfY + 1; ky <= kTop; ky++) {
                             mpos.set(dx, ky, dz);
                             chunk.setBlockState(mpos, kelp, false);
@@ -154,7 +124,7 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
             }
         }
 
-        // Place the island's EXACT 3 oak trees deterministically across chunk boundaries
+        // Place EXACTLY 3 oak trees on the starter island deterministically
         for (int i = 0; i < IslandGeneratorMath.OAK_TREE_ANCHORS.length; i++) {
             int tx = IslandGeneratorMath.OAK_TREE_ANCHORS[i][0];
             int tz = IslandGeneratorMath.OAK_TREE_ANCHORS[i][1];
@@ -170,7 +140,6 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
         BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState();
         BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
 
-        // Leaves canopy (layered diamond/rounded oak crown)
         for (int ly = groundY + height - 2; ly <= groundY + height + 1; ly++) {
             int dy = ly - (groundY + height - 2);
             int radius = (dy == 3) ? 1 : (dy == 2 ? 1 : 2);
@@ -179,10 +148,8 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
                     if (Math.abs(ox) == radius && Math.abs(oz) == radius && (dy >= 2 || ((ox + oz + ly) & 1) == 0)) {
                         continue;
                     }
-                    int px = wx + ox;
-                    int pz = wz + oz;
-                    int lx = px - chunkBaseX;
-                    int lz = pz - chunkBaseZ;
+                    int lx = (wx + ox) - chunkBaseX;
+                    int lz = (wz + oz) - chunkBaseZ;
                     if (lx >= 0 && lx < 16 && lz >= 0 && lz < 16) {
                         mpos.set(lx, ly, lz);
                         if (chunk.getBlockState(mpos).isAir()) {
@@ -193,7 +160,6 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
             }
         }
 
-        // Solid choppable oak trunk
         int tx = wx - chunkBaseX;
         int tz = wz - chunkBaseZ;
         if (tx >= 0 && tx < 16 && tz >= 0 && tz < 16) {

@@ -37,6 +37,9 @@ minecraft {
         }
         server {
             property 'forge.enabledGameTestNamespaces', mod_id
+            if (project.hasProperty('selftest') && project.property('selftest') == 'true') {
+                jvmArg '-Ddeepwake.selftest=true'
+            }
             args '--nogui'
         }
     }

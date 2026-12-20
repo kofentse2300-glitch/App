@@ -50,7 +50,7 @@ public final class DeepwakeHudOverlays {
             int px = w / 2 - pw / 2;
             int py = h / 2 + 38;
             g.fill(px - 6, py - 18, px + pw + 6, py + 34, 0xD00B1726);
-            g.drawCenteredString(mc.font, "§f§lSPAM [R]! §r" + fs.fishName(), w / 2, py - 12, fs.color());
+            g.drawCenteredString(mc.font, "§f§lSPAM [R] / USE! §r" + fs.fishName(), w / 2, py - 12, fs.color());
             // Catch progress bar
             g.fill(px, py, px + pw, py + 10, 0xFF1E293B);
             g.fill(px, py, px + (int) (pw * fs.progress()), py + 10, 0xFF34D399);

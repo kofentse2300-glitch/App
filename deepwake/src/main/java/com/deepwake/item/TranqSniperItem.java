@@ -59,18 +59,20 @@ public class TranqSniperItem extends Item implements GeoItem {
     public void releaseUsing(ItemStack stack, Level level, LivingEntity living, int timeLeft) {
         if (!(living instanceof Player player)) return;
         int charge = getUseDuration(stack) - timeLeft;
-        if (charge < 8) return;
+        if (charge < 4) return;
         if (!player.getAbilities().instabuild && !consumeAmmo(player)) {
-            if (!level.isClientSide) player.displayClientMessage(Component.literal("§cOut of Tranquilizer Darts!"), true);
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.literal("§cOut of Tranquilizer Darts!"), true);
+            }
             return;
         }
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
-            float power = charge >= 24 ? 58.0f : 38.0f;
-            TranqDartProjectile dart = new TranqDartProjectile(level, sp, power, 7.0f);
-            dart.shootFromRotation(sp, sp.getXRot(), sp.getYRot(), 0.0f, 3.85f, 0.2f);
+            float power = charge >= 18 ? 140.0f : 100.0f;
+            TranqDartProjectile dart = new TranqDartProjectile(level, sp, power, 4.0f);
+            dart.shootFromRotation(sp, sp.getXRot(), sp.getYRot(), 0.0f, 4.2f, 0.08f);
             level.addFreshEntity(dart);
-            level.playSound(null, sp.blockPosition(), ModSounds.TRANQ_SHOT.get(), SoundSource.PLAYERS, 1.2f, 1.35f);
-            sp.getCooldowns().addCooldown(this, 24);
+            level.playSound(null, sp.blockPosition(), ModSounds.TRANQ_SHOT.get(), SoundSource.PLAYERS, 1.25f, 1.35f);
+            sp.getCooldowns().addCooldown(this, 20);
             stack.hurtAndBreak(1, sp, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
             ModNetwork.sendToTracking(new PlayerAnimSyncPacket(sp.getUUID(), "gun_shoot"), sp);
             triggerAnim(sp, GeoItem.getOrAssignId(stack, sp.serverLevel()), "sniper", "fire");
@@ -91,7 +93,7 @@ public class TranqSniperItem extends Item implements GeoItem {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("Hold Right-Click to scope in; release to fire high-dose dart.").withStyle(ChatFormatting.LIGHT_PURPLE));
-        tooltip.add(Component.literal("Ideal for Megalodons & Kraken Tentacles.").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Instant-stuns Megalodons & Kraken Tentacles!").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

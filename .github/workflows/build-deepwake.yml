@@ -30,7 +30,6 @@ jobs:
         with:
           gradle-version: '8.1.1'
           build-root-directory: deepwake
-
       - name: Validate assets
         id: assets
         run: |
@@ -38,21 +37,29 @@ jobs:
           python3 tools/validate_assets.py > assets.log 2>&1
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat assets.log
-
       - name: Compile and run unit tests
         id: compile
         run: |
           set +e
           timeout 600 gradle build --no-daemon --stacktrace > compile.log 2>&1
           echo "code=$?" >> "$GITHUB_OUTPUT"
-
+      - name: Run live Forge 1.20.1 dedicated server self-test
+        id: selftest
+        if: steps.compile.outputs.code == '0'
+        run: |
+          set +e
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'level-type=minecraft\\:normal\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\nview-distance=4\nsimulation-distance=4\n' > run/server.properties
+          timeout 360 gradle runServer -Pselftest=true --no-daemon > server.log 2>&1
+          echo "exit $?" >> server.log
+          grep -q "SELFTEST OK: All Deepwake ocean, 3-tree island, ship, tranq & fishing checks passed!" server.log && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
       - name: Upload jar as an artifact
         if: steps.compile.outputs.code == '0'
         uses: actions/upload-artifact@v4
         with:
           name: deepwake-1.20.1-forge
           path: deepwake/build/libs/deepwake-*.jar
-
       - name: Save results to the branch
         if: ${{ !cancelled() }}
         run: |
@@ -61,6 +68,9 @@ jobs:
           if [ -f compile.log ]; then
             grep -E -B2 -A8 'error:|warning: \[removal\]|FAILED|PASSED|What went wrong|BUILD|Exception|Caused by' compile.log | head -800 > ci/compile.log || true
             if [ ! -s ci/compile.log ]; then tail -200 compile.log > ci/compile.log; fi
+          fi
+          if [ -f server.log ]; then
+            grep -E -A6 'SELFTEST|Exception|ERROR|FATAL|Done \(|^exit ' server.log | head -500 > ci/server.log || true
           fi
           [ -d build/test-results/test ] && mkdir -p ci/tests && cp build/test-results/test/*.xml ci/tests/ 2>/dev/null || true
           cp build/libs/deepwake-*.jar ci/ 2>/dev/null || true
@@ -75,9 +85,8 @@ jobs:
             git rebase --abort 2>/dev/null || true
             sleep 5
           done
-
-      - name: Fail the run if the build failed
-        if: steps.assets.outputs.code != '0' || steps.compile.outputs.code != '0'
+      - name: Fail the run if the build, asset check, or self-test failed
+        if: steps.assets.outputs.code != '0' || steps.compile.outputs.code != '0' || (steps.compile.outputs.code == '0' && steps.selftest.outputs.ok != 'true')
         run: |
           echo "Check failed - see deepwake/ci/ logs on the branch"
           exit 1

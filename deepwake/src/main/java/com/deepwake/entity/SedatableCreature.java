@@ -11,7 +11,8 @@ public interface SedatableCreature {
     boolean isFullySedated();
     String getSpeciesDisplayName();
     String getSpeciesId();
+
     default boolean canCaptureWithHarpoon() {
-        return isFullySedated() || getSedation() >= getMaxSedation() * 0.65f;
+        return isFullySedated() || getSedation() >= getMaxSedation() * 0.55f;
     }
 }

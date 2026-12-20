@@ -45,18 +45,22 @@ public class TranqShotgunItem extends Item implements GeoItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!player.getAbilities().instabuild && !consumeAmmo(player)) {
-            if (!level.isClientSide) player.displayClientMessage(Component.literal("§cOut of Tranquilizer Darts! Craft more with Piranha Fangs & Venom."), true);
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.literal("§cOut of Tranquilizer Darts! Craft more with Piranha Fangs & Venom."), true);
+            }
             return InteractionResultHolder.fail(stack);
         }
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
-            for (int i = 0; i < 5; i++) {
-                TranqDartProjectile dart = new TranqDartProjectile(level, sp, 14.0f, 3.0f);
-                dart.shootFromRotation(sp, sp.getXRot() + (level.random.nextFloat() - 0.5f) * 7f,
-                        sp.getYRot() + (level.random.nextFloat() - 0.5f) * 11f, 0.0f, 2.35f, 1.8f);
+            for (int i = 0; i < 6; i++) {
+                TranqDartProjectile dart = new TranqDartProjectile(level, sp, 28.0f, 2.0f);
+                dart.shootFromRotation(sp,
+                        sp.getXRot() + (level.random.nextFloat() - 0.5f) * 6.0f,
+                        sp.getYRot() + (level.random.nextFloat() - 0.5f) * 9.5f,
+                        0.0f, 2.65f, 1.4f);
                 level.addFreshEntity(dart);
             }
-            level.playSound(null, sp.blockPosition(), ModSounds.TRANQ_SHOT.get(), SoundSource.PLAYERS, 1.0f, 0.85f);
-            sp.getCooldowns().addCooldown(this, 18);
+            level.playSound(null, sp.blockPosition(), ModSounds.TRANQ_SHOT.get(), SoundSource.PLAYERS, 1.05f, 0.85f);
+            sp.getCooldowns().addCooldown(this, 16);
             stack.hurtAndBreak(1, sp, p -> p.broadcastBreakEvent(hand));
             ModNetwork.sendToTracking(new PlayerAnimSyncPacket(sp.getUUID(), "gun_shoot"), sp);
             triggerAnim(sp, GeoItem.getOrAssignId(stack, sp.serverLevel()), "gun", "fire");
@@ -77,7 +81,7 @@ public class TranqShotgunItem extends Item implements GeoItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Fires a 5-dart sedative spread.").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Fires a 6-dart tranquilizer spread (immobilizes on hit).").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Uses Tranquilizer Darts (craft from Piranha drops).").withStyle(ChatFormatting.GRAY));
     }
 

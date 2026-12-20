@@ -1,6 +1,7 @@
 package com.deepwake.client.shader;
 
 import com.deepwake.client.ClientWeatherState;
+import com.deepwake.core.IslandGeneratorMath;
 import com.deepwake.core.OceanWeatherEngine;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -15,21 +16,17 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
 /**
- * High-visibility, zero-allocation rolling ocean wave, seafoam crest, breeze ribbon,
- * and tsunami wall renderer tuned for Zalith Launcher 2 (Mali-G51 / gl4es) AND desktop GL.
- *
- * Precomputes each vertex wave height ONCE per frame (4x fewer trig calls than per-quad sampling)
- * and renders crests well above vanilla sea level so waves are unmistakable with zero Z-fighting.
+ * Unmistakable, normal-shaded rolling 3D ocean waves + white seafoam crests + breeze ribbons
+ * + tsunami walls. Fast zero-allocation precomputed grid tuned for Zalith Launcher 2 (Mali-G51/gl4es).
  */
 public final class OceanSurfaceRenderer {
-    // Reusable scratch buffers to eliminate GC stutter on Android ARM CPUs
     private static final int MAX_DIM = 32;
     private static final float[] HEIGHTS = new float[(MAX_DIM + 1) * (MAX_DIM + 1)];
-    private static final float[] FOAM = new float[(MAX_DIM + 1) * (MAX_DIM + 1)];
     private static final float[] RCOL = new float[(MAX_DIM + 1) * (MAX_DIM + 1)];
     private static final float[] GCOL = new float[(MAX_DIM + 1) * (MAX_DIM + 1)];
     private static final float[] BCOL = new float[(MAX_DIM + 1) * (MAX_DIM + 1)];
     private static final float[] ACOL = new float[(MAX_DIM + 1) * (MAX_DIM + 1)];
+    private static final boolean[] DRY = new boolean[(MAX_DIM + 1) * (MAX_DIM + 1)];
 
     private OceanSurfaceRenderer() {}
 
@@ -37,14 +34,14 @@ public final class OceanSurfaceRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
+        if (mc.level.dimensionType().hasCeiling()) return;
 
         Vec3 cam = event.getCamera().getPosition();
-        // Skip surface wave mesh only if player is deep in a cave/nether
-        if (mc.level.dimensionType().hasCeiling() || cam.y < 12.0 || cam.y > 195.0) return;
+        if (cam.y < 10.0 || cam.y > 220.0) return;
 
         boolean mobile = DeepwakeShaderLoader.isMobileOrGl4es();
-        int radius = mobile ? 11 : 15;          // 22x22 = 484 quads on Zalith mobile; 30x30 on PC
-        float cell = mobile ? 4.5f : 3.5f;      // Covers ~100x100 blocks of rolling ocean around player
+        int radius = mobile ? 12 : 16;          // 24x24 on Mali-G51, 32x32 on PC
+        float cell = mobile ? 4.0f : 3.5f;      // ~96x96 to 112x112 block rolling sea around player
         int size = radius * 2;
         int stride = size + 1;
 
@@ -54,11 +51,10 @@ public final class OceanSurfaceRenderer {
         float snapX = (float) (Math.floor(cam.x / cell) * cell);
         float snapZ = (float) (Math.floor(cam.z / cell) * cell);
 
-        // Night/day ambient ocean tint derived cleanly from sky angle
         float sunElev = (float) Math.cos(mc.level.getTimeOfDay(event.getPartialTick()) * Math.PI * 2.0);
-        float daylight = Math.max(0.28f, Math.min(1.0f, sunElev * 0.65f + 0.58f));
+        float daylight = Math.max(0.32f, Math.min(1.0f, sunElev * 0.65f + 0.62f));
 
-        // 1. Precompute vertex grid ONCE per frame (huge FPS boost on Mali-G51!)
+        // 1. Precompute grid ONCE per frame with directional sunlight shading from wave slope!
         for (int gz = 0; gz <= size; gz++) {
             float wz = snapZ + (gz - radius) * cell;
             for (int gx = 0; gx <= size; gx++) {
@@ -67,60 +63,54 @@ public final class OceanSurfaceRenderer {
 
                 double rawY = OceanWeatherEngine.sampleWaveHeight(wx, wz, timeTicks, weather);
                 double rel = rawY - OceanWeatherEngine.SEA_LEVEL;
-                // Lift wave mesh above flat vanilla water (Y=63.0) so swells & crests pop cleanly with zero Z-fighting
-                float visualY = (float) (OceanWeatherEngine.SEA_LEVEL + 0.28 + rel * 1.45);
+                // Dramatic visible wave relief (+/- 1.6 to 4+ blocks during gales/tsunamis) sitting cleanly over Y=63
+                float visualY = (float) (OceanWeatherEngine.SEA_LEVEL + 0.42 + rel * 1.95);
                 HEIGHTS[idx] = visualY;
+                DRY[idx] = !tsunamiLive && IslandGeneratorMath.surfaceHeightAt((int) Math.floor(wx), (int) Math.floor(wz)) >= IslandGeneratorMath.SEA_LEVEL + 1;
+
+                // Surface normal from analytic finite difference for crisp sunlit crests vs dark wave troughs!
+                double[] slope = OceanWeatherEngine.sampleWaveSlope(wx, wz, timeTicks, weather);
+                float nx = (float) (-slope[0] * 1.85);
+                float ny = 1.0f;
+                float nz = (float) (-slope[1] * 1.85);
+                float invLen = (float) (1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz));
+                nx *= invLen; ny *= invLen; nz *= invLen;
+                float sunDot = clamp01(nx * 0.45f + ny * 0.78f + nz * -0.35f);
+                float spec = (float) Math.pow(Math.max(0.0, nx * 0.35 + ny * 0.88 - nz * 0.3), 10.0) * 0.65f;
 
                 float distNorm = (float) Math.min(1.0, Math.hypot(wx - cam.x, wz - cam.z) / (radius * cell));
-                float crest = clamp01((float) ((rel - 0.15) * 0.85));
-                if (tsunamiLive && rel > 2.2) {
-                    crest = Math.min(1.0f, crest + 0.45f);
-                }
-                FOAM[idx] = crest;
+                float crest = clamp01((float) ((rel - 0.12) * 1.15));
+                if (tsunamiLive && rel > 1.8) crest = Math.min(1.0f, crest + 0.55f);
 
-                // Deep pelagic navy -> vibrant sunlit turquoise -> crisp white crest foam
-                float deepR = 0.03f * daylight;
-                float deepG = 0.26f * daylight;
-                float deepB = 0.54f * daylight;
-                float midR = 0.06f * daylight;
-                float midG = 0.56f * daylight;
-                float midB = 0.78f * daylight;
+                // Vibrant sapphire trough -> sunlit tropical teal -> sparkling white-cyan crest foam
+                float baseR = lerp(0.02f, 0.08f, sunDot) * daylight + spec;
+                float baseG = lerp(0.22f, 0.64f, sunDot) * daylight + spec;
+                float baseB = lerp(0.48f, 0.90f, sunDot) * daylight + spec;
 
-                float waveBlend = clamp01((float) (rel * 0.45 + 0.45));
-                float r = lerp(deepR, midR, waveBlend);
-                float g = lerp(deepG, midG, waveBlend);
-                float b = lerp(deepB, midB, waveBlend);
+                float foamMix = crest * crest * 0.95f;
+                float r = lerp(baseR, 0.94f * daylight, foamMix);
+                float g = lerp(baseG, 0.98f * daylight, foamMix);
+                float b = lerp(baseB, 1.00f * daylight, foamMix);
 
-                // Horizon Fresnel sky sheen
-                float fresnel = distNorm * distNorm * 0.28f * daylight;
-                r += fresnel * 0.55f;
-                g += fresnel * 0.85f;
-                b += fresnel;
-
-                // White-cyan seafoam caps on rolling crests
-                float foamMix = crest * crest * 0.90f;
-                r = lerp(r, 0.90f * daylight, foamMix);
-                g = lerp(g, 0.97f * daylight, foamMix);
-                b = lerp(b, 1.00f * daylight, foamMix);
-
-                // Smooth fade out cleanly near horizon edge
-                float edgeFade = clamp01((1.0f - distNorm) * 2.6f);
+                // Horizon sky fade
+                float edgeFade = clamp01((1.0f - distNorm) * 2.4f);
                 RCOL[idx] = clamp01(r);
                 GCOL[idx] = clamp01(g);
                 BCOL[idx] = clamp01(b);
-                ACOL[idx] = clamp01((0.52f + crest * 0.36f) * edgeFade);
+                ACOL[idx] = clamp01((0.76f + crest * 0.22f) * edgeFade);
             }
         }
 
-        // 2. Submit batched quad geometry
+        // 2. Render opaque-looking sunlit wave surface with clean GL state reset (critical on gl4es!)
         PoseStack ps = event.getPoseStack();
         ps.pushPose();
         ps.translate(-cam.x, -cam.y, -cam.z);
 
+        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(false);
+        RenderSystem.depthMask(true);
         RenderSystem.disableCull();
 
         boolean useCustom = DeepwakeShaderLoader.shouldUseCustomShader();
@@ -145,16 +135,11 @@ public final class OceanSurfaceRenderer {
             for (int gx = 0; gx < size; gx++) {
                 float x0 = snapX + (gx - radius) * cell;
                 float x1 = x0 + cell;
-
                 int i00 = gz * stride + gx;
                 int i10 = i00 + 1;
                 int i01 = i00 + stride;
                 int i11 = i01 + 1;
-
-                // Keep spawn island dry: skip wave quads strictly inside the tiny starter island core unless a tsunami hits!
-                if (!tsunamiLive && Math.abs(x0 + cell * 0.5f) < 12.0f && Math.abs(z0 + cell * 0.5f) < 12.0f) {
-                    continue;
-                }
+                if (DRY[i00] && DRY[i10] && DRY[i01] && DRY[i11]) continue;
 
                 if (useCustom) {
                     buf.vertex(mat, x0, HEIGHTS[i00], z0).color(RCOL[i00], GCOL[i00], BCOL[i00], ACOL[i00]).uv(0f, 0f).endVertex();
@@ -171,30 +156,30 @@ public final class OceanSurfaceRenderer {
         }
         tess.end();
 
-        // 3. Draw glowing wind breeze ribbons across the sky/surface (cheap GL quads, zero shader dependency!)
+        // 3. Flowing white breeze wind streaks sweeping above the sea!
+        RenderSystem.depthMask(false);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         double wx = weather.windDirX();
         double wz = weather.windDirZ();
-        double rx = -wz;
-        double rz = wx;
-        float speed = (float) (timeTicks * (0.28 + weather.windStrength * 0.22));
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        double rx = -wz, rz = wx;
+        float speed = (float) (timeTicks * (0.34 + weather.windStrength * 0.25));
         buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         int streaks = mobile ? 10 : 18;
         for (int s = 0; s < streaks; s++) {
             float hashA = ((s * 37) % 100) / 100.0f - 0.5f;
             float hashB = ((s * 73) % 100) / 100.0f - 0.5f;
             double travel = ((speed + s * 7.3) % 52.0) - 26.0;
-            double baseX = snapX + wx * travel + rx * (hashA * 46.0);
-            double baseZ = snapZ + wz * travel + rz * (hashA * 46.0);
-            float baseY = (float) (OceanWeatherEngine.SEA_LEVEL + 2.2 + (hashB + 0.5) * 4.5);
-            double len = 3.5 + weather.windStrength * 3.8;
-            float thick = 0.08f;
-            float alpha = (float) Math.min(0.45, 0.14 + weather.windStrength * 0.18);
+            double baseX = snapX + wx * travel + rx * (hashA * 48.0);
+            double baseZ = snapZ + wz * travel + rz * (hashA * 48.0);
+            float baseY = (float) (OceanWeatherEngine.SEA_LEVEL + 2.4 + (hashB + 0.5) * 4.0);
+            double len = 4.0 + weather.windStrength * 4.2;
+            float thick = 0.11f;
+            float alpha = (float) Math.min(0.55, 0.20 + weather.windStrength * 0.22);
 
-            buf.vertex(mat, (float) (baseX - rx * thick), baseY, (float) (baseZ - rz * thick)).color(0.85f, 0.96f, 1.0f, alpha).endVertex();
-            buf.vertex(mat, (float) (baseX + rx * thick), baseY, (float) (baseZ + rz * thick)).color(0.85f, 0.96f, 1.0f, alpha).endVertex();
-            buf.vertex(mat, (float) (baseX + wx * len + rx * thick), baseY, (float) (baseZ + wz * len + rz * thick)).color(0.85f, 0.96f, 1.0f, 0.0f).endVertex();
-            buf.vertex(mat, (float) (baseX + wx * len - rx * thick), baseY, (float) (baseZ + wz * len - rz * thick)).color(0.85f, 0.96f, 1.0f, 0.0f).endVertex();
+            buf.vertex(mat, (float) (baseX - rx * thick), baseY, (float) (baseZ - rz * thick)).color(0.90f, 0.98f, 1.0f, alpha).endVertex();
+            buf.vertex(mat, (float) (baseX + rx * thick), baseY, (float) (baseZ + rz * thick)).color(0.90f, 0.98f, 1.0f, alpha).endVertex();
+            buf.vertex(mat, (float) (baseX + wx * len + rx * thick), baseY, (float) (baseZ + wz * len + rz * thick)).color(0.90f, 0.98f, 1.0f, 0.0f).endVertex();
+            buf.vertex(mat, (float) (baseX + wx * len - rx * thick), baseY, (float) (baseZ + wz * len - rz * thick)).color(0.90f, 0.98f, 1.0f, 0.0f).endVertex();
         }
         tess.end();
 
@@ -204,11 +189,6 @@ public final class OceanSurfaceRenderer {
         ps.popPose();
     }
 
-    private static float clamp01(float v) {
-        return v < 0f ? 0f : (v > 1f ? 1f : v);
-    }
-
-    private static float lerp(float a, float b, float t) {
-        return a + (b - a) * t;
-    }
+    private static float clamp01(float v) { return v < 0f ? 0f : (v > 1f ? 1f : v); }
+    private static float lerp(float a, float b, float t) { return a + (b - a) * t; }
 }

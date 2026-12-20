@@ -46,14 +46,20 @@ public class DeepseaRodItem extends Item implements GeoItem {
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
             DeepseaBobberEntity existing = DeepseaBobberEntity.getActiveFor(sp);
             if (existing != null) {
-                existing.discard();
-                sp.displayClientMessage(Component.literal("§7Line retrieved."), true);
+                if (existing.isBiting()) {
+                    // Touchscreen & mouse-friendly reel pulse during an active bite!
+                    existing.onPlayerReelPress();
+                } else {
+                    existing.discard();
+                    sp.displayClientMessage(Component.literal("§7Line retrieved."), true);
+                }
             } else {
                 DeepseaBobberEntity bobber = new DeepseaBobberEntity(level, sp);
                 level.addFreshEntity(bobber);
-                level.playSound(null, sp.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.8f, 1.0f);
+                level.playSound(null, sp.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.85f, 1.0f);
                 ModNetwork.sendToTracking(new PlayerAnimSyncPacket(sp.getUUID(), "rod_cast"), sp);
                 triggerAnim(sp, GeoItem.getOrAssignId(stack, sp.serverLevel()), "rod", "cast");
+                sp.displayClientMessage(Component.literal("§bCast! Wait ~2 seconds for a bite, then spam §f[R] §bor tap §fUse§b."), true);
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -61,8 +67,8 @@ public class DeepseaRodItem extends Item implements GeoItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Right-click to cast into the deep sea.").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.literal("When a fish bites, spam [R] to reel in mythic catches!").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Right-click / Use to cast into the deep sea.").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("When a fish bites, spam [R] or tap Use to reel in!").withStyle(ChatFormatting.GOLD));
     }
 
     @Override
