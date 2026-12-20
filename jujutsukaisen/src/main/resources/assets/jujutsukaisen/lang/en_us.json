@@ -1,0 +1,23 @@
+{
+  "key.categories.jujutsukaisen": "Jujutsu Kaisen",
+  "key.jujutsukaisen.ability_r": "Ability 1 (Rapid / Signature)",
+  "key.jujutsukaisen.ability_z": "Ability 2 (Heavy / Area Impact)",
+  "key.jujutsukaisen.ability_g": "Ability 3 (Mobility / Tactical)",
+  "key.jujutsukaisen.ability_x": "Ability 4 (Maximum Technique)",
+  "key.jujutsukaisen.state_o": "Jujutsu State (CE / RCT / Simple Domain)",
+  "key.jujutsukaisen.domain_c": "Domain Expansion",
+
+  "technique.jujutsukaisen.none": "Unawakened",
+  "technique.jujutsukaisen.limitless": "Limitless",
+  "technique.jujutsukaisen.shrine": "Shrine",
+
+  "state.jujutsukaisen.reinforcement": "CE Reinforcement",
+  "state.jujutsukaisen.rct": "Reverse Cursed Technique",
+  "state.jujutsukaisen.simple_domain": "Simple Domain",
+
+  "entity.jujutsukaisen.cursed_vfx": "Cursed Energy Phenomenon",
+
+  "sound.jujutsukaisen.cursed_pulse": "Cursed Energy Pulse",
+  "sound.jujutsukaisen.black_flash": "Black Flash",
+  "sound.jujutsukaisen.domain_chime": "Domain Expansion Resonance"
+}
