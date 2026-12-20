@@ -54,6 +54,19 @@ jobs:
           timeout 360 gradle runServer -Pselftest=true --no-daemon > server.log 2>&1
           echo "exit $?" >> server.log
           grep -q "SELFTEST OK: All Abyssal Voyage ocean, 3-tree island, ship, tranq & fishing checks passed!" server.log && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+      - name: API recon (javap of real 1.20.1 classes)
+        if: ${{ !cancelled() && hashFiles('abyssalvoyage/tools/recon.txt') != '' }}
+        run: |
+          set +e
+          mkdir -p recon
+          MC=$(find ~/.gradle -path '*mapped*' -name 'forge-*.jar' ! -name '*sources*' | head -1)
+          GL=$(find ~/.gradle -name 'geckolib-forge-1.20.1-*.jar' ! -name '*sources*' | head -1)
+          PA=$(find ~/.gradle -name 'player-animation-lib-forge*.jar' ! -name '*sources*' | head -1)
+          CP="$MC:$GL:$PA"
+          while read -r cls; do
+            [ -z "$cls" ] && continue
+            javap -p -cp "$CP" "$cls" > "recon/$cls.txt" 2>&1
+          done < tools/recon.txt
       - name: Upload jar as an artifact
         if: steps.compile.outputs.code == '0'
         uses: actions/upload-artifact@v4
@@ -65,6 +78,7 @@ jobs:
         run: |
           rm -rf ci && mkdir -p ci
           cp assets.log ci/assets.log 2>/dev/null || true
+          [ -d recon ] && cp -r recon ci/recon
           if [ -f compile.log ]; then
             grep -E -B2 -A8 'error:|warning: \[removal\]|FAILED|PASSED|What went wrong|BUILD|Exception|Caused by' compile.log | head -800 > ci/compile.log || true
             if [ ! -s ci/compile.log ]; then tail -200 compile.log > ci/compile.log; fi
