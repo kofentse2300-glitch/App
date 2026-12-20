@@ -1,0 +1,26 @@
+Compiled from "VertexBuffer.java"
+public class com.mojang.blaze3d.vertex.VertexBuffer implements java.lang.AutoCloseable {
+  private final com.mojang.blaze3d.vertex.VertexBuffer$Usage usage;
+  private int vertexBufferId;
+  private int indexBufferId;
+  private int arrayObjectId;
+  private com.mojang.blaze3d.vertex.VertexFormat format;
+  private com.mojang.blaze3d.systems.RenderSystem$AutoStorageIndexBuffer sequentialIndices;
+  private com.mojang.blaze3d.vertex.VertexFormat$IndexType indexType;
+  private int indexCount;
+  private com.mojang.blaze3d.vertex.VertexFormat$Mode mode;
+  public com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer$Usage);
+  public void upload(com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer);
+  private com.mojang.blaze3d.vertex.VertexFormat uploadVertexBuffer(com.mojang.blaze3d.vertex.BufferBuilder$DrawState, java.nio.ByteBuffer);
+  private com.mojang.blaze3d.systems.RenderSystem$AutoStorageIndexBuffer uploadIndexBuffer(com.mojang.blaze3d.vertex.BufferBuilder$DrawState, java.nio.ByteBuffer);
+  public void bind();
+  public static void unbind();
+  public void draw();
+  private com.mojang.blaze3d.vertex.VertexFormat$IndexType getIndexType();
+  public void drawWithShader(org.joml.Matrix4f, org.joml.Matrix4f, net.minecraft.client.renderer.ShaderInstance);
+  private void _drawWithShader(org.joml.Matrix4f, org.joml.Matrix4f, net.minecraft.client.renderer.ShaderInstance);
+  public void close();
+  public com.mojang.blaze3d.vertex.VertexFormat getFormat();
+  public boolean isInvalid();
+  private void lambda$drawWithShader$0(org.joml.Matrix4f, org.joml.Matrix4f, net.minecraft.client.renderer.ShaderInstance);
+}

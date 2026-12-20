@@ -1,0 +1,21 @@
+Compiled from "BlockRenderDispatcher.java"
+public class net.minecraft.client.renderer.block.BlockRenderDispatcher implements net.minecraft.server.packs.resources.ResourceManagerReloadListener {
+  private final net.minecraft.client.renderer.block.BlockModelShaper blockModelShaper;
+  private final net.minecraft.client.renderer.block.ModelBlockRenderer modelRenderer;
+  private final net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer blockEntityRenderer;
+  private final net.minecraft.client.renderer.block.LiquidBlockRenderer liquidBlockRenderer;
+  private final net.minecraft.util.RandomSource random;
+  private final net.minecraft.client.color.block.BlockColors blockColors;
+  public net.minecraft.client.renderer.block.BlockRenderDispatcher(net.minecraft.client.renderer.block.BlockModelShaper, net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer, net.minecraft.client.color.block.BlockColors);
+  public net.minecraft.client.renderer.block.BlockModelShaper getBlockModelShaper();
+  public void renderBreakingTexture(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.level.BlockAndTintGetter, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer);
+  public void renderBreakingTexture(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.level.BlockAndTintGetter, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, net.minecraftforge.client.model.data.ModelData);
+  public void renderBatched(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.level.BlockAndTintGetter, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, boolean, net.minecraft.util.RandomSource);
+  public void renderBatched(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.level.BlockAndTintGetter, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, boolean, net.minecraft.util.RandomSource, net.minecraftforge.client.model.data.ModelData, net.minecraft.client.renderer.RenderType);
+  public void renderLiquid(net.minecraft.core.BlockPos, net.minecraft.world.level.BlockAndTintGetter, com.mojang.blaze3d.vertex.VertexConsumer, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.material.FluidState);
+  public net.minecraft.client.renderer.block.ModelBlockRenderer getModelRenderer();
+  public net.minecraft.client.resources.model.BakedModel getBlockModel(net.minecraft.world.level.block.state.BlockState);
+  public void renderSingleBlock(net.minecraft.world.level.block.state.BlockState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int, int);
+  public void renderSingleBlock(net.minecraft.world.level.block.state.BlockState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int, int, net.minecraftforge.client.model.data.ModelData, net.minecraft.client.renderer.RenderType);
+  public void onResourceManagerReload(net.minecraft.server.packs.resources.ResourceManager);
+}

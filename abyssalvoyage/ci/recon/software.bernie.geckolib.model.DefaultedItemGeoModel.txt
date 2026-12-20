@@ -1,0 +1,11 @@
+Compiled from "DefaultedItemGeoModel.java"
+public class software.bernie.geckolib.model.DefaultedItemGeoModel<T extends software.bernie.geckolib.core.animatable.GeoAnimatable> extends software.bernie.geckolib.model.DefaultedGeoModel<T> {
+  public software.bernie.geckolib.model.DefaultedItemGeoModel(net.minecraft.resources.ResourceLocation);
+  protected java.lang.String subtype();
+  public software.bernie.geckolib.model.DefaultedItemGeoModel<T> withAltModel(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedItemGeoModel<T> withAltAnimations(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedItemGeoModel<T> withAltTexture(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedGeoModel withAltTexture(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedGeoModel withAltAnimations(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedGeoModel withAltModel(net.minecraft.resources.ResourceLocation);
+}

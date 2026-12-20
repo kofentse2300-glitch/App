@@ -1,0 +1,10 @@
+Compiled from "AnimationSerializing.java"
+public class dev.kosmx.playerAnim.core.data.gson.AnimationSerializing {
+  public static final com.google.gson.Gson SERIALIZER;
+  public dev.kosmx.playerAnim.core.data.gson.AnimationSerializing();
+  public static java.util.List<dev.kosmx.playerAnim.core.data.KeyframeAnimation> deserializeAnimation(java.io.Reader);
+  public static java.util.List<dev.kosmx.playerAnim.core.data.KeyframeAnimation> deserializeAnimation(java.io.InputStream) throws java.io.IOException;
+  public static java.lang.String serializeAnimation(dev.kosmx.playerAnim.core.data.KeyframeAnimation);
+  public static java.io.Writer writeAnimation(dev.kosmx.playerAnim.core.data.KeyframeAnimation, java.io.Writer) throws java.io.IOException;
+  static {};
+}

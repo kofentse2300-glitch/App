@@ -1,0 +1,39 @@
+Compiled from "EntityType.java"
+public class net.minecraft.world.entity.EntityType$Builder<T extends net.minecraft.world.entity.Entity> {
+  private final net.minecraft.world.entity.EntityType$EntityFactory<T> factory;
+  private final net.minecraft.world.entity.MobCategory category;
+  private com.google.common.collect.ImmutableSet<net.minecraft.world.level.block.Block> immuneTo;
+  private boolean serialize;
+  private boolean summon;
+  private boolean fireImmune;
+  private boolean canSpawnFarFromPlayer;
+  private int clientTrackingRange;
+  private int updateInterval;
+  private net.minecraft.world.entity.EntityDimensions dimensions;
+  private net.minecraft.world.flag.FeatureFlagSet requiredFeatures;
+  private java.util.function.Predicate<net.minecraft.world.entity.EntityType<?>> velocityUpdateSupplier;
+  private java.util.function.ToIntFunction<net.minecraft.world.entity.EntityType<?>> trackingRangeSupplier;
+  private java.util.function.ToIntFunction<net.minecraft.world.entity.EntityType<?>> updateIntervalSupplier;
+  private java.util.function.BiFunction<net.minecraftforge.network.PlayMessages$SpawnEntity, net.minecraft.world.level.Level, T> customClientFactory;
+  private net.minecraft.world.entity.EntityType$Builder(net.minecraft.world.entity.EntityType$EntityFactory<T>, net.minecraft.world.entity.MobCategory);
+  public static <T extends net.minecraft.world.entity.Entity> net.minecraft.world.entity.EntityType$Builder<T> of(net.minecraft.world.entity.EntityType$EntityFactory<T>, net.minecraft.world.entity.MobCategory);
+  public static <T extends net.minecraft.world.entity.Entity> net.minecraft.world.entity.EntityType$Builder<T> createNothing(net.minecraft.world.entity.MobCategory);
+  public net.minecraft.world.entity.EntityType$Builder<T> sized(float, float);
+  public net.minecraft.world.entity.EntityType$Builder<T> noSummon();
+  public net.minecraft.world.entity.EntityType$Builder<T> noSave();
+  public net.minecraft.world.entity.EntityType$Builder<T> fireImmune();
+  public net.minecraft.world.entity.EntityType$Builder<T> immuneTo(net.minecraft.world.level.block.Block...);
+  public net.minecraft.world.entity.EntityType$Builder<T> canSpawnFarFromPlayer();
+  public net.minecraft.world.entity.EntityType$Builder<T> clientTrackingRange(int);
+  public net.minecraft.world.entity.EntityType$Builder<T> updateInterval(int);
+  public net.minecraft.world.entity.EntityType$Builder<T> requiredFeatures(net.minecraft.world.flag.FeatureFlag...);
+  public net.minecraft.world.entity.EntityType$Builder<T> setUpdateInterval(int);
+  public net.minecraft.world.entity.EntityType$Builder<T> setTrackingRange(int);
+  public net.minecraft.world.entity.EntityType$Builder<T> setShouldReceiveVelocityUpdates(boolean);
+  public net.minecraft.world.entity.EntityType$Builder<T> setCustomClientFactory(java.util.function.BiFunction<net.minecraftforge.network.PlayMessages$SpawnEntity, net.minecraft.world.level.Level, T>);
+  public net.minecraft.world.entity.EntityType<T> build(java.lang.String);
+  private static boolean lambda$setShouldReceiveVelocityUpdates$3(boolean, net.minecraft.world.entity.EntityType);
+  private static int lambda$setTrackingRange$2(int, net.minecraft.world.entity.EntityType);
+  private static int lambda$setUpdateInterval$1(int, net.minecraft.world.entity.EntityType);
+  private static net.minecraft.world.entity.Entity lambda$createNothing$0(net.minecraft.world.entity.EntityType, net.minecraft.world.level.Level);
+}

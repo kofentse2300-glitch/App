@@ -1,0 +1,25 @@
+Compiled from "CollisionGetter.java"
+public interface net.minecraft.world.level.CollisionGetter extends net.minecraft.world.level.BlockGetter {
+  public abstract net.minecraft.world.level.border.WorldBorder getWorldBorder();
+  public abstract net.minecraft.world.level.BlockGetter getChunkForCollisions(int, int);
+  public default boolean isUnobstructed(net.minecraft.world.entity.Entity, net.minecraft.world.phys.shapes.VoxelShape);
+  public default boolean isUnobstructed(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  public default boolean isUnobstructed(net.minecraft.world.entity.Entity);
+  public default boolean noCollision(net.minecraft.world.phys.AABB);
+  public default boolean noCollision(net.minecraft.world.entity.Entity);
+  public default boolean noCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public abstract java.util.List<net.minecraft.world.phys.shapes.VoxelShape> getEntityCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.lang.Iterable<net.minecraft.world.phys.shapes.VoxelShape> getCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.lang.Iterable<net.minecraft.world.phys.shapes.VoxelShape> getBlockCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  private net.minecraft.world.phys.shapes.VoxelShape borderCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default boolean collidesWithSuffocatingBlock(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.util.Optional<net.minecraft.core.BlockPos> findSupportingBlock(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.util.Optional<net.minecraft.world.phys.Vec3> findFreePosition(net.minecraft.world.entity.Entity, net.minecraft.world.phys.shapes.VoxelShape, net.minecraft.world.phys.Vec3, double, double, double);
+  private static net.minecraft.world.phys.AABB lambda$findFreePosition$6(double, double, double, net.minecraft.world.phys.AABB);
+  private static java.util.stream.Stream lambda$findFreePosition$5(net.minecraft.world.phys.shapes.VoxelShape);
+  private boolean lambda$findFreePosition$4(net.minecraft.world.phys.shapes.VoxelShape);
+  private static net.minecraft.core.BlockPos lambda$findSupportingBlock$3(net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape);
+  private static net.minecraft.world.phys.shapes.VoxelShape lambda$collidesWithSuffocatingBlock$2(net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape);
+  private java.util.Iterator lambda$getBlockCollisions$1(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  private static net.minecraft.world.phys.shapes.VoxelShape lambda$getBlockCollisions$0(net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape);
+}

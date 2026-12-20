@@ -1,0 +1,41 @@
+Compiled from "Blender.java"
+public class net.minecraft.world.level.levelgen.blending.Blender {
+  private static final net.minecraft.world.level.levelgen.blending.Blender EMPTY;
+  private static final net.minecraft.world.level.levelgen.synth.NormalNoise SHIFT_NOISE;
+  private static final int HEIGHT_BLENDING_RANGE_CELLS;
+  private static final int HEIGHT_BLENDING_RANGE_CHUNKS;
+  private static final int DENSITY_BLENDING_RANGE_CELLS;
+  private static final int DENSITY_BLENDING_RANGE_CHUNKS;
+  private static final double OLD_CHUNK_XZ_RADIUS;
+  private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.world.level.levelgen.blending.BlendingData> heightAndBiomeBlendingData;
+  private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.world.level.levelgen.blending.BlendingData> densityBlendingData;
+  public static net.minecraft.world.level.levelgen.blending.Blender empty();
+  public static net.minecraft.world.level.levelgen.blending.Blender of(net.minecraft.server.level.WorldGenRegion);
+  net.minecraft.world.level.levelgen.blending.Blender(it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.world.level.levelgen.blending.BlendingData>, it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.world.level.levelgen.blending.BlendingData>);
+  public net.minecraft.world.level.levelgen.blending.Blender$BlendingOutput blendOffsetAndFactor(int, int);
+  private static double heightToOffset(double);
+  public double blendDensity(net.minecraft.world.level.levelgen.DensityFunction$FunctionContext, double);
+  private double getBlendingDataValue(int, int, int, net.minecraft.world.level.levelgen.blending.Blender$CellValueGetter);
+  private double getBlendingDataValue(net.minecraft.world.level.levelgen.blending.Blender$CellValueGetter, int, int, int, int, int);
+  public net.minecraft.world.level.biome.BiomeResolver getBiomeResolver(net.minecraft.world.level.biome.BiomeResolver);
+  private net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> blendBiome(int, int, int);
+  public static void generateBorderTicks(net.minecraft.server.level.WorldGenRegion, net.minecraft.world.level.chunk.ChunkAccess);
+  private static void generateBorderTick(net.minecraft.world.level.chunk.ChunkAccess, net.minecraft.core.BlockPos);
+  public static void addAroundOldChunksCarvingMaskFilter(net.minecraft.world.level.WorldGenLevel, net.minecraft.world.level.chunk.ProtoChunk);
+  public static net.minecraft.world.level.levelgen.blending.Blender$DistanceGetter makeOldChunkDistanceGetter(net.minecraft.world.level.levelgen.blending.BlendingData, java.util.Map<net.minecraft.core.Direction8, net.minecraft.world.level.levelgen.blending.BlendingData>);
+  private static net.minecraft.world.level.levelgen.blending.Blender$DistanceGetter makeOffsetOldChunkDistanceGetter(net.minecraft.core.Direction8, net.minecraft.world.level.levelgen.blending.BlendingData);
+  private static double distanceToCube(double, double, double, double, double, double);
+  private static double lambda$makeOffsetOldChunkDistanceGetter$11(double, double, double, double, double, double, double);
+  private static double lambda$makeOldChunkDistanceGetter$10(java.util.List, double, double, double);
+  private static void lambda$makeOldChunkDistanceGetter$9(java.util.List, net.minecraft.core.Direction8, net.minecraft.world.level.levelgen.blending.BlendingData);
+  private static void lambda$addAroundOldChunksCarvingMaskFilter$8(net.minecraft.world.level.chunk.CarvingMask$Mask, net.minecraft.world.level.chunk.CarvingMask);
+  private static boolean lambda$addAroundOldChunksCarvingMaskFilter$7(net.minecraft.world.level.levelgen.blending.Blender$DistanceGetter, int, int, int);
+  private static void lambda$blendBiome$6(int, int, int, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableObject, java.lang.Long, net.minecraft.world.level.levelgen.blending.BlendingData);
+  private static void lambda$blendBiome$5(int, int, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableObject, int, int, net.minecraft.core.Holder);
+  private net.minecraft.core.Holder lambda$getBiomeResolver$4(net.minecraft.world.level.biome.BiomeResolver, int, int, int, net.minecraft.world.level.biome.Climate$Sampler);
+  private static void lambda$blendDensity$3(int, int, int, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, java.lang.Long, net.minecraft.world.level.levelgen.blending.BlendingData);
+  private static void lambda$blendDensity$2(int, int, int, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, int, int, int, double);
+  private static void lambda$blendOffsetAndFactor$1(int, int, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, java.lang.Long, net.minecraft.world.level.levelgen.blending.BlendingData);
+  private static void lambda$blendOffsetAndFactor$0(int, int, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, org.apache.commons.lang3.mutable.MutableDouble, int, int, double);
+  static {};
+}

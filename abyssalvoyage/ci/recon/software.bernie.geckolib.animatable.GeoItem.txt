@@ -1,0 +1,10 @@
+Compiled from "GeoItem.java"
+public interface software.bernie.geckolib.animatable.GeoItem extends software.bernie.geckolib.animatable.SingletonGeoAnimatable {
+  public static final java.lang.String ID_NBT_KEY;
+  public static void registerSyncedAnimatable(software.bernie.geckolib.core.animatable.GeoAnimatable);
+  public static long getId(net.minecraft.world.item.ItemStack);
+  public static long getOrAssignId(net.minecraft.world.item.ItemStack, net.minecraft.server.level.ServerLevel);
+  public default double getTick(java.lang.Object);
+  public default boolean isPerspectiveAware();
+  public default software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache animatableCacheOverride();
+}
