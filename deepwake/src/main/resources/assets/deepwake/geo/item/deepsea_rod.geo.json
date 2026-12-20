@@ -4,13 +4,13 @@
     {
       "description": {
         "identifier": "geometry.deepsea_rod",
-        "texture_width": 32,
-        "texture_height": 32,
-        "visible_bounds_width": 6,
-        "visible_bounds_height": 6,
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 4,
         "visible_bounds_offset": [
           0,
-          1.5,
+          1.4,
           0
         ]
       },
@@ -19,7 +19,7 @@
           "name": "root",
           "pivot": [
             0,
-            2,
+            4,
             0
           ],
           "cubes": [
@@ -27,11 +27,11 @@
               "origin": [
                 -1,
                 0,
-                -2
+                -1
               ],
               "size": [
                 2,
-                6,
+                8,
                 2
               ],
               "uv": [
@@ -41,34 +41,66 @@
             },
             {
               "origin": [
-                -1.5,
-                4,
+                -2,
+                6,
                 -4
               ],
               "size": [
-                3,
-                3,
-                3
+                4,
+                4,
+                4
               ],
               "uv": [
-                8,
+                12,
                 0
               ]
             },
             {
               "origin": [
                 -0.5,
-                6,
-                -2
+                8,
+                -0.5
               ],
               "size": [
                 1,
-                20,
+                14,
                 1
               ],
               "uv": [
-                16,
-                0
+                0,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tip",
+          "parent": "root",
+          "pivot": [
+            0,
+            22,
+            0
+          ],
+          "rotation": [
+            12,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                22,
+                -0.5
+              ],
+              "size": [
+                1,
+                12,
+                1
+              ],
+              "uv": [
+                12,
+                16
               ]
             }
           ]

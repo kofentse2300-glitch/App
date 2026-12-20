@@ -46,6 +46,20 @@ public final class DeepwakeCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal("§bWind set to " + String.format("%.2f", s) + " at " + (int) a + "°"), true);
                                             return 1;
                                         }))))
+                .then(Commands.literal("shader")
+                        .then(Commands.argument("mode", StringArgumentType.word()).executes(ctx -> {
+                            String m = StringArgumentType.getString(ctx, "mode").toLowerCase();
+                            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> {
+                                switch (m) {
+                                    case "compat", "mobile" -> com.deepwake.client.shader.DeepwakeShaderLoader.setMode(com.deepwake.client.shader.DeepwakeShaderLoader.ShaderMode.COMPAT);
+                                    case "custom", "desktop" -> com.deepwake.client.shader.DeepwakeShaderLoader.setMode(com.deepwake.client.shader.DeepwakeShaderLoader.ShaderMode.CUSTOM);
+                                    case "reload" -> com.deepwake.client.shader.DeepwakeShaderLoader.scanExternalPacks();
+                                    default -> com.deepwake.client.shader.DeepwakeShaderLoader.setMode(com.deepwake.client.shader.DeepwakeShaderLoader.ShaderMode.AUTO);
+                                }
+                            });
+                            ctx.getSource().sendSuccess(() -> Component.literal("§bDeepwake shader mode set to: §f" + m), false);
+                            return 1;
+                        })))
                 .then(Commands.literal("island").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     p.teleportTo(0.5, IslandGeneratorMath.spawnSurfaceY(), 0.5);

@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraftforge.client.event.RegisterShadersEvent;
+import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -16,17 +17,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Custom GLSL shader loader for Deepwake.
- * Loads built-in ocean shaders through Forge's RegisterShadersEvent AND scans
- * <gamedir>/deepwake_shaders/ for external user shader packs validated by ShaderManifestParser.
+ * Custom GLSL shader loader optimized for BOTH desktop OpenGL 3.2+ and
+ * mobile Android launchers (Zalith Launcher 2 / PojavLauncher / gl4es / Mali-G51 / Adreno).
  */
 public final class DeepwakeShaderLoader {
+    public enum ShaderMode { AUTO, COMPAT, CUSTOM }
+
     private static ShaderInstance oceanShader = null;
     private static ShaderManifestParser.ShaderPackInfo activePack = null;
     private static final List<ShaderManifestParser.ShaderPackInfo> externalPacks = new ArrayList<>();
+    private static ShaderMode mode = ShaderMode.AUTO;
+    private static Boolean cachedMobileGl = null;
 
     private DeepwakeShaderLoader() {}
 
@@ -36,6 +41,50 @@ public final class DeepwakeShaderLoader {
 
     public static ShaderManifestParser.ShaderPackInfo getActivePack() {
         return activePack;
+    }
+
+    public static ShaderMode getMode() {
+        return mode;
+    }
+
+    public static void setMode(ShaderMode next) {
+        if (next != null) {
+            mode = next;
+        }
+    }
+
+    /**
+     * Detects gl4es / OpenGL ES / Mali / Adreno / PowerVR / GL 2.1 wrappers
+     * such as Zalith Launcher 2 so we automatically pick the fastest, glitch-free shader path.
+     */
+    public static boolean isMobileOrGl4es() {
+        if (cachedMobileGl != null) return cachedMobileGl;
+        try {
+            String renderer = String.valueOf(GL11.glGetString(GL11.GL_RENDERER)).toLowerCase(Locale.ROOT);
+            String version = String.valueOf(GL11.glGetString(GL11.GL_VERSION)).toLowerCase(Locale.ROOT);
+            boolean mobile = version.contains("gl4es")
+                    || version.contains("opengles")
+                    || version.contains("open gl es")
+                    || version.startsWith("2.1")
+                    || renderer.contains("mali")
+                    || renderer.contains("adreno")
+                    || renderer.contains("powervr")
+                    || renderer.contains("zink")
+                    || renderer.contains("virgl");
+            cachedMobileGl = mobile;
+            DeepwakeMod.LOGGER.info("Deepwake GL probe: renderer='{}' version='{}' -> mobileOptimized={}", renderer, version, mobile);
+        } catch (Throwable t) {
+            cachedMobileGl = true;
+        }
+        return cachedMobileGl;
+    }
+
+    public static boolean shouldUseCustomShader() {
+        if (oceanShader == null) return false;
+        if (mode == ShaderMode.COMPAT) return false;
+        if (mode == ShaderMode.CUSTOM) return true;
+        // On AUTO: gl4es 1.1.5 / Mali-G51 renders far sharper & faster with our vertex-lit PositionColor shader path!
+        return !isMobileOrGl4es();
     }
 
     public static void onRegisterShaders(RegisterShadersEvent event) {
@@ -49,8 +98,6 @@ public final class DeepwakeShaderLoader {
                     if (info.isValid()) {
                         activePack = info;
                         DeepwakeMod.LOGGER.info("Loaded Deepwake shader pack manifest: {}", info.displayName);
-                    } else {
-                        DeepwakeMod.LOGGER.warn("Invalid built-in shader manifest: {}", info.errors);
                     }
                 }
             }
@@ -58,8 +105,9 @@ public final class DeepwakeShaderLoader {
                     new ShaderInstance(provider, new ResourceLocation(DeepwakeMod.MODID, "deepwake_ocean"), DefaultVertexFormat.POSITION_COLOR_TEX),
                     shader -> oceanShader = shader
             );
-        } catch (IOException ex) {
-            DeepwakeMod.LOGGER.warn("Deepwake custom shader fallback active: {}", ex.getMessage());
+        } catch (Throwable ex) {
+            oceanShader = null;
+            DeepwakeMod.LOGGER.warn("Deepwake using built-in gl4es-safe ocean shader path: {}", ex.getMessage());
         }
         scanExternalPacks();
     }
@@ -77,17 +125,12 @@ public final class DeepwakeShaderLoader {
             try (var stream = Files.list(dir)) {
                 stream.filter(p -> p.toString().endsWith(".json")).forEach(p -> {
                     try {
-                        String text = Files.readString(p, StandardCharsets.UTF_8);
-                        ShaderManifestParser.ShaderPackInfo info = ShaderManifestParser.parse(text);
-                        if (info.isValid()) {
-                            externalPacks.add(info);
-                        }
+                        ShaderManifestParser.ShaderPackInfo info = ShaderManifestParser.parse(Files.readString(p, StandardCharsets.UTF_8));
+                        if (info.isValid()) externalPacks.add(info);
                     } catch (IOException ignored) {}
                 });
             }
-        } catch (IOException ex) {
-            DeepwakeMod.LOGGER.warn("Could not scan deepwake_shaders folder: {}", ex.getMessage());
-        }
+        } catch (IOException ignored) {}
         return externalPacks.size();
     }
 }

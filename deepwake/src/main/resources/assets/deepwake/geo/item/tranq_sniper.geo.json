@@ -3,14 +3,14 @@
   "minecraft:geometry": [
     {
       "description": {
-        "identifier": "geometry.tranq_shotgun",
-        "texture_width": 32,
-        "texture_height": 32,
-        "visible_bounds_width": 6,
-        "visible_bounds_height": 6,
+        "identifier": "geometry.tranq_sniper",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
         "visible_bounds_offset": [
           0,
-          1.5,
+          1.0499999999999998,
           0
         ]
       },
@@ -19,19 +19,19 @@
           "name": "root",
           "pivot": [
             0,
-            2,
+            3,
             0
           ],
           "cubes": [
             {
               "origin": [
-                -2,
-                0,
-                -6
+                -1.5,
+                1,
+                -5
               ],
               "size": [
-                4,
-                4,
+                3,
+                3,
                 14
               ],
               "uv": [
@@ -41,24 +41,40 @@
             },
             {
               "origin": [
-                -1.5,
-                4,
-                -10
+                -1,
+                2.2,
+                -19
               ],
               "size": [
-                3,
-                3,
-                14
+                2,
+                2,
+                16
               ],
               "uv": [
                 0,
-                12
+                20
+              ]
+            },
+            {
+              "origin": [
+                -1,
+                4.8,
+                -8
+              ],
+              "size": [
+                2,
+                2,
+                10
+              ],
+              "uv": [
+                32,
+                0
               ]
             },
             {
               "origin": [
                 -1.5,
-                -3,
+                -3.5,
                 3
               ],
               "size": [
@@ -67,8 +83,8 @@
                 4
               ],
               "uv": [
-                18,
-                0
+                32,
+                18
               ]
             }
           ]

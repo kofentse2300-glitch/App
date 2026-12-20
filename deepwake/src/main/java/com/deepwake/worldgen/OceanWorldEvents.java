@@ -116,6 +116,10 @@ public final class OceanWorldEvents {
             modData.putBoolean("deepwake_starter_given", true);
             pers.put(Player.PERSISTED_NBT_TAG, modData);
 
+            // Force spawn onto the dry center of the 3-tree starter island on Deepwake ocean worlds
+            if (player.serverLevel().getChunkSource().getGenerator() instanceof OceanWorldChunkGenerator) {
+                player.teleportTo(0.5, IslandGeneratorMath.spawnSurfaceY(), 0.5);
+            }
             // Give the core survival expedition tools so players can immediately test ships, fishing & hunting
             player.getInventory().add(new ItemStack(ModItems.SHIPWRIGHT_WRENCH.get()));
             player.getInventory().add(new ItemStack(ModItems.DEEPSEA_ROD.get()));

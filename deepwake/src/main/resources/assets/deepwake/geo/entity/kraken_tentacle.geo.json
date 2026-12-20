@@ -1,0 +1,155 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kraken_tentacle",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 7,
+        "visible_bounds_offset": [
+          0,
+          2.4499999999999997,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "base",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                20,
+                16
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mid",
+          "parent": "base",
+          "pivot": [
+            0,
+            20,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                20,
+                -6
+              ],
+              "size": [
+                12,
+                20,
+                12
+              ],
+              "uv": [
+                0,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "name": "upper",
+          "parent": "mid",
+          "pivot": [
+            0,
+            40,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                40,
+                -5
+              ],
+              "size": [
+                10,
+                18,
+                10
+              ],
+              "uv": [
+                0,
+                68
+              ]
+            }
+          ]
+        },
+        {
+          "name": "curl",
+          "parent": "upper",
+          "pivot": [
+            0,
+            58,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                58,
+                -4
+              ],
+              "size": [
+                8,
+                16,
+                8
+              ],
+              "uv": [
+                52,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tip",
+          "parent": "curl",
+          "pivot": [
+            0,
+            74,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                74,
+                -2.5
+              ],
+              "size": [
+                5,
+                16,
+                5
+              ],
+              "uv": [
+                52,
+                24
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

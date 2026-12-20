@@ -4,13 +4,13 @@
     {
       "description": {
         "identifier": "geometry.megalodon",
-        "texture_width": 64,
-        "texture_height": 64,
-        "visible_bounds_width": 6,
-        "visible_bounds_height": 6,
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 8,
+        "visible_bounds_height": 4,
         "visible_bounds_offset": [
           0,
-          1.5,
+          1.4,
           0
         ]
       },
@@ -25,14 +25,14 @@
           "cubes": [
             {
               "origin": [
-                -11,
+                -10,
                 4,
-                -22
+                -18
               ],
               "size": [
-                22,
-                18,
-                42
+                20,
+                16,
+                36
               ],
               "uv": [
                 0,
@@ -42,28 +42,28 @@
           ]
         },
         {
-          "name": "dorsal",
+          "name": "snout",
           "parent": "body",
           "pivot": [
             0,
-            22,
-            -2
+            15,
+            -18
           ],
           "cubes": [
             {
               "origin": [
-                -2,
-                22,
-                -8
+                -8,
+                11,
+                -36
               ],
               "size": [
-                4,
-                14,
-                12
+                16,
+                8,
+                18
               ],
               "uv": [
-                24,
-                0
+                0,
+                56
               ]
             }
           ]
@@ -73,24 +73,105 @@
           "parent": "body",
           "pivot": [
             0,
-            8,
-            -22
+            10,
+            -18
           ],
           "cubes": [
             {
               "origin": [
-                -9,
-                4,
-                -36
+                -7,
+                5,
+                -34
               ],
               "size": [
-                18,
+                14,
                 6,
-                14
+                16
+              ],
+              "uv": [
+                68,
+                56
+              ]
+            }
+          ]
+        },
+        {
+          "name": "dorsal",
+          "parent": "body",
+          "pivot": [
+            0,
+            20,
+            -2
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                20,
+                -8
+              ],
+              "size": [
+                4,
+                14,
+                12
               ],
               "uv": [
                 0,
-                24
+                84
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fin_l",
+          "parent": "body",
+          "pivot": [
+            10,
+            8,
+            -8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                10,
+                6,
+                -12
+              ],
+              "size": [
+                16,
+                3,
+                12
+              ],
+              "uv": [
+                36,
+                84
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fin_r",
+          "parent": "body",
+          "pivot": [
+            -10,
+            8,
+            -8
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -26,
+                6,
+                -12
+              ],
+              "size": [
+                16,
+                3,
+                12
+              ],
+              "uv": [
+                36,
+                84
               ]
             }
           ]
@@ -100,78 +181,51 @@
           "parent": "body",
           "pivot": [
             0,
-            13,
-            20
+            12,
+            18
           ],
           "cubes": [
             {
               "origin": [
-                -5,
+                -4,
                 6,
-                20
+                18
               ],
               "size": [
-                10,
-                14,
-                20
+                8,
+                12,
+                18
               ],
               "uv": [
-                18,
-                24
+                68,
+                84
               ]
             }
           ]
         },
         {
-          "name": "fin_l",
-          "parent": "body",
+          "name": "caudal",
+          "parent": "tail",
           "pivot": [
-            11,
-            9,
-            -6
+            0,
+            12,
+            36
           ],
           "cubes": [
             {
               "origin": [
-                11,
-                7,
-                -10
+                -2,
+                0,
+                36
               ],
               "size": [
-                16,
-                3,
-                12
+                4,
+                24,
+                10
               ],
               "uv": [
-                0,
-                44
-              ]
-            }
-          ]
-        },
-        {
-          "name": "fin_r",
-          "parent": "body",
-          "pivot": [
-            -11,
-            9,
-            -6
-          ],
-          "cubes": [
-            {
-              "origin": [
-                -27,
-                7,
-                -10
-              ],
-              "size": [
-                16,
-                3,
-                12
-              ],
-              "uv": [
-                0,
-                44
+                92,
+                0
               ]
             }
           ]

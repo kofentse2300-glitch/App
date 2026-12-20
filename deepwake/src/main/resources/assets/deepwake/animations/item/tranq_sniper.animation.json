@@ -1,7 +1,7 @@
 {
   "format_version": "1.8.0",
   "animations": {
-    "animation.tranq_shotgun.idle": {
+    "animation.tranq_sniper.idle": {
       "loop": true,
       "animation_length": 1.0,
       "bones": {
@@ -14,7 +14,7 @@
         }
       }
     },
-    "animation.tranq_shotgun.fire": {
+    "animation.tranq_sniper.fire": {
       "loop": false,
       "animation_length": 0.4,
       "bones": {
@@ -25,8 +25,8 @@
               0,
               0
             ],
-            "0.1": [
-              -16,
+            "0.08": [
+              -22,
               0,
               0
             ],

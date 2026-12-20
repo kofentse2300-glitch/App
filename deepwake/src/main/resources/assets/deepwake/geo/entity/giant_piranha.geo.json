@@ -3,36 +3,36 @@
   "minecraft:geometry": [
     {
       "description": {
-        "identifier": "geometry.kraken_tentacle",
-        "texture_width": 64,
-        "texture_height": 64,
-        "visible_bounds_width": 6,
-        "visible_bounds_height": 6,
+        "identifier": "geometry.giant_piranha",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 4,
         "visible_bounds_offset": [
           0,
-          1.5,
+          1.4,
           0
         ]
       },
       "bones": [
         {
-          "name": "base",
+          "name": "body",
           "pivot": [
             0,
-            0,
+            10,
             0
           ],
           "cubes": [
             {
               "origin": [
-                -9,
-                0,
-                -9
+                -6,
+                2,
+                -11
               ],
               "size": [
-                18,
-                22,
-                18
+                12,
+                16,
+                22
               ],
               "uv": [
                 0,
@@ -42,82 +42,82 @@
           ]
         },
         {
-          "name": "mid",
-          "parent": "base",
+          "name": "jaw",
+          "parent": "body",
           "pivot": [
             0,
-            22,
-            0
-          ],
-          "cubes": [
-            {
-              "origin": [
-                -7,
-                22,
-                -7
-              ],
-              "size": [
-                14,
-                22,
-                14
-              ],
-              "uv": [
-                0,
-                20
-              ]
-            }
-          ]
-        },
-        {
-          "name": "upper",
-          "parent": "mid",
-          "pivot": [
-            0,
-            44,
-            0
+            6,
+            -11
           ],
           "cubes": [
             {
               "origin": [
                 -5,
-                44,
-                -5
+                3,
+                -19
               ],
               "size": [
                 10,
-                20,
-                10
+                8,
+                8
               ],
               "uv": [
-                24,
-                0
+                0,
+                42
               ]
             }
           ]
         },
         {
-          "name": "tip",
-          "parent": "upper",
+          "name": "dorsal",
+          "parent": "body",
           "pivot": [
             0,
-            64,
+            18,
             0
           ],
           "cubes": [
             {
               "origin": [
-                -3,
-                64,
-                -3
+                -1,
+                18,
+                -5
               ],
               "size": [
-                6,
-                16,
-                6
+                2,
+                7,
+                10
               ],
               "uv": [
-                36,
-                28
+                40,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tail",
+          "parent": "body",
+          "pivot": [
+            0,
+            10,
+            11
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                3,
+                11
+              ],
+              "size": [
+                4,
+                14,
+                10
+              ],
+              "uv": [
+                68,
+                42
               ]
             }
           ]
