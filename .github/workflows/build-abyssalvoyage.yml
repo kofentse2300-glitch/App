@@ -53,7 +53,7 @@ jobs:
           printf 'level-type=minecraft\\:normal\nonline-mode=false\nmax-tick-time=-1\nspawn-protection=0\nview-distance=4\nsimulation-distance=4\n' > run/server.properties
           timeout 360 gradle runServer -Pselftest=true --no-daemon > server.log 2>&1
           echo "exit $?" >> server.log
-          grep -q "SELFTEST OK: All AbyssalVoyage ocean, 3-tree island, ship, tranq & fishing checks passed!" server.log && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+          grep -q "SELFTEST OK: All Abyssal Voyage ocean, 3-tree island, ship, tranq & fishing checks passed!" server.log && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
       - name: Upload jar as an artifact
         if: steps.compile.outputs.code == '0'
         uses: actions/upload-artifact@v4
