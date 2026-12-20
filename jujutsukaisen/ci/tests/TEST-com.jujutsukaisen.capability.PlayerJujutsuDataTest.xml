@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.jujutsukaisen.capability.PlayerJujutsuDataTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-20T17:36:38" hostname="runnervmee2he" time="0.078">
+<testsuite name="com.jujutsukaisen.capability.PlayerJujutsuDataTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-20T17:40:37" hostname="runnervmee2he" time="0.073">
   <properties/>
-  <testcase name="cooldownsAndCutsceneAndDomainTickDown()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.013"/>
-  <testcase name="nbtRoundtripAndClonePreservePersistentDataAndResetTransientCombat()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.059"/>
+  <testcase name="cooldownsAndCutsceneAndDomainTickDown()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.011"/>
+  <testcase name="nbtRoundtripAndClonePreservePersistentDataAndResetTransientCombat()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.058"/>
   <testcase name="utilityStateCyclesAndShutsDownWhenExhausted()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.001"/>
   <testcase name="cursedEnergyClampsAndConsumesProperly()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.0"/>
-  <testcase name="comboChainLoopsAndResetsOnWindowExpiry()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.001"/>
+  <testcase name="comboChainLoopsAndResetsOnWindowExpiry()" classname="com.jujutsukaisen.capability.PlayerJujutsuDataTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

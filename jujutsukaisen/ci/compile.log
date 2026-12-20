@@ -22,6 +22,12 @@ CombatLogicTest > blackFlashTimingCooldownAndDamageScaleCorrectly() PASSED
 
 CombatLogicTest > comboTimingDefinesAllFiveDistinctSteps() PASSED
 
+DomainMathTest > containmentAndOverlapChecksAreAccurate() PASSED
+
+DomainMathTest > expansionCurveClashBalanceAndSureHitRules() PASSED
+
+DomainMathTest > techniqueMapsToProperDomainType() PASSED
+
 VfxModelTypeTest > barrierIsTranslucentWhileCombatEffectsAreAdditive() PASSED
 
 VfxModelTypeTest > allIdsAndPathsAreUniqueAndValid() PASSED
@@ -39,5 +45,5 @@ TechniqueAndPhysicsTest > bothTechniquesHaveCompleteAbilityKits() PASSED
 > Task :check
 > Task :build
 
-BUILD SUCCESSFUL in 1m 34s
+BUILD SUCCESSFUL in 1m 32s
 9 actionable tasks: 9 executed
