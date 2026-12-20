@@ -5,6 +5,8 @@ import com.jujutsukaisen.capability.CursedTechnique;
 import com.jujutsukaisen.capability.JujutsuDataClient;
 import com.jujutsukaisen.capability.PlayerJujutsuData;
 import com.jujutsukaisen.client.camera.CameraEffectsManager;
+import com.jujutsukaisen.client.domain.ClientDomainState;
+import com.jujutsukaisen.domain.DomainMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -64,7 +66,27 @@ public final class JujutsuHudOverlay implements IGuiOverlay {
             int accent = CameraEffectsManager.getCutsceneAccentColor();
             g.fill(0, barH - 1, screenWidth, barH, (0xAA << 24) | (accent & 0x00FFFFFF));
             g.fill(0, screenHeight - barH, screenWidth, screenHeight - barH + 1, (0xAA << 24) | (accent & 0x00FFFFFF));
+
+            // Sleek anime Domain Expansion title banner centered on bottom letterbox edge
+            DomainMath.DomainType interior = ClientDomainState.getActiveInteriorType();
+            if (interior != DomainMath.DomainType.NONE) {
+                Font f = mc.font;
+                String superText = "DOMAIN EXPANSION";
+                String titleText = interior.getDisplayName();
+                int sx = (screenWidth - f.width(superText)) / 2;
+                int tx = (screenWidth - f.width(titleText)) / 2;
+                g.drawString(f, superText, sx, barH - 22, 0xCCFFFFFF, true);
+                g.drawString(f, titleText, tx, screenHeight - barH + Math.max(4, (barH - 9) / 2), accent, true);
+            }
             return;
+        }
+
+        // 3b. Active Domain Clash indicator
+        if (ClientDomainState.isLocalClashActive()) {
+            Font f = mc.font;
+            String clashText = "DOMAIN CLASH";
+            int cx = (screenWidth - f.width(clashText)) / 2;
+            g.drawString(f, clashText, cx, 18, 0xFFFFD86B, true);
         }
 
         // 4. Compact Cursed Energy bar & technique header

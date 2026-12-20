@@ -6,6 +6,7 @@ import com.jujutsukaisen.capability.CursedTechnique;
 import com.jujutsukaisen.capability.PlayerJujutsuData;
 import com.jujutsukaisen.capability.PlayerJujutsuDataProvider;
 import com.jujutsukaisen.combat.CombatHandler;
+import com.jujutsukaisen.domain.DomainManager;
 import com.jujutsukaisen.entity.vfx.CursedVfxEntity;
 import com.jujutsukaisen.entity.vfx.JujutsuVfxSpawner;
 import com.jujutsukaisen.entity.vfx.VfxModelType;
@@ -112,50 +113,7 @@ public class AbilityInputC2SPacket {
                 String label = data.getActiveStateLabel();
                 player.displayClientMessage(Component.literal(label.isEmpty() ? "State: Neutral" : label), true);
             }
-            case DOMAIN_C -> {
-                if (data.isOnCooldown(AbilitySlot.DOMAIN_C) || data.isCutsceneActive()) {
-                    return;
-                }
-                if (data.isDomainActive()) {
-                    data.endDomain();
-                    ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.endCutscene());
-                    return;
-                }
-                if (!data.consumeCursedEnergy(150.0F)) {
-                    player.displayClientMessage(Component.literal("Insufficient Cursed Energy"), true);
-                    return;
-                }
-                int cutsceneTicks = 44;
-                data.startCutscene(tech.getId(), cutsceneTicks);
-                data.startDomain(tech.getId(), 200, player.getX(), player.getY(), player.getZ());
-                data.setCooldown(AbilitySlot.DOMAIN_C, 120);
-
-                JujutsuVfxSpawner.spawnDomainBarrier(level, player.position().add(0.0, 1.0, 0.0), tech.getPrimaryColor(), 4.5F, 200);
-                if (tech == CursedTechnique.SHRINE) {
-                    Vec3 behind = player.position().subtract(new Vec3(look.x, 0.0, look.z).normalize().scale(5.5));
-                    JujutsuVfxSpawner.spawnMalevolentShrine(level, behind, player.getYRot(), 1.65F, 200);
-                } else {
-                    JujutsuVfxSpawner.spawnVortex(level, player.position(), tech.getPrimaryColor(), 2.2F, 60);
-                }
-
-                String handSignAnim = (tech == CursedTechnique.SHRINE) ? "handsign_shrine" : "handsign_limitless";
-                PlayAnimationS2CPacket signPkt = new PlayAnimationS2CPacket(player.getId(), handSignAnim, 4, false);
-                ModNetwork.sendToPlayer(player, signPkt);
-                ModNetwork.sendToTracking(player, signPkt);
-
-                ModNetwork.sendToPlayer(player,
-                        CameraEffectS2CPacket.startCutscene(tech.getId(), cutsceneTicks, tech.getPrimaryColor()));
-                ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.fovKick(-9.0F, 24));
-                ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.shake(0.95F, 18));
-                ModNetwork.sendToNearby(level, player.getX(), player.getY() + 0.5, player.getZ(), 64.0,
-                        new VfxBurstS2CPacket(
-                                VfxBurstS2CPacket.BurstType.SHOCKWAVE_RING,
-                                player.getX(), player.getY() + 0.25, player.getZ(),
-                                0.0, 1.0, 0.0,
-                                5.5F, 28, tech.getPrimaryColor(), 0xFFFFFFFF
-                        ));
-                level.playSound(null, player.blockPosition(), ModSounds.DOMAIN_CHIME.get(), SoundSource.PLAYERS, 1.2F, 0.92F);
-            }
+            case DOMAIN_C -> DomainManager.activateOrToggle(player, data);
             case ABILITY_R -> routeTechnique(player, data, tech, AbilitySlot.ABILITY_R, moveForward, moveStrafe);
             case ABILITY_Z -> routeTechnique(player, data, tech, AbilitySlot.ABILITY_Z, moveForward, moveStrafe);
             case ABILITY_G -> routeTechnique(player, data, tech, AbilitySlot.ABILITY_G, moveForward, moveStrafe);

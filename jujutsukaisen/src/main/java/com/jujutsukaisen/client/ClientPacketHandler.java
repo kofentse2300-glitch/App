@@ -3,8 +3,10 @@ package com.jujutsukaisen.client;
 import com.jujutsukaisen.capability.JujutsuDataClient;
 import com.jujutsukaisen.client.animation.JujutsuPlayerAnimator;
 import com.jujutsukaisen.client.camera.CameraEffectsManager;
+import com.jujutsukaisen.client.domain.ClientDomainState;
 import com.jujutsukaisen.client.render.VfxBurstManager;
 import com.jujutsukaisen.network.packet.CameraEffectS2CPacket;
+import com.jujutsukaisen.network.packet.DomainSyncS2CPacket;
 import com.jujutsukaisen.network.packet.PlayAnimationS2CPacket;
 import com.jujutsukaisen.network.packet.SyncJujutsuDataS2CPacket;
 import com.jujutsukaisen.network.packet.VfxBurstS2CPacket;
@@ -36,6 +38,10 @@ public final class ClientPacketHandler {
         if (entity instanceof AbstractClientPlayer player) {
             JujutsuPlayerAnimator.playAction(player, msg.getAnimationName(), msg.getFadeTicks(), msg.isShowFirstPerson());
         }
+    }
+
+    public static void handleDomainSync(DomainSyncS2CPacket msg) {
+        ClientDomainState.applyPacket(msg);
     }
 
     private ClientPacketHandler() {}

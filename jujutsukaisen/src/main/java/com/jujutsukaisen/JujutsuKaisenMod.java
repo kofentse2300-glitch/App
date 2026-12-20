@@ -2,6 +2,7 @@ package com.jujutsukaisen;
 
 import com.jujutsukaisen.capability.CapabilityEvents;
 import com.jujutsukaisen.command.JujutsuCommand;
+import com.jujutsukaisen.domain.DomainManager;
 import com.jujutsukaisen.network.ModNetwork;
 import com.jujutsukaisen.registry.ModEntities;
 import com.jujutsukaisen.registry.ModSounds;
@@ -35,6 +36,7 @@ public final class JujutsuKaisenMod {
         forgeBus.register(JujutsuCommand.class);
         forgeBus.register(ScheduledTaskQueue.class);
         forgeBus.register(UtilityStateHandler.class);
+        forgeBus.register(DomainManager.class);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

@@ -6,6 +6,8 @@ import com.jujutsukaisen.client.animation.ClientAnimationEvents;
 import com.jujutsukaisen.client.animation.JujutsuPlayerAnimator;
 import com.jujutsukaisen.client.camera.CameraEffectsManager;
 import com.jujutsukaisen.client.camera.ClientCameraEvents;
+import com.jujutsukaisen.client.domain.ClientDomainState;
+import com.jujutsukaisen.client.domain.DomainAtmosphereRenderer;
 import com.jujutsukaisen.client.hud.JujutsuHudOverlay;
 import com.jujutsukaisen.client.input.ClientInputHandler;
 import com.jujutsukaisen.client.input.ModKeyMappings;
@@ -35,6 +37,7 @@ public final class ClientSetup {
             MinecraftForge.EVENT_BUS.register(ClientInputHandler.class);
             MinecraftForge.EVENT_BUS.register(ClientCameraEvents.class);
             MinecraftForge.EVENT_BUS.register(ClientAnimationEvents.class);
+            MinecraftForge.EVENT_BUS.register(DomainAtmosphereRenderer.class);
             MinecraftForge.EVENT_BUS.addListener(ClientSetup::onLoggingOut);
         });
     }
@@ -60,6 +63,7 @@ public final class ClientSetup {
         CameraEffectsManager.clear();
         VfxBurstManager.clear();
         JujutsuPlayerAnimator.clearCache();
+        ClientDomainState.clear();
     }
 
     private ClientSetup() {}
