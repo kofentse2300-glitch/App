@@ -44,10 +44,12 @@ class ShipPhysicsEngineTest {
                 OceanWeatherEngine.WeatherPhase.GALE, false, 0, 0, 1, 0, 0, 0, 600);
         var ship = new ShipPhysicsEngine.ShipMotionState();
         ship.y = OceanWeatherEngine.SEA_LEVEL;
-        ShipPhysicsEngine.applyKrakenRollImpulse(ship, raft, 1f, 65f);
-        for (int i = 0; i < 20; i++) {
+        ShipPhysicsEngine.applyKrakenRollImpulse(ship, raft, 1f, 38f);
+        float maxRoll = 0f;
+        for (int i = 0; i < 25; i++) {
             ShipPhysicsEngine.step(ship, raft, new ShipPhysicsEngine.ControlInput(0, 0), st, i, 1.0);
+            maxRoll = Math.max(maxRoll, Math.abs(ship.rollDeg));
         }
-        assertTrue(Math.abs(ship.rollDeg) > 25.0f, "Expected strong roll impulse after kraken slam");
+        assertTrue(maxRoll > 45.0f || ship.capsized, "Expected strong roll/capsize after kraken slam, maxRoll=" + maxRoll);
     }
 }

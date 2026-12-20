@@ -122,7 +122,7 @@ public class KrakenTentacleEntity extends Mob implements GeoEntity, SedatableCre
                 this.entityData.set(DATA_SLAMMING, slamCooldown < 16);
                 if (slamCooldown <= 0) {
                     float side = ((int) Math.floor(dx + dz)) % 2 == 0 ? 1.0f : -1.0f;
-                    ship.applyKrakenSlam(side, 18.0f);
+                    ship.applyKrakenSlam(side, 26.0f);
                     if (level() instanceof ServerLevel sl) {
                         sl.sendParticles(ParticleTypes.SPLASH, ship.getX(), ship.getY() + 1.0, ship.getZ(), 28, 2.2, 1.0, 2.2, 0.35);
                     }

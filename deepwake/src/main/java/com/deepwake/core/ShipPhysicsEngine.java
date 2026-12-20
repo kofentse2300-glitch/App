@@ -213,8 +213,8 @@ public final class ShipPhysicsEngine {
                 state.rollVel += (capsizeTarget - state.rollDeg) * 0.03 * dt;
                 state.pitchVel += (0.0 - state.pitchDeg) * 0.03 * dt;
             }
-            state.pitchVel *= Math.pow(0.74, dt);
-            state.rollVel *= Math.pow(0.74, dt);
+            state.pitchVel *= Math.pow(0.80, dt);
+            state.rollVel *= Math.pow(0.84, dt);
 
             double responsiveness = state.capsized ? 0.15 : 1.0;
             double turnRate = (2.15 + 1.8 / (1.0 + hull.length * 0.18)) * responsiveness;
@@ -266,9 +266,9 @@ public final class ShipPhysicsEngine {
     }
 
     public static void applyKrakenRollImpulse(ShipMotionState state, HullStats hull, float sideSign, float strength) {
-        double massFactor = clamp(1800.0 / hull.totalMass, 0.42, 1.85);
+        double massFactor = clamp(4200.0 / hull.totalMass, 0.38, 2.20);
         state.rollVel += (float) (sideSign * strength * massFactor);
-        state.vy += 0.14 * massFactor;
+        state.vy += 0.18 * massFactor;
     }
 
     private static double clamp(double v, double lo, double hi) {
