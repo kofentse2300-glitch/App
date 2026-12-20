@@ -1,0 +1,23 @@
+Compiled from "ModifierLayer.java"
+public class dev.kosmx.playerAnim.api.layered.ModifierLayer<T extends dev.kosmx.playerAnim.api.layered.IAnimation> implements dev.kosmx.playerAnim.api.layered.IAnimation {
+  private final java.util.List<dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier> modifiers;
+  T animation;
+  public dev.kosmx.playerAnim.api.layered.ModifierLayer(T, dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier...);
+  public dev.kosmx.playerAnim.api.layered.ModifierLayer();
+  public void tick();
+  public void addModifier(dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier, int);
+  public void addModifierBefore(dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier);
+  public void addModifierLast(dev.kosmx.playerAnim.api.layered.modifier.AbstractModifier);
+  public void removeModifier(int);
+  public void setAnimation(T);
+  public void replaceAnimationWithFade(dev.kosmx.playerAnim.api.layered.modifier.AbstractFadeModifier, T);
+  public void replaceAnimationWithFade(dev.kosmx.playerAnim.api.layered.modifier.AbstractFadeModifier, T, boolean);
+  public int size();
+  protected void linkModifiers();
+  public boolean isActive();
+  public dev.kosmx.playerAnim.core.util.Vec3f get3DTransform(java.lang.String, dev.kosmx.playerAnim.api.TransformType, float, dev.kosmx.playerAnim.core.util.Vec3f);
+  public void setupAnim(float);
+  public dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode getFirstPersonMode(float);
+  public dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration getFirstPersonConfiguration(float);
+  public T getAnimation();
+}

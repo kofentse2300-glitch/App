@@ -1,0 +1,32 @@
+Compiled from "GeoModel.java"
+public abstract class software.bernie.geckolib.model.GeoModel<T extends software.bernie.geckolib.core.animatable.GeoAnimatable> implements software.bernie.geckolib.core.animatable.model.CoreGeoModel<T> {
+  private final software.bernie.geckolib.core.animation.AnimationProcessor<T> processor;
+  private software.bernie.geckolib.cache.object.BakedGeoModel currentModel;
+  private double animTime;
+  private double lastGameTickTime;
+  private long lastRenderedInstance;
+  public software.bernie.geckolib.model.GeoModel();
+  public abstract net.minecraft.resources.ResourceLocation getModelResource(T);
+  public abstract net.minecraft.resources.ResourceLocation getTextureResource(T);
+  public abstract net.minecraft.resources.ResourceLocation getAnimationResource(T);
+  public boolean crashIfBoneMissing();
+  public net.minecraft.client.renderer.RenderType getRenderType(T, net.minecraft.resources.ResourceLocation);
+  public final software.bernie.geckolib.cache.object.BakedGeoModel getBakedGeoModel(java.lang.String);
+  public software.bernie.geckolib.cache.object.BakedGeoModel getBakedModel(net.minecraft.resources.ResourceLocation);
+  public java.util.Optional<software.bernie.geckolib.cache.object.GeoBone> getBone(java.lang.String);
+  public software.bernie.geckolib.core.animation.Animation getAnimation(T, java.lang.String);
+  public software.bernie.geckolib.core.animation.AnimationProcessor<T> getAnimationProcessor();
+  public void addAdditionalStateData(T, long, java.util.function.BiConsumer<software.bernie.geckolib.core.object.DataTicket<T>, T>);
+  public void handleAnimations(T, long, software.bernie.geckolib.core.animation.AnimationState<T>);
+  public void applyMolangQueries(T, double);
+  public software.bernie.geckolib.core.animatable.model.CoreBakedGeoModel getBakedGeoModel(java.lang.String);
+  private static double lambda$applyMolangQueries$8(net.minecraft.world.entity.LivingEntity, double);
+  private static double lambda$applyMolangQueries$7(net.minecraft.world.entity.LivingEntity);
+  private static double lambda$applyMolangQueries$6(net.minecraft.world.entity.LivingEntity);
+  private static double lambda$applyMolangQueries$5(net.minecraft.world.entity.Entity);
+  private static double lambda$applyMolangQueries$4(net.minecraft.world.entity.Entity);
+  private static double lambda$applyMolangQueries$3(net.minecraft.world.entity.Entity);
+  private static double lambda$applyMolangQueries$2(net.minecraft.client.Minecraft, net.minecraft.world.entity.Entity);
+  private static double lambda$applyMolangQueries$1(net.minecraft.client.Minecraft);
+  private static double lambda$applyMolangQueries$0(double);
+}

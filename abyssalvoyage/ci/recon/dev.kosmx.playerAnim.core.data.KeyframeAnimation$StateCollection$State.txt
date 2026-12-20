@@ -1,0 +1,31 @@
+Compiled from "KeyframeAnimation.java"
+public final class dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State {
+  private boolean isModifiable;
+  public final float defaultValue;
+  public final float threshold;
+  private java.util.List<dev.kosmx.playerAnim.core.data.KeyframeAnimation$KeyFrame> keyFrames;
+  public final java.lang.String name;
+  private final boolean isAngle;
+  private boolean isEnabled;
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State(dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State);
+  public boolean equals(java.lang.Object);
+  private void lock();
+  public void lockAndVerify(int);
+  public void setEnabled(boolean);
+  public int hashCode();
+  private dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State(java.lang.String, float, float, boolean);
+  public int length();
+  public int findAtTick(int);
+  public boolean addKeyFrame(int, float, dev.kosmx.playerAnim.core.util.Ease, int, boolean);
+  public boolean addKeyFrame(int, float, dev.kosmx.playerAnim.core.util.Ease);
+  private boolean addKeyFrame(dev.kosmx.playerAnim.core.data.KeyframeAnimation$KeyFrame);
+  public void replace(dev.kosmx.playerAnim.core.data.KeyframeAnimation$KeyFrame, int);
+  public void replaceEase(int, dev.kosmx.playerAnim.core.util.Ease);
+  private void optimize(boolean, int);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State copy();
+  public java.util.List<dev.kosmx.playerAnim.core.data.KeyframeAnimation$KeyFrame> getKeyFrames();
+  public boolean isEnabled();
+  dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State(java.lang.String, float, float, boolean, dev.kosmx.playerAnim.core.data.KeyframeAnimation$1);
+  static boolean access$200(dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State);
+  static void access$300(dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State, boolean, int);
+}

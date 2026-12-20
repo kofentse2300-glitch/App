@@ -1,0 +1,33 @@
+Compiled from "GeoRenderer.java"
+public interface software.bernie.geckolib.renderer.GeoRenderer<T extends software.bernie.geckolib.core.animatable.GeoAnimatable> {
+  public abstract software.bernie.geckolib.model.GeoModel<T> getGeoModel();
+  public abstract T getAnimatable();
+  public default net.minecraft.resources.ResourceLocation getTextureLocation(T);
+  public default java.util.List<software.bernie.geckolib.renderer.layer.GeoRenderLayer<T>> getRenderLayers();
+  public default net.minecraft.client.renderer.RenderType getRenderType(T, net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.MultiBufferSource, float);
+  public default software.bernie.geckolib.core.object.Color getRenderColor(T, float, int);
+  public default int getPackedOverlay(T, float);
+  public default int getPackedOverlay(T, float, float);
+  public default long getInstanceId(T);
+  public default float getMotionAnimThreshold(T);
+  public default void defaultRender(com.mojang.blaze3d.vertex.PoseStack, T, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.VertexConsumer, float, float, int);
+  public default void reRender(software.bernie.geckolib.cache.object.BakedGeoModel, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, T, net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.VertexConsumer, float, int, int, float, float, float, float);
+  public default void actuallyRender(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.RenderType, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, float, float, float, float);
+  public default void preApplyRenderLayers(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.RenderType, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, float, int, int);
+  public default void applyRenderLayersForBone(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.GeoBone, net.minecraft.client.renderer.RenderType, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, float, int, int);
+  public default void applyRenderLayers(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.RenderType, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, float, int, int);
+  public default void preRender(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, float, float, float, float);
+  public default void postRender(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, float, float, float, float);
+  public default void renderFinal(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, float, int, int, float, float, float, float);
+  public default void doPostRenderCleanup();
+  public default void renderRecursively(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.GeoBone, net.minecraft.client.renderer.RenderType, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, float, float, float, float);
+  public default void renderCubesOfBone(com.mojang.blaze3d.vertex.PoseStack, software.bernie.geckolib.cache.object.GeoBone, com.mojang.blaze3d.vertex.VertexConsumer, int, int, float, float, float, float);
+  public default void renderChildBones(com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.GeoBone, net.minecraft.client.renderer.RenderType, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.VertexConsumer, boolean, float, int, int, float, float, float, float);
+  public default void renderCube(com.mojang.blaze3d.vertex.PoseStack, software.bernie.geckolib.cache.object.GeoCube, com.mojang.blaze3d.vertex.VertexConsumer, int, int, float, float, float, float);
+  public default void createVerticesOfQuad(software.bernie.geckolib.cache.object.GeoQuad, org.joml.Matrix4f, org.joml.Vector3f, com.mojang.blaze3d.vertex.VertexConsumer, int, int, float, float, float, float);
+  public abstract void fireCompileRenderLayersEvent();
+  public abstract boolean firePreRenderEvent(com.mojang.blaze3d.vertex.PoseStack, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, float, int);
+  public abstract void firePostRenderEvent(com.mojang.blaze3d.vertex.PoseStack, software.bernie.geckolib.cache.object.BakedGeoModel, net.minecraft.client.renderer.MultiBufferSource, float, int);
+  public default void scaleModelForRender(float, float, com.mojang.blaze3d.vertex.PoseStack, T, software.bernie.geckolib.cache.object.BakedGeoModel, boolean, float, int, int);
+  public abstract void updateAnimatedTextureFrame(T);
+}

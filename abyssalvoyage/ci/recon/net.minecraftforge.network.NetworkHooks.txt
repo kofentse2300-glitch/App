@@ -1,0 +1,33 @@
+Compiled from "NetworkHooks.java"
+public class net.minecraftforge.network.NetworkHooks {
+  private static final org.apache.logging.log4j.Logger LOGGER;
+  public net.minecraftforge.network.NetworkHooks();
+  public static java.lang.String getFMLVersion(java.lang.String);
+  public static net.minecraftforge.network.ConnectionType getConnectionType(java.util.function.Supplier<net.minecraft.network.Connection>);
+  public static net.minecraftforge.network.ConnectionType getConnectionType(io.netty.channel.ChannelHandlerContext);
+  private static net.minecraftforge.network.ConnectionType getConnectionType(io.netty.channel.Channel);
+  public static net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getEntitySpawningPacket(net.minecraft.world.entity.Entity);
+  public static boolean onCustomPayload(net.minecraftforge.network.ICustomPacket<?>, net.minecraft.network.Connection);
+  private static boolean validateSideForProcessing(net.minecraftforge.network.ICustomPacket<?>, net.minecraftforge.network.NetworkInstance, net.minecraft.network.Connection);
+  public static void validatePacketDirection(net.minecraftforge.network.NetworkDirection, java.util.Optional<net.minecraftforge.network.NetworkDirection>, net.minecraft.network.Connection);
+  public static void registerServerLoginChannel(net.minecraft.network.Connection, net.minecraft.network.protocol.handshake.ClientIntentionPacket);
+  public static synchronized void registerClientLoginChannel(net.minecraft.network.Connection);
+  public static synchronized void sendMCRegistryPackets(net.minecraft.network.Connection, java.lang.String);
+  public static boolean isVanillaConnection(net.minecraft.network.Connection);
+  public static void handleClientLoginSuccess(net.minecraft.network.Connection);
+  public static boolean tickNegotiation(net.minecraft.server.network.ServerLoginPacketListenerImpl, net.minecraft.network.Connection, net.minecraft.server.level.ServerPlayer);
+  public static void openScreen(net.minecraft.server.level.ServerPlayer, net.minecraft.world.MenuProvider);
+  public static void openScreen(net.minecraft.server.level.ServerPlayer, net.minecraft.world.MenuProvider, net.minecraft.core.BlockPos);
+  public static void openScreen(net.minecraft.server.level.ServerPlayer, net.minecraft.world.MenuProvider, java.util.function.Consumer<net.minecraft.network.FriendlyByteBuf>);
+  static void appendConnectionData(net.minecraft.network.Connection, java.util.Map<java.lang.String, org.apache.commons.lang3.tuple.Pair<java.lang.String, java.lang.String>>, java.util.Map<net.minecraft.resources.ResourceLocation, java.lang.String>);
+  public static net.minecraftforge.network.ConnectionData getConnectionData(net.minecraft.network.Connection);
+  public static net.minecraftforge.network.ConnectionData$ModMismatchData getModMismatchData(net.minecraft.network.Connection);
+  public static net.minecraftforge.network.MCRegisterPacketHandler$ChannelList getChannelList(net.minecraft.network.Connection);
+  private static void lambda$openScreen$5(net.minecraft.core.BlockPos, net.minecraft.network.FriendlyByteBuf);
+  private static void lambda$openScreen$4(net.minecraft.network.FriendlyByteBuf);
+  private static net.minecraft.network.Connection lambda$isVanillaConnection$3(net.minecraft.network.Connection);
+  private static boolean lambda$sendMCRegistryPackets$2(net.minecraft.resources.ResourceLocation);
+  private static java.lang.Boolean lambda$onCustomPayload$1(net.minecraftforge.network.ICustomPacket, net.minecraft.network.Connection, net.minecraftforge.network.NetworkInstance);
+  private static boolean lambda$onCustomPayload$0(net.minecraftforge.network.ICustomPacket, net.minecraft.network.Connection, net.minecraftforge.network.NetworkInstance);
+  static {};
+}

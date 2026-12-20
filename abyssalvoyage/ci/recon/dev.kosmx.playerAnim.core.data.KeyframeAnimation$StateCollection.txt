@@ -1,0 +1,25 @@
+Compiled from "KeyframeAnimation.java"
+public final class dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection {
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State x;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State y;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State z;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State pitch;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State yaw;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State roll;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State bend;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection$State bendDirection;
+  public final boolean isBendable;
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection(float, float, float, float, float, float, float, boolean);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection(dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection(float);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public void fullyEnablePart(boolean);
+  public void setEnabled(boolean);
+  public boolean isEnabled();
+  public void verifyAndLock(int);
+  private void optimize(boolean, int);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection copy();
+  public boolean isBendable();
+  static void access$400(dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection, boolean, int);
+}

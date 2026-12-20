@@ -1,0 +1,10 @@
+Compiled from "AnimatableManager.java"
+public final class software.bernie.geckolib.core.animation.AnimatableManager$ControllerRegistrar {
+  private final java.util.List<software.bernie.geckolib.core.animation.AnimationController<? extends software.bernie.geckolib.core.animatable.GeoAnimatable>> controllers;
+  public software.bernie.geckolib.core.animation.AnimatableManager$ControllerRegistrar();
+  public software.bernie.geckolib.core.animation.AnimatableManager$ControllerRegistrar add(software.bernie.geckolib.core.animation.AnimationController<?>...);
+  public software.bernie.geckolib.core.animation.AnimatableManager$ControllerRegistrar remove(java.lang.String);
+  private <T extends software.bernie.geckolib.core.animatable.GeoAnimatable> it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap<java.lang.String, software.bernie.geckolib.core.animation.AnimationController<T>> build();
+  private static void lambda$build$1(it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap, software.bernie.geckolib.core.animation.AnimationController);
+  private static boolean lambda$remove$0(java.lang.String, software.bernie.geckolib.core.animation.AnimationController);
+}

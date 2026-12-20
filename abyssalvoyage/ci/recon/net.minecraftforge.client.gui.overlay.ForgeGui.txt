@@ -1,0 +1,40 @@
+Compiled from "ForgeGui.java"
+public class net.minecraftforge.client.gui.overlay.ForgeGui extends net.minecraft.client.gui.Gui {
+  private static final org.apache.logging.log4j.Logger LOGGER;
+  private static final int WHITE;
+  public static double rayTraceDistance;
+  public int leftHeight;
+  public int rightHeight;
+  private net.minecraft.client.gui.Font font;
+  private final net.minecraftforge.client.gui.overlay.ForgeGui$ForgeDebugScreenOverlay debugOverlay;
+  public net.minecraftforge.client.gui.overlay.ForgeGui(net.minecraft.client.Minecraft);
+  public net.minecraft.client.Minecraft getMinecraft();
+  public void setupOverlayRenderState(boolean, boolean);
+  public void render(net.minecraft.client.gui.GuiGraphics, float);
+  public boolean shouldDrawSurvivalElements();
+  protected void renderSubtitles(net.minecraft.client.gui.GuiGraphics);
+  protected void renderBossHealth(net.minecraft.client.gui.GuiGraphics);
+  void renderSpyglassOverlay(net.minecraft.client.gui.GuiGraphics);
+  void renderHelmet(float, net.minecraft.client.gui.GuiGraphics);
+  void renderFrostbite(net.minecraft.client.gui.GuiGraphics);
+  protected void renderArmor(net.minecraft.client.gui.GuiGraphics, int, int);
+  protected void renderPortalOverlay(net.minecraft.client.gui.GuiGraphics, float);
+  protected void renderAir(int, int, net.minecraft.client.gui.GuiGraphics);
+  public void renderHealth(int, int, net.minecraft.client.gui.GuiGraphics);
+  public void renderFood(int, int, net.minecraft.client.gui.GuiGraphics);
+  protected void renderSleepFade(int, int, net.minecraft.client.gui.GuiGraphics);
+  protected void renderExperience(int, net.minecraft.client.gui.GuiGraphics);
+  public void renderJumpMeter(net.minecraft.world.entity.PlayerRideableJumping, net.minecraft.client.gui.GuiGraphics, int);
+  protected void renderHUDText(int, int, net.minecraft.client.gui.GuiGraphics);
+  protected void renderFPSGraph(net.minecraft.client.gui.GuiGraphics);
+  public void clearCache();
+  protected void renderRecordOverlay(int, int, float, net.minecraft.client.gui.GuiGraphics);
+  protected void renderTitle(int, int, float, net.minecraft.client.gui.GuiGraphics);
+  protected void renderChat(int, int, net.minecraft.client.gui.GuiGraphics);
+  protected void renderPlayerList(int, int, net.minecraft.client.gui.GuiGraphics);
+  protected void renderHealthMount(int, int, net.minecraft.client.gui.GuiGraphics);
+  private boolean pre(net.minecraftforge.client.gui.overlay.NamedGuiOverlay, net.minecraft.client.gui.GuiGraphics);
+  private void post(net.minecraftforge.client.gui.overlay.NamedGuiOverlay, net.minecraft.client.gui.GuiGraphics);
+  private void lambda$render$0(net.minecraft.client.gui.GuiGraphics, float, net.minecraftforge.client.gui.overlay.NamedGuiOverlay);
+  static {};
+}

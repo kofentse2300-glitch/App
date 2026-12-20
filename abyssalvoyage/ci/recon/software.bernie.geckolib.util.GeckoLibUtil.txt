@@ -1,0 +1,10 @@
+Compiled from "GeckoLibUtil.java"
+public final class software.bernie.geckolib.util.GeckoLibUtil {
+  public software.bernie.geckolib.util.GeckoLibUtil();
+  public static software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache createInstanceCache(software.bernie.geckolib.core.animatable.GeoAnimatable);
+  public static software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache createInstanceCache(software.bernie.geckolib.core.animatable.GeoAnimatable, boolean);
+  public static synchronized software.bernie.geckolib.core.animation.Animation$LoopType addCustomLoopType(java.lang.String, software.bernie.geckolib.core.animation.Animation$LoopType);
+  public static synchronized software.bernie.geckolib.core.animation.EasingType addCustomEasingType(java.lang.String, software.bernie.geckolib.core.animation.EasingType);
+  public static synchronized void addCustomBakedModelFactory(java.lang.String, software.bernie.geckolib.loading.object.BakedModelFactory);
+  public static synchronized <D> software.bernie.geckolib.network.SerializableDataTicket<D> addDataTicket(software.bernie.geckolib.network.SerializableDataTicket<D>);
+}

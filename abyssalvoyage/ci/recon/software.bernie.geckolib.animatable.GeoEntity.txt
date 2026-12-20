@@ -1,0 +1,9 @@
+Compiled from "GeoEntity.java"
+public interface software.bernie.geckolib.animatable.GeoEntity extends software.bernie.geckolib.core.animatable.GeoAnimatable {
+  public default <D> D getAnimData(software.bernie.geckolib.network.SerializableDataTicket<D>);
+  public default <D> void setAnimData(software.bernie.geckolib.network.SerializableDataTicket<D>, D);
+  public default void triggerAnim(java.lang.String, java.lang.String);
+  public default double getTick(java.lang.Object);
+  private static net.minecraft.world.entity.Entity lambda$triggerAnim$1(net.minecraft.world.entity.Entity);
+  private static net.minecraft.world.entity.Entity lambda$setAnimData$0(net.minecraft.world.entity.Entity);
+}

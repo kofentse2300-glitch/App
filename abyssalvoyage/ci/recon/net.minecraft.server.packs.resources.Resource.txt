@@ -1,0 +1,15 @@
+Compiled from "Resource.java"
+public class net.minecraft.server.packs.resources.Resource {
+  private final net.minecraft.server.packs.PackResources source;
+  private final net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> streamSupplier;
+  private final net.minecraft.server.packs.resources.IoSupplier<net.minecraft.server.packs.resources.ResourceMetadata> metadataSupplier;
+  private net.minecraft.server.packs.resources.ResourceMetadata cachedMetadata;
+  public net.minecraft.server.packs.resources.Resource(net.minecraft.server.packs.PackResources, net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>, net.minecraft.server.packs.resources.IoSupplier<net.minecraft.server.packs.resources.ResourceMetadata>);
+  public net.minecraft.server.packs.resources.Resource(net.minecraft.server.packs.PackResources, net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>);
+  public net.minecraft.server.packs.PackResources source();
+  public java.lang.String sourcePackId();
+  public boolean isBuiltin();
+  public java.io.InputStream open() throws java.io.IOException;
+  public java.io.BufferedReader openAsReader() throws java.io.IOException;
+  public net.minecraft.server.packs.resources.ResourceMetadata metadata() throws java.io.IOException;
+}

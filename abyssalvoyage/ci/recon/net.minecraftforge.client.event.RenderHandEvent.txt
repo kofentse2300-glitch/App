@@ -1,0 +1,22 @@
+Compiled from "RenderHandEvent.java"
+public class net.minecraftforge.client.event.RenderHandEvent extends net.minecraftforge.eventbus.api.Event {
+  private final net.minecraft.world.InteractionHand hand;
+  private final com.mojang.blaze3d.vertex.PoseStack poseStack;
+  private final net.minecraft.client.renderer.MultiBufferSource multiBufferSource;
+  private final int packedLight;
+  private final float partialTick;
+  private final float interpolatedPitch;
+  private final float swingProgress;
+  private final float equipProgress;
+  private final net.minecraft.world.item.ItemStack stack;
+  public net.minecraftforge.client.event.RenderHandEvent(net.minecraft.world.InteractionHand, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int, float, float, float, float, net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.InteractionHand getHand();
+  public com.mojang.blaze3d.vertex.PoseStack getPoseStack();
+  public net.minecraft.client.renderer.MultiBufferSource getMultiBufferSource();
+  public int getPackedLight();
+  public float getPartialTick();
+  public float getInterpolatedPitch();
+  public float getSwingProgress();
+  public float getEquipProgress();
+  public net.minecraft.world.item.ItemStack getItemStack();
+}

@@ -1,0 +1,14 @@
+Compiled from "DefaultedEntityGeoModel.java"
+public class software.bernie.geckolib.model.DefaultedEntityGeoModel<T extends software.bernie.geckolib.core.animatable.GeoAnimatable> extends software.bernie.geckolib.model.DefaultedGeoModel<T> {
+  protected final boolean turnsHead;
+  public software.bernie.geckolib.model.DefaultedEntityGeoModel(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedEntityGeoModel(net.minecraft.resources.ResourceLocation, boolean);
+  protected java.lang.String subtype();
+  public void setCustomAnimations(T, long, software.bernie.geckolib.core.animation.AnimationState<T>);
+  public software.bernie.geckolib.model.DefaultedEntityGeoModel<T> withAltModel(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedEntityGeoModel<T> withAltAnimations(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedEntityGeoModel<T> withAltTexture(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedGeoModel withAltTexture(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedGeoModel withAltAnimations(net.minecraft.resources.ResourceLocation);
+  public software.bernie.geckolib.model.DefaultedGeoModel withAltModel(net.minecraft.resources.ResourceLocation);
+}

@@ -1,0 +1,10 @@
+Compiled from "PlayerAnimationAccess.java"
+public final class dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess {
+  public static final dev.kosmx.playerAnim.core.impl.event.Event<dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess$AnimationRegister> REGISTER_ANIMATION_EVENT;
+  public dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess();
+  public static dev.kosmx.playerAnim.api.layered.AnimationStack getPlayerAnimLayer(net.minecraft.client.player.AbstractClientPlayer) throws java.lang.IllegalArgumentException;
+  public static dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess$PlayerAssociatedAnimationData getPlayerAssociatedData(net.minecraft.client.player.AbstractClientPlayer);
+  private static dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess$AnimationRegister lambda$static$1(java.lang.Iterable);
+  private static void lambda$static$0(java.lang.Iterable, net.minecraft.client.player.AbstractClientPlayer, dev.kosmx.playerAnim.api.layered.AnimationStack);
+  static {};
+}

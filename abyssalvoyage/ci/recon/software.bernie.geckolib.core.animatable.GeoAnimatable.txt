@@ -1,0 +1,9 @@
+Compiled from "GeoAnimatable.java"
+public interface software.bernie.geckolib.core.animatable.GeoAnimatable {
+  public abstract void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager$ControllerRegistrar);
+  public abstract software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache();
+  public default double getBoneResetTime();
+  public default boolean shouldPlayAnimsWhileGamePaused();
+  public abstract double getTick(java.lang.Object);
+  public default software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache animatableCacheOverride();
+}

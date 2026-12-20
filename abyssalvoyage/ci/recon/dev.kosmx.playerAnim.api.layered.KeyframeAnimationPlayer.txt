@@ -1,0 +1,34 @@
+Compiled from "KeyframeAnimationPlayer.java"
+public class dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer implements dev.kosmx.playerAnim.api.layered.IAnimation {
+  private final dev.kosmx.playerAnim.core.data.KeyframeAnimation data;
+  private boolean isRunning;
+  private int currentTick;
+  private boolean isLoopStarted;
+  protected float tickDelta;
+  public final java.util.HashMap<java.lang.String, dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer$BodyPart> bodyParts;
+  public int perspective;
+  private dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration firstPersonConfiguration;
+  private dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode firstPersonMode;
+  public dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration getFirstPersonConfiguration(float);
+  public dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode getFirstPersonMode(float);
+  public dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer(dev.kosmx.playerAnim.core.data.KeyframeAnimation, int, boolean);
+  public dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer(dev.kosmx.playerAnim.core.data.KeyframeAnimation, int);
+  public dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer(dev.kosmx.playerAnim.core.data.KeyframeAnimation);
+  public void tick();
+  public int getTick();
+  public void stop();
+  public boolean isActive();
+  public dev.kosmx.playerAnim.core.util.Vec3f get3DTransform(java.lang.String, dev.kosmx.playerAnim.api.TransformType, float, dev.kosmx.playerAnim.core.util.Vec3f);
+  public void setupAnim(float);
+  public boolean isLoopStarted();
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation getData();
+  public dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer$BodyPart getPart(java.lang.String);
+  public int getStopTick();
+  public int getCurrentTick();
+  public boolean isInfinite();
+  public dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer setFirstPersonConfiguration(dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration);
+  public dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer setFirstPersonMode(dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode);
+  static int access$000(dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer);
+  static dev.kosmx.playerAnim.core.data.KeyframeAnimation access$100(dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer);
+  static boolean access$200(dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer);
+}

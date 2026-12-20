@@ -1,0 +1,8 @@
+Compiled from "RegisterShadersEvent.java"
+public class net.minecraftforge.client.event.RegisterShadersEvent extends net.minecraftforge.eventbus.api.Event implements net.minecraftforge.fml.event.IModBusEvent {
+  private final net.minecraft.server.packs.resources.ResourceProvider resourceProvider;
+  private final java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.client.renderer.ShaderInstance, java.util.function.Consumer<net.minecraft.client.renderer.ShaderInstance>>> shaderList;
+  public net.minecraftforge.client.event.RegisterShadersEvent(net.minecraft.server.packs.resources.ResourceProvider, java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.client.renderer.ShaderInstance, java.util.function.Consumer<net.minecraft.client.renderer.ShaderInstance>>>);
+  public net.minecraft.server.packs.resources.ResourceProvider getResourceProvider();
+  public void registerShader(net.minecraft.client.renderer.ShaderInstance, java.util.function.Consumer<net.minecraft.client.renderer.ShaderInstance>);
+}

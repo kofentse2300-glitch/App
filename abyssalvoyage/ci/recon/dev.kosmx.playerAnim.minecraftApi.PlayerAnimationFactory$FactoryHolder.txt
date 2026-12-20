@@ -1,0 +1,10 @@
+Compiled from "PlayerAnimationFactory.java"
+public class dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory$FactoryHolder {
+  private static final java.util.List<java.util.function.Function<net.minecraft.client.player.AbstractClientPlayer, dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory$FactoryHolder$DataHolder>> factories;
+  private dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory$FactoryHolder();
+  public void registerFactory(net.minecraft.resources.ResourceLocation, int, dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory);
+  public void prepareAnimations(net.minecraft.client.player.AbstractClientPlayer, dev.kosmx.playerAnim.api.layered.AnimationStack, java.util.Map<net.minecraft.resources.ResourceLocation, dev.kosmx.playerAnim.api.layered.IAnimation>);
+  private static dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory$FactoryHolder$DataHolder lambda$registerFactory$1(dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory, net.minecraft.resources.ResourceLocation, int, net.minecraft.client.player.AbstractClientPlayer);
+  private static dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory$FactoryHolder$DataHolder lambda$registerFactory$0(net.minecraft.resources.ResourceLocation, int, dev.kosmx.playerAnim.api.layered.IAnimation);
+  static {};
+}

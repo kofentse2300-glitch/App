@@ -1,0 +1,46 @@
+Compiled from "KeyframeAnimation.java"
+public class dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder {
+  public static float staticThreshold;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection head;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection body;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection rightArm;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection leftArm;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection rightLeg;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection leftLeg;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection leftItem;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection rightItem;
+  public final dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection torso;
+  public boolean isEasingBefore;
+  public boolean nsfw;
+  private final java.util.HashMap<java.lang.String, dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection> bodyParts;
+  public java.util.UUID uuid;
+  public int beginTick;
+  public int endTick;
+  public int stopTick;
+  public boolean isLooped;
+  public int returnTick;
+  final dev.kosmx.playerAnim.core.data.AnimationFormat emoteEmoteFormat;
+  private final float validationThreshold;
+  public java.lang.String name;
+  public java.lang.String description;
+  public java.lang.String author;
+  public dev.kosmx.playerAnim.core.data.opennbs.NBS song;
+  public java.nio.ByteBuffer iconData;
+  public java.util.HashMap<java.lang.String, java.lang.Object> extraData;
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder(dev.kosmx.playerAnim.core.data.AnimationFormat);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder(float, dev.kosmx.playerAnim.core.data.AnimationFormat);
+  private dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder(int, int, int, boolean, int, java.util.HashMap<java.lang.String, dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection>, boolean, boolean, java.util.UUID, dev.kosmx.playerAnim.core.data.AnimationFormat, java.util.HashMap<java.lang.String, java.lang.Object>);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder setDescription(java.lang.String);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder setName(java.lang.String);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder setAuthor(java.lang.String);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection getOrCreateNewPart(java.lang.String, float, float, float, float, float, float, boolean);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection getPart(java.lang.String);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$StateCollection getOrCreatePart(java.lang.String);
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder fullyEnableParts();
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder optimizeEmote();
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation build() throws java.lang.IllegalArgumentException;
+  public dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder setUuid(java.util.UUID);
+  public java.lang.String toString();
+  dev.kosmx.playerAnim.core.data.KeyframeAnimation$AnimationBuilder(int, int, int, boolean, int, java.util.HashMap, boolean, boolean, java.util.UUID, dev.kosmx.playerAnim.core.data.AnimationFormat, java.util.HashMap, dev.kosmx.playerAnim.core.data.KeyframeAnimation$1);
+  static {};
+}

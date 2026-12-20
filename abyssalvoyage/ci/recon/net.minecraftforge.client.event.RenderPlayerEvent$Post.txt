@@ -1,0 +1,4 @@
+Compiled from "RenderPlayerEvent.java"
+public class net.minecraftforge.client.event.RenderPlayerEvent$Post extends net.minecraftforge.client.event.RenderPlayerEvent {
+  public net.minecraftforge.client.event.RenderPlayerEvent$Post(net.minecraft.world.entity.player.Player, net.minecraft.client.renderer.entity.player.PlayerRenderer, float, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int);
+}

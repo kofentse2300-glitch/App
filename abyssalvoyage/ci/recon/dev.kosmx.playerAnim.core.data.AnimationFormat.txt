@@ -1,0 +1,17 @@
+Compiled from "AnimationFormat.java"
+public final class dev.kosmx.playerAnim.core.data.AnimationFormat extends java.lang.Enum<dev.kosmx.playerAnim.core.data.AnimationFormat> {
+  public static final dev.kosmx.playerAnim.core.data.AnimationFormat JSON_EMOTECRAFT;
+  public static final dev.kosmx.playerAnim.core.data.AnimationFormat JSON_MC_ANIM;
+  public static final dev.kosmx.playerAnim.core.data.AnimationFormat QUARK;
+  public static final dev.kosmx.playerAnim.core.data.AnimationFormat BINARY;
+  public static final dev.kosmx.playerAnim.core.data.AnimationFormat SERVER;
+  public static final dev.kosmx.playerAnim.core.data.AnimationFormat UNKNOWN;
+  private final java.lang.String extension;
+  private static final dev.kosmx.playerAnim.core.data.AnimationFormat[] $VALUES;
+  public static dev.kosmx.playerAnim.core.data.AnimationFormat[] values();
+  public static dev.kosmx.playerAnim.core.data.AnimationFormat valueOf(java.lang.String);
+  private dev.kosmx.playerAnim.core.data.AnimationFormat(java.lang.String);
+  public java.lang.String getExtension();
+  private static dev.kosmx.playerAnim.core.data.AnimationFormat[] $values();
+  static {};
+}

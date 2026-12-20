@@ -1,0 +1,6 @@
+Compiled from "LevelEvent.java"
+public class net.minecraftforge.event.level.LevelEvent$CreateSpawnPosition extends net.minecraftforge.event.level.LevelEvent {
+  private final net.minecraft.world.level.storage.ServerLevelData settings;
+  public net.minecraftforge.event.level.LevelEvent$CreateSpawnPosition(net.minecraft.world.level.LevelAccessor, net.minecraft.world.level.storage.ServerLevelData);
+  public net.minecraft.world.level.storage.ServerLevelData getSettings();
+}

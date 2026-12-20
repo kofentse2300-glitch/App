@@ -1,0 +1,29 @@
+Compiled from "AnimationState.java"
+public class software.bernie.geckolib.core.animation.AnimationState<T extends software.bernie.geckolib.core.animatable.GeoAnimatable> {
+  private final T animatable;
+  private final float limbSwing;
+  private final float limbSwingAmount;
+  private final float partialTick;
+  private final boolean isMoving;
+  private final java.util.Map<software.bernie.geckolib.core.object.DataTicket<?>, java.lang.Object> extraData;
+  protected software.bernie.geckolib.core.animation.AnimationController<T> controller;
+  public double animationTick;
+  public software.bernie.geckolib.core.animation.AnimationState(T, float, float, float, boolean);
+  public double getAnimationTick();
+  public T getAnimatable();
+  public float getLimbSwing();
+  public float getLimbSwingAmount();
+  public float getPartialTick();
+  public boolean isMoving();
+  public software.bernie.geckolib.core.animation.AnimationController<T> getController();
+  public software.bernie.geckolib.core.animation.AnimationState<T> withController(software.bernie.geckolib.core.animation.AnimationController<T>);
+  public java.util.Map<software.bernie.geckolib.core.object.DataTicket<?>, ?> getExtraData();
+  public <D> D getData(software.bernie.geckolib.core.object.DataTicket<D>);
+  public <D> void setData(software.bernie.geckolib.core.object.DataTicket<D>, D);
+  public void setAnimation(software.bernie.geckolib.core.animation.RawAnimation);
+  public software.bernie.geckolib.core.object.PlayState setAndContinue(software.bernie.geckolib.core.animation.RawAnimation);
+  public boolean isCurrentAnimation(software.bernie.geckolib.core.animation.RawAnimation);
+  public boolean isCurrentAnimationStage(java.lang.String);
+  public void resetCurrentAnimation();
+  public void setControllerSpeed(float);
+}

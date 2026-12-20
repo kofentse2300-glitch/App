@@ -1,0 +1,18 @@
+Compiled from "BakedQuad.java"
+public class net.minecraft.client.renderer.block.model.BakedQuad {
+  protected final int[] vertices;
+  protected final int tintIndex;
+  protected final net.minecraft.core.Direction direction;
+  protected final net.minecraft.client.renderer.texture.TextureAtlasSprite sprite;
+  private final boolean shade;
+  private final boolean hasAmbientOcclusion;
+  public net.minecraft.client.renderer.block.model.BakedQuad(int[], int, net.minecraft.core.Direction, net.minecraft.client.renderer.texture.TextureAtlasSprite, boolean);
+  public net.minecraft.client.renderer.block.model.BakedQuad(int[], int, net.minecraft.core.Direction, net.minecraft.client.renderer.texture.TextureAtlasSprite, boolean, boolean);
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite();
+  public int[] getVertices();
+  public boolean isTinted();
+  public int getTintIndex();
+  public net.minecraft.core.Direction getDirection();
+  public boolean isShade();
+  public boolean hasAmbientOcclusion();
+}

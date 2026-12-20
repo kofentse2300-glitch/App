@@ -1,0 +1,9 @@
+Compiled from "BlockAndTintGetter.java"
+public interface net.minecraft.world.level.BlockAndTintGetter extends net.minecraft.world.level.BlockGetter,net.minecraftforge.client.extensions.IForgeBlockAndTintGetter {
+  public abstract float getShade(net.minecraft.core.Direction, boolean);
+  public abstract net.minecraft.world.level.lighting.LevelLightEngine getLightEngine();
+  public abstract int getBlockTint(net.minecraft.core.BlockPos, net.minecraft.world.level.ColorResolver);
+  public default int getBrightness(net.minecraft.world.level.LightLayer, net.minecraft.core.BlockPos);
+  public default int getRawBrightness(net.minecraft.core.BlockPos, int);
+  public default boolean canSeeSky(net.minecraft.core.BlockPos);
+}

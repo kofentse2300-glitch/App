@@ -1,0 +1,11 @@
+Compiled from "PlayState.java"
+public final class software.bernie.geckolib.core.object.PlayState extends java.lang.Enum<software.bernie.geckolib.core.object.PlayState> {
+  public static final software.bernie.geckolib.core.object.PlayState CONTINUE;
+  public static final software.bernie.geckolib.core.object.PlayState STOP;
+  private static final software.bernie.geckolib.core.object.PlayState[] $VALUES;
+  public static software.bernie.geckolib.core.object.PlayState[] values();
+  public static software.bernie.geckolib.core.object.PlayState valueOf(java.lang.String);
+  private software.bernie.geckolib.core.object.PlayState();
+  private static software.bernie.geckolib.core.object.PlayState[] $values();
+  static {};
+}
