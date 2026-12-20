@@ -1,0 +1,35 @@
+Compiled from "WorldDimensions.java"
+public final class net.minecraft.world.level.levelgen.WorldDimensions extends java.lang.Record {
+  private final net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem> dimensions;
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.levelgen.WorldDimensions> CODEC;
+  private static final java.util.Set<net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.LevelStem>> BUILTIN_ORDER;
+  private static final int VANILLA_DIMENSION_COUNT;
+  public net.minecraft.world.level.levelgen.WorldDimensions(net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem>);
+  public static java.util.stream.Stream<net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.LevelStem>> keysInOrder(java.util.stream.Stream<net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.LevelStem>>);
+  public net.minecraft.world.level.levelgen.WorldDimensions replaceOverworldGenerator(net.minecraft.core.RegistryAccess, net.minecraft.world.level.chunk.ChunkGenerator);
+  public static net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem> withOverworld(net.minecraft.core.Registry<net.minecraft.world.level.dimension.DimensionType>, net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem>, net.minecraft.world.level.chunk.ChunkGenerator);
+  public static net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem> withOverworld(net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem>, net.minecraft.core.Holder<net.minecraft.world.level.dimension.DimensionType>, net.minecraft.world.level.chunk.ChunkGenerator);
+  public net.minecraft.world.level.chunk.ChunkGenerator overworld();
+  public java.util.Optional<net.minecraft.world.level.dimension.LevelStem> get(net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.LevelStem>);
+  public com.google.common.collect.ImmutableSet<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> levels();
+  public boolean isDebug();
+  private static net.minecraft.world.level.storage.PrimaryLevelData$SpecialWorldProperty specialWorldProperty(net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem>);
+  static com.mojang.serialization.Lifecycle checkStability(net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.LevelStem>, net.minecraft.world.level.dimension.LevelStem);
+  private static boolean isVanillaLike(net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.LevelStem>, net.minecraft.world.level.dimension.LevelStem);
+  private static boolean isStableOverworld(net.minecraft.world.level.dimension.LevelStem);
+  private static boolean isStableNether(net.minecraft.world.level.dimension.LevelStem);
+  private static boolean isStableEnd(net.minecraft.world.level.dimension.LevelStem);
+  public net.minecraft.world.level.levelgen.WorldDimensions$Complete bake(net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.core.Registry<net.minecraft.world.level.dimension.LevelStem> dimensions();
+  private static void lambda$bake$6(net.minecraft.core.WritableRegistry, net.minecraft.world.level.levelgen.WorldDimensions$1Entry);
+  private void lambda$bake$5(net.minecraft.core.Registry, java.util.List, net.minecraft.resources.ResourceKey);
+  private static void lambda$bake$4(java.util.List, net.minecraft.resources.ResourceKey, net.minecraft.world.level.dimension.LevelStem);
+  private java.util.Optional lambda$bake$3(net.minecraft.resources.ResourceKey);
+  private static net.minecraft.world.level.storage.PrimaryLevelData$SpecialWorldProperty lambda$specialWorldProperty$2(net.minecraft.world.level.dimension.LevelStem);
+  private static boolean lambda$keysInOrder$1(net.minecraft.resources.ResourceKey);
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

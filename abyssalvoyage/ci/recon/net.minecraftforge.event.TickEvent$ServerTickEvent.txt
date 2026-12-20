@@ -1,0 +1,8 @@
+Compiled from "TickEvent.java"
+public class net.minecraftforge.event.TickEvent$ServerTickEvent extends net.minecraftforge.event.TickEvent {
+  private final java.util.function.BooleanSupplier haveTime;
+  private final net.minecraft.server.MinecraftServer server;
+  public net.minecraftforge.event.TickEvent$ServerTickEvent(net.minecraftforge.event.TickEvent$Phase, java.util.function.BooleanSupplier, net.minecraft.server.MinecraftServer);
+  public boolean haveTime();
+  public net.minecraft.server.MinecraftServer getServer();
+}

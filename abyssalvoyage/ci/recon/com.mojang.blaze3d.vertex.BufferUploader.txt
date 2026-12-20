@@ -1,0 +1,14 @@
+Compiled from "BufferUploader.java"
+public class com.mojang.blaze3d.vertex.BufferUploader {
+  private static com.mojang.blaze3d.vertex.VertexBuffer lastImmediateBuffer;
+  public com.mojang.blaze3d.vertex.BufferUploader();
+  public static void reset();
+  public static void invalidate();
+  public static void drawWithShader(com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer);
+  private static void _drawWithShader(com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer);
+  public static void draw(com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer);
+  private static com.mojang.blaze3d.vertex.VertexBuffer upload(com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer);
+  private static com.mojang.blaze3d.vertex.VertexBuffer bindImmediateBuffer(com.mojang.blaze3d.vertex.VertexFormat);
+  private static void bindImmediateBuffer(com.mojang.blaze3d.vertex.VertexBuffer);
+  private static void lambda$drawWithShader$0(com.mojang.blaze3d.vertex.BufferBuilder$RenderedBuffer);
+}

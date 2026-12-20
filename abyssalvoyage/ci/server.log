@@ -1,17 +1,17 @@
-[16:11:43] [Server thread/INFO] [minecraft/DedicatedServer]: Done (5.740s)! For help, type "help"
-[16:11:43] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [abyssalvoyage]
-[16:11:43] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[16:11:43] [Server thread/INFO] [abyssalvoyage/]: SELFTEST GEN: OceanWorldChunkGenerator
-[16:11:43] [Server thread/INFO] [abyssalvoyage/]: SELFTEST ISLAND: centerY=69 block=Block{minecraft:grass_block} trees=3
-[16:11:43] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OCEAN: surface=true mid=true deep=true
-[16:11:43] [Server thread/INFO] [abyssalvoyage/]: SELFTEST SHIP: name=Oak Skiff blocks=17 helm=BlockPos{x=0, y=1, z=-1}
-[16:11:43] [Server thread/INFO] [abyssalvoyage/]: SELFTEST TRANQ: meg sedation=120.0/120.0 capturable=true
-[16:11:43] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OK: All Abyssal Voyage ocean, 3-tree island, ship, tranq & fishing checks passed!
-[16:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[16:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[16:11:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[16:11:44] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[16:11:45] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[16:11:45] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[22:01:38] [Server thread/INFO] [minecraft/DedicatedServer]: Done (9.900s)! For help, type "help"
+[22:01:38] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [abyssalvoyage]
+[22:01:38] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[22:01:38] [Server thread/INFO] [abyssalvoyage/]: SELFTEST GEN: OceanWorldChunkGenerator
+[22:01:38] [Server thread/INFO] [abyssalvoyage/]: SELFTEST ISLAND: centerY=69 block=Block{minecraft:grass_block} trees=3
+[22:01:38] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OCEAN: surface=true mid=true deep=true
+[22:01:38] [Server thread/INFO] [abyssalvoyage/]: SELFTEST SHIP: name=Oak Skiff blocks=17 helm=BlockPos{x=0, y=1, z=-1}
+[22:01:38] [Server thread/INFO] [abyssalvoyage/]: SELFTEST TRANQ: meg sedation=120.0/120.0 capturable=true
+[22:01:38] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OK: All Abyssal Voyage ocean, 3-tree island, ship, tranq & fishing checks passed!
+[22:01:38] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[22:01:38] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[22:01:38] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[22:01:39] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[22:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[22:01:40] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
 --
 exit 0

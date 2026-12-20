@@ -1,0 +1,20 @@
+Compiled from "RenderLevelStageEvent.java"
+public class net.minecraftforge.client.event.RenderLevelStageEvent extends net.minecraftforge.eventbus.api.Event {
+  private final net.minecraftforge.client.event.RenderLevelStageEvent$Stage stage;
+  private final net.minecraft.client.renderer.LevelRenderer levelRenderer;
+  private final com.mojang.blaze3d.vertex.PoseStack poseStack;
+  private final org.joml.Matrix4f projectionMatrix;
+  private final int renderTick;
+  private final float partialTick;
+  private final net.minecraft.client.Camera camera;
+  private final net.minecraft.client.renderer.culling.Frustum frustum;
+  public net.minecraftforge.client.event.RenderLevelStageEvent(net.minecraftforge.client.event.RenderLevelStageEvent$Stage, net.minecraft.client.renderer.LevelRenderer, com.mojang.blaze3d.vertex.PoseStack, org.joml.Matrix4f, int, float, net.minecraft.client.Camera, net.minecraft.client.renderer.culling.Frustum);
+  public net.minecraftforge.client.event.RenderLevelStageEvent$Stage getStage();
+  public net.minecraft.client.renderer.LevelRenderer getLevelRenderer();
+  public com.mojang.blaze3d.vertex.PoseStack getPoseStack();
+  public org.joml.Matrix4f getProjectionMatrix();
+  public int getRenderTick();
+  public float getPartialTick();
+  public net.minecraft.client.Camera getCamera();
+  public net.minecraft.client.renderer.culling.Frustum getFrustum();
+}

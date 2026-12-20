@@ -1,0 +1,14 @@
+Compiled from "MobSpawnEvent.java"
+public abstract class net.minecraftforge.event.entity.living.MobSpawnEvent extends net.minecraftforge.event.entity.EntityEvent {
+  private final net.minecraft.world.level.ServerLevelAccessor level;
+  private final double x;
+  private final double y;
+  private final double z;
+  protected net.minecraftforge.event.entity.living.MobSpawnEvent(net.minecraft.world.entity.Mob, net.minecraft.world.level.ServerLevelAccessor, double, double, double);
+  public net.minecraft.world.entity.Mob getEntity();
+  public net.minecraft.world.level.ServerLevelAccessor getLevel();
+  public double getX();
+  public double getY();
+  public double getZ();
+  public net.minecraft.world.entity.Entity getEntity();
+}
