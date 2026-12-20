@@ -9,6 +9,8 @@ import com.jujutsukaisen.combat.CombatHandler;
 import com.jujutsukaisen.entity.vfx.CursedVfxEntity;
 import com.jujutsukaisen.entity.vfx.JujutsuVfxSpawner;
 import com.jujutsukaisen.entity.vfx.VfxModelType;
+import com.jujutsukaisen.technique.LimitlessHandler;
+import com.jujutsukaisen.technique.ShrineHandler;
 import com.jujutsukaisen.network.ModNetwork;
 import com.jujutsukaisen.registry.ModEntities;
 import com.jujutsukaisen.registry.ModSounds;
@@ -154,51 +156,10 @@ public class AbilityInputC2SPacket {
                         ));
                 level.playSound(null, player.blockPosition(), ModSounds.DOMAIN_CHIME.get(), SoundSource.PLAYERS, 1.2F, 0.92F);
             }
-            case ABILITY_R -> triggerTechniquePulse(player, level, data, AbilitySlot.ABILITY_R, 45.0F, 20, 1.8F, tech.getPrimaryColor());
-            case ABILITY_Z -> triggerTechniquePulse(player, level, data, AbilitySlot.ABILITY_Z, 90.0F, 45, 2.8F, tech.getSecondaryColor());
-            case ABILITY_G -> {
-                if (data.isOnCooldown(AbilitySlot.ABILITY_G) || !data.consumeCursedEnergy(35.0F)) {
-                    return;
-                }
-                data.setCooldown(AbilitySlot.ABILITY_G, 24);
-                PlayAnimationS2CPacket dashPkt = new PlayAnimationS2CPacket(player.getId(), "dash_evade", 2, true);
-                ModNetwork.sendToPlayer(player, dashPkt);
-                ModNetwork.sendToTracking(player, dashPkt);
-                Vec3 dir = computeMoveDirection(player, moveForward, moveStrafe, look);
-                player.setDeltaMovement(dir.scale(1.45).add(0.0, 0.22, 0.0));
-                player.hurtMarked = true;
-                ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.fovKick(10.0F, 10));
-                ModNetwork.sendToNearby(level, player.getX(), player.getY() + 1.0, player.getZ(), 48.0,
-                        new VfxBurstS2CPacket(
-                                VfxBurstS2CPacket.BurstType.LIGHTNING_ARC,
-                                player.getX(), player.getY() + 1.0, player.getZ(),
-                                player.getX() + dir.x * 4.0, player.getY() + 1.0, player.getZ() + dir.z * 4.0,
-                                1.2F, 10, tech.getPrimaryColor(), 0xFFFFFFFF
-                        ));
-            }
-            case ABILITY_X -> {
-                if (data.isOnCooldown(AbilitySlot.ABILITY_X) || !data.consumeCursedEnergy(160.0F)) {
-                    return;
-                }
-                data.setCooldown(AbilitySlot.ABILITY_X, 90);
-                PlayAnimationS2CPacket castPkt = new PlayAnimationS2CPacket(player.getId(), "ability_cast", 3, true);
-                ModNetwork.sendToPlayer(player, castPkt);
-                ModNetwork.sendToTracking(player, castPkt);
-                Vec3 center = eye.add(look.scale(3.0));
-                JujutsuVfxSpawner.spawnEnergySphere(level, center,
-                        tech == CursedTechnique.LIMITLESS ? 0xFFA23BFF : 0xFFFF3A18, 2.0F, 50);
-                ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.impactFrame(3, tech.getPrimaryColor()));
-                ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.shake(1.3F, 16));
-                ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.fovKick(14.0F, 14));
-                ModNetwork.sendToNearby(level, center.x, center.y, center.z, 64.0,
-                        new VfxBurstS2CPacket(
-                                VfxBurstS2CPacket.BurstType.BLACK_FLASH_CRACK,
-                                center.x, center.y, center.z,
-                                look.x, look.y, look.z,
-                                3.0F, 16, tech.getPrimaryColor(), 0xFF0A0310
-                        ));
-                level.playSound(null, player.blockPosition(), ModSounds.CURSED_PULSE.get(), SoundSource.PLAYERS, 1.0F, 0.75F);
-            }
+            case ABILITY_R -> routeTechnique(player, data, tech, AbilitySlot.ABILITY_R, moveForward, moveStrafe);
+            case ABILITY_Z -> routeTechnique(player, data, tech, AbilitySlot.ABILITY_Z, moveForward, moveStrafe);
+            case ABILITY_G -> routeTechnique(player, data, tech, AbilitySlot.ABILITY_G, moveForward, moveStrafe);
+            case ABILITY_X -> routeTechnique(player, data, tech, AbilitySlot.ABILITY_X, moveForward, moveStrafe);
             case DASH -> {
                 if (data.isOnCooldown(AbilitySlot.DASH)) {
                     return;
@@ -212,6 +173,17 @@ public class AbilityInputC2SPacket {
                 player.hurtMarked = true;
                 ModNetwork.sendToPlayer(player, CameraEffectS2CPacket.fovKick(7.0F, 8));
             }
+        }
+    }
+
+    private static void routeTechnique(ServerPlayer player, PlayerJujutsuData data, CursedTechnique tech,
+                                       AbilitySlot slot, byte moveForward, byte moveStrafe) {
+        if (tech == CursedTechnique.LIMITLESS) {
+            LimitlessHandler.execute(player, data, slot);
+        } else if (tech == CursedTechnique.SHRINE) {
+            ShrineHandler.execute(player, data, slot, moveForward, moveStrafe);
+        } else {
+            player.displayClientMessage(Component.literal("No Cursed Technique awakened (/jjk technique limitless|shrine)"), true);
         }
     }
 

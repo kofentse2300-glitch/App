@@ -5,6 +5,8 @@ import com.jujutsukaisen.command.JujutsuCommand;
 import com.jujutsukaisen.network.ModNetwork;
 import com.jujutsukaisen.registry.ModEntities;
 import com.jujutsukaisen.registry.ModSounds;
+import com.jujutsukaisen.technique.UtilityStateHandler;
+import com.jujutsukaisen.util.ScheduledTaskQueue;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -31,6 +33,8 @@ public final class JujutsuKaisenMod {
         IEventBus forgeBus = MinecraftForge.EVENT_BUS;
         forgeBus.register(CapabilityEvents.class);
         forgeBus.register(JujutsuCommand.class);
+        forgeBus.register(ScheduledTaskQueue.class);
+        forgeBus.register(UtilityStateHandler.class);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
