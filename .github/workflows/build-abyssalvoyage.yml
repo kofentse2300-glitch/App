@@ -1,0 +1,94 @@
+name: build-abyssalvoyage
+
+on:
+  push:
+    branches: [ arcane-relics ]
+    paths: [ 'abyssalvoyage/**', '.github/workflows/build-abyssalvoyage.yml' ]
+  workflow_dispatch:
+
+concurrency:
+  group: build-abyssalvoyage-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: abyssalvoyage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.1.1'
+          build-root-directory: abyssalvoyage
+      - name: Validate assets
+        id: assets
+        run: |
+          set +e
+          if [ -f tools/validate_assets.py ]; then python3 tools/validate_assets.py > assets.log 2>&1; echo "code=$?" >> "$GITHUB_OUTPUT"; cat assets.log; else echo "code=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Compile and run unit tests
+        id: compile
+        run: |
+          set +e
+          timeout 1200 gradle build --no-daemon --stacktrace > compile.log 2>&1
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: API recon (javap of real 1.20.1 classes)
+        if: ${{ !cancelled() && hashFiles('abyssalvoyage/tools/recon.txt') != '' }}
+        run: |
+          set +e
+          mkdir -p recon
+          MC=$(find ~/.gradle -path '*mapped*' -name 'forge-*.jar' ! -name '*sources*' | head -1)
+          GL=$(find ~/.gradle -name 'geckolib-forge-1.20.1-*.jar' ! -name '*sources*' | head -1)
+          PA=$(find ~/.gradle -name 'player-animation-lib-forge*.jar' ! -name '*sources*' | head -1)
+          echo "MC=$MC GL=$GL PA=$PA" > recon/_jars.txt
+          CP="$MC:$GL:$PA"
+          while read -r cls; do
+            [ -z "$cls" ] && continue
+            case "$cls" in \#*) continue;; esac
+            javap -p -cp "$CP" "$cls" > "recon/$cls.txt" 2>&1
+          done < tools/recon.txt
+          [ -n "$PA" ] && unzip -l "$PA" | awk '{print $4}' | grep -E 'class$' | sed 's/\.class$//' > recon/_playeranim_classes.txt
+          [ -n "$GL" ] && unzip -l "$GL" | awk '{print $4}' | grep -E 'class$' | sed 's/\.class$//' > recon/_geckolib_classes.txt
+      - name: Upload jar as an artifact
+        if: steps.compile.outputs.code == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: abyssalvoyage-1.20.1-forge
+          path: abyssalvoyage/build/libs/abyssalvoyage-*.jar
+      - name: Save results to the branch
+        if: ${{ !cancelled() }}
+        run: |
+          rm -rf ci && mkdir -p ci
+          cp assets.log ci/assets.log 2>/dev/null || true
+          if [ -f compile.log ]; then
+            grep -E -B2 -A8 'error:|warning: \[removal\]|FAILED|What went wrong|BUILD|Exception|Caused by' compile.log | head -900 > ci/compile.log || true
+            if [ ! -s ci/compile.log ]; then tail -200 compile.log > ci/compile.log; fi
+          fi
+          [ -d recon ] && cp -r recon ci/recon
+          [ -d build/test-results/test ] && mkdir -p ci/tests && cp build/test-results/test/*.xml ci/tests/ 2>/dev/null || true
+          cp build/libs/abyssalvoyage-*.jar ci/ 2>/dev/null || true
+          ls -lh ci/
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f abyssalvoyage/ci
+          git commit -m "ci: abyssalvoyage build results [skip ci]" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin "$GITHUB_REF_NAME" && git push && break
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+      - name: Fail the run if the build failed
+        if: steps.assets.outputs.code != '0' || steps.compile.outputs.code != '0'
+        run: |
+          echo "Check failed - see abyssalvoyage/ci/ logs on the branch"
+          exit 1
