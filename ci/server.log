@@ -1,49 +1,49 @@
-[13:47:46] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
-[13:47:47] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
-[13:47:47] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
-[13:47:47] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
-[13:47:47] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
-[13:47:47] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
-[13:47:47] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
-[13:47:47] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
-[13:47:47] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
-[13:47:47] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
-[13:47:47] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
-[13:47:47] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
-[13:47:47] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:23:13] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[17:23:14] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[17:23:14] [main/INFO] [minecraft/AdvancementList]: Loaded 1271 advancements
+[17:23:14] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[17:23:14] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[17:23:14] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[17:23:14] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[17:23:14] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[17:23:14] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[17:23:14] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:23:14] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[17:23:14] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:23:14] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
 --
-[13:47:50] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.316s)! For help, type "help"
-[13:47:50] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: []
-[13:47:51] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[13:47:52] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST CUT halves=7/7 pieces=7
-[13:48:08] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST SEVER bodies=2 trees=1
-[13:48:13] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST FELL stumpKept=true hillTopBlocksGone=true
-[13:48:16] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST LANDED bodiesLeft=0 treeTopGone=true
-[13:48:18] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 0 ok
-[13:48:18] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 1 ok
-[13:48:19] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 2 ok
-[13:48:20] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 3 ok
-[13:48:20] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 0 ok
-[13:48:21] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 1 ok
-[13:48:21] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 2 ok
-[13:48:22] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 3 ok
-[13:48:23] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 0 ok
-[13:48:23] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 1 ok
-[13:48:24] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 2 ok
-[13:48:24] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 3 ok
+[17:23:18] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.158s)! For help, type "help"
+[17:23:18] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: []
+[17:23:18] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[17:23:20] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST CUT halves=7/7 pieces=7
+[17:23:35] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST SEVER bodies=2 trees=1
+[17:23:40] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST FELL stumpKept=true hillTopBlocksGone=true
+[17:23:44] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST LANDED bodiesLeft=0 treeTopGone=true
+[17:23:45] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 0 ok
+[17:23:46] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 1 ok
+[17:23:46] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 2 ok
+[17:23:47] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.rift_edge 3 ok
+[17:23:47] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 0 ok
+[17:23:48] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 1 ok
+[17:23:49] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 2 ok
+[17:23:49] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.aegis_globe 3 ok
+[17:23:50] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 0 ok
+[17:23:50] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 1 ok
+[17:23:51] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 2 ok
+[17:23:52] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST MOVE item.arcanerelics.singularity_core 3 ok
 --
-[13:48:40] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST OK: finished
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[13:48:41] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797774439952.json
+[17:24:08] [Server thread/INFO] [de.re.ar.SelfTest/]: SELFTEST OK: finished
+[17:24:08] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[17:24:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[17:24:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[17:24:08] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[17:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[17:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[17:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797787374049.json
 
 --
 exit 0
