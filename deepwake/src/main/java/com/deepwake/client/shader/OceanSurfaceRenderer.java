@@ -3,6 +3,8 @@ package com.deepwake.client.shader;
 import com.deepwake.client.ClientWeatherState;
 import com.deepwake.core.IslandGeneratorMath;
 import com.deepwake.core.OceanWeatherEngine;
+import com.deepwake.core.ShipPhysicsEngine;
+import com.deepwake.entity.CustomShipEntity;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -12,8 +14,14 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Unmistakable, normal-shaded rolling 3D ocean waves + white seafoam crests + breeze ribbons
@@ -63,31 +71,46 @@ public final class OceanSurfaceRenderer {
 
                 double rawY = OceanWeatherEngine.sampleWaveHeight(wx, wz, timeTicks, weather);
                 double rel = rawY - OceanWeatherEngine.SEA_LEVEL;
-                // Dramatic visible wave relief (+/- 1.6 to 4+ blocks during gales/tsunamis) sitting cleanly over Y=63
-                float visualY = (float) (OceanWeatherEngine.SEA_LEVEL + 0.42 + rel * 1.95);
+                // The shared height function already carries the wave relief, so the drawn sea is exactly the water ships ride.
+                float visualY = (float) (OceanWeatherEngine.SEA_LEVEL + 0.42 + rel);
                 HEIGHTS[idx] = visualY;
                 DRY[idx] = !tsunamiLive && IslandGeneratorMath.surfaceHeightAt((int) Math.floor(wx), (int) Math.floor(wz)) >= IslandGeneratorMath.SEA_LEVEL + 1;
 
                 // Surface normal from analytic finite difference for crisp sunlit crests vs dark wave troughs!
                 double[] slope = OceanWeatherEngine.sampleWaveSlope(wx, wz, timeTicks, weather);
-                float nx = (float) (-slope[0] * 1.85);
+                float nx = (float) (-slope[0] * 1.1);
                 float ny = 1.0f;
-                float nz = (float) (-slope[1] * 1.85);
+                float nz = (float) (-slope[1] * 1.1);
                 float invLen = (float) (1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz));
                 nx *= invLen; ny *= invLen; nz *= invLen;
                 float sunDot = clamp01(nx * 0.45f + ny * 0.78f + nz * -0.35f);
                 float spec = (float) Math.pow(Math.max(0.0, nx * 0.35 + ny * 0.88 - nz * 0.3), 10.0) * 0.65f;
 
                 float distNorm = (float) Math.min(1.0, Math.hypot(wx - cam.x, wz - cam.z) / (radius * cell));
-                float crest = clamp01((float) ((rel - 0.12) * 1.15));
+                float crest = clamp01((float) ((rel - 0.30) * 0.55));
                 if (tsunamiLive && rel > 1.8) crest = Math.min(1.0f, crest + 0.55f);
+                // Steep faces break into white water, more so in strong wind.
+                float steep = (float) Math.hypot(slope[0], slope[1]);
+                float breaking = clamp01((steep - 0.30f) * 2.4f) * clamp01((float) weather.windStrength * 0.95f);
 
-                // Vibrant sapphire trough -> sunlit tropical teal -> sparkling white-cyan crest foam
+                // Vibrant sapphire trough -> sunlit tropical teal
                 float baseR = lerp(0.02f, 0.08f, sunDot) * daylight + spec;
                 float baseG = lerp(0.22f, 0.64f, sunDot) * daylight + spec;
                 float baseB = lerp(0.48f, 0.90f, sunDot) * daylight + spec;
 
-                float foamMix = crest * crest * 0.95f;
+                // Fresnel: at grazing angles the sea mirrors the pale sky instead of showing its depth.
+                float vx = (float) (cam.x - wx);
+                float vy = (float) (cam.y - visualY);
+                float vz = (float) (cam.z - wz);
+                float vInv = (float) (1.0 / Math.sqrt(vx * vx + vy * vy + vz * vz + 1.0e-4f));
+                float nDotV = clamp01(nx * vx * vInv + ny * vy * vInv + nz * vz * vInv);
+                float fres = (float) Math.pow(1.0f - nDotV, 4.0) * 0.42f;
+                baseR = lerp(baseR, 0.62f * daylight, fres);
+                baseG = lerp(baseG, 0.80f * daylight, fres);
+                baseB = lerp(baseB, 0.97f * daylight, fres);
+
+                // Sparkling white-cyan crest foam plus breaking-wave whitewater
+                float foamMix = Math.max(crest * crest * 0.95f, breaking * 0.70f);
                 float r = lerp(baseR, 0.94f * daylight, foamMix);
                 float g = lerp(baseG, 0.98f * daylight, foamMix);
                 float b = lerp(baseB, 1.00f * daylight, foamMix);
@@ -156,9 +179,10 @@ public final class OceanSurfaceRenderer {
         }
         tess.end();
 
-        // 3. Flowing white breeze wind streaks sweeping above the sea!
+        // 3. Foam rings and trailing wakes around every ship, then flowing white breeze wind streaks!
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        renderShipFoam(mc, tess, buf, mat, cam, weather, timeTicks, event.getPartialTick());
         double wx = weather.windDirX();
         double wz = weather.windDirZ();
         double rx = -wz, rz = wx;
@@ -187,6 +211,87 @@ public final class OceanSurfaceRenderer {
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
         ps.popPose();
+    }
+
+    private static float foamY(double x, double z, double timeTicks, OceanWeatherEngine.WeatherState weather) {
+        return (float) (OceanWeatherEngine.sampleWaveHeight(x, z, timeTicks, weather) + 0.42 + 0.05);
+    }
+
+    /**
+     * White water hugging each hull and a V-shaped wake trailing behind moving ships. Every vertex samples the
+     * same wave height the physics uses, so the foam lies on the sea instead of floating or sinking.
+     */
+    private static void renderShipFoam(Minecraft mc, Tesselator tess, BufferBuilder buf, Matrix4f mat, Vec3 cam,
+                                       OceanWeatherEngine.WeatherState weather, double timeTicks, float partial) {
+        List<CustomShipEntity> ships = new ArrayList<>(4);
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof CustomShipEntity ship && ship.distanceToSqr(cam.x, cam.y, cam.z) < 100.0 * 100.0) {
+                ships.add(ship);
+            }
+        }
+        if (ships.isEmpty()) return;
+
+        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (CustomShipEntity ship : ships) {
+            ShipPhysicsEngine.HullStats hs = ship.getBlueprint().getStats();
+            double px = Mth.lerp(partial, ship.xo, ship.getX());
+            double pz = Mth.lerp(partial, ship.zo, ship.getZ());
+            double yaw = Math.toRadians(Mth.rotLerp(partial, ship.yRotO, ship.getYRot()));
+            double fx = -Math.sin(yaw), fz = Math.cos(yaw);
+            double rx = Math.cos(yaw), rz = Math.sin(yaw);
+            double speed = Math.hypot(ship.getX() - ship.xo, ship.getZ() - ship.zo);
+            float sf = (float) Math.min(1.0, speed / 0.30);
+            float chop = (float) Math.min(1.0, 0.55 + weather.windStrength * 0.30);
+
+            double x0 = hs.minX - 0.6, x1 = hs.maxX + 0.6;
+            double z0 = hs.minZ - 0.6, z1 = hs.maxZ + 0.6;
+            double band = 1.1 + 0.9 * sf;
+
+            // Foam band around the hull outline, fading out away from the planks.
+            float inner = 0.62f * chop;
+            // bow, stern
+            foamStrip(buf, mat, px, pz, fx, fz, rx, rz, x0, z1, x1, z1, x1, z1 + band, x0, z1 + band, inner, 0f, timeTicks, weather);
+            foamStrip(buf, mat, px, pz, fx, fz, rx, rz, x1, z0, x0, z0, x0, z0 - band, x1, z0 - band, inner * 0.8f, 0f, timeTicks, weather);
+            // starboard, port
+            foamStrip(buf, mat, px, pz, fx, fz, rx, rz, x1, z1, x1, z0, x1 + band, z0, x1 + band, z1, inner, 0f, timeTicks, weather);
+            foamStrip(buf, mat, px, pz, fx, fz, rx, rz, x0, z0, x0, z1, x0 - band, z1, x0 - band, z0, inner, 0f, timeTicks, weather);
+
+            // Wake: turbulent wash directly behind plus two bright diverging edges.
+            if (sf > 0.12f) {
+                double wakeLen = 5.0 + speed * 70.0 + hs.length * 0.5;
+                int segs = 8;
+                double halfBeam = Math.max(0.6, hs.beam * 0.5);
+                for (int k = 0; k < segs; k++) {
+                    double t0 = k / (double) segs, t1 = (k + 1) / (double) segs;
+                    double zA = z0 - t0 * wakeLen, zB = z0 - t1 * wakeLen;
+                    double eA = halfBeam * 0.9 + t0 * wakeLen * 0.17, eB = halfBeam * 0.9 + t1 * wakeLen * 0.17;
+                    float aA = (float) (1.0 - t0) * 0.55f * sf, aB = (float) (1.0 - t1) * 0.55f * sf;
+                    // central wash
+                    foamStrip(buf, mat, px, pz, fx, fz, rx, rz, -halfBeam * 0.8, zA, halfBeam * 0.8, zA, halfBeam * 0.8, zB, -halfBeam * 0.8, zB, aA * 0.55f, aB * 0.55f, timeTicks, weather);
+                    // left and right diverging edges
+                    foamStrip(buf, mat, px, pz, fx, fz, rx, rz, -eA - 0.7, zA, -eA + 0.7, zA, -eB + 0.7, zB, -eB - 0.7, zB, aA, aB, timeTicks, weather);
+                    foamStrip(buf, mat, px, pz, fx, fz, rx, rz, eA - 0.7, zA, eA + 0.7, zA, eB + 0.7, zB, eB - 0.7, zB, aA, aB, timeTicks, weather);
+                }
+            }
+        }
+        tess.end();
+    }
+
+    /** One foam quad given in ship-local (x, z) corners; alpha a0 on the first two corners and a1 on the last two. */
+    private static void foamStrip(BufferBuilder buf, Matrix4f mat, double px, double pz,
+                                  double fx, double fz, double rx, double rz,
+                                  double ax, double az, double bx, double bz,
+                                  double cx, double cz, double dx, double dz,
+                                  float a0, float a1, double timeTicks, OceanWeatherEngine.WeatherState weather) {
+        double wx, wz;
+        wx = px + rx * ax + fx * az; wz = pz + rz * ax + fz * az;
+        buf.vertex(mat, (float) wx, foamY(wx, wz, timeTicks, weather), (float) wz).color(0.93f, 0.98f, 1.0f, a0).endVertex();
+        wx = px + rx * bx + fx * bz; wz = pz + rz * bx + fz * bz;
+        buf.vertex(mat, (float) wx, foamY(wx, wz, timeTicks, weather), (float) wz).color(0.93f, 0.98f, 1.0f, a0).endVertex();
+        wx = px + rx * cx + fx * cz; wz = pz + rz * cx + fz * cz;
+        buf.vertex(mat, (float) wx, foamY(wx, wz, timeTicks, weather), (float) wz).color(0.93f, 0.98f, 1.0f, a1).endVertex();
+        wx = px + rx * dx + fx * dz; wz = pz + rz * dx + fz * dz;
+        buf.vertex(mat, (float) wx, foamY(wx, wz, timeTicks, weather), (float) wz).color(0.93f, 0.98f, 1.0f, a1).endVertex();
     }
 
     private static float clamp01(float v) { return v < 0f ? 0f : (v > 1f ? 1f : v); }

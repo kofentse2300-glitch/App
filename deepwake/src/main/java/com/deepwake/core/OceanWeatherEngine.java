@@ -7,6 +7,11 @@ package com.deepwake.core;
  */
 public final class OceanWeatherEngine {
     public static final double SEA_LEVEL = 63.0;
+    /**
+     * Exaggeration applied to the everyday wind waves so they read clearly on screen. It lives in the shared
+     * height function, so the drawn surface, ships, bobbers and creatures all ride exactly the same water.
+     */
+    public static final double WAVE_RELIEF = 1.95;
     public static final double TSUNAMI_SPEED = 0.85;
     public static final double TSUNAMI_HALF_WIDTH = 28.0;
 
@@ -134,7 +139,7 @@ public final class OceanWeatherEngine {
         double p4 = (worldX * -0.42 + worldZ * 0.91) * 0.52 - t * 3.10;
         double w4 = Math.sin(p4) * (0.08 * state.windStrength);
 
-        double baseWave = (w1 + w2 + w3 + w4) * amp;
+        double baseWave = (w1 + w2 + w3 + w4) * amp * WAVE_RELIEF;
         double tsunami = sampleTsunamiLift(worldX, worldZ, timeTicks, state);
         return SEA_LEVEL + baseWave + tsunami;
     }

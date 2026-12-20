@@ -182,6 +182,32 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
             double horizSpeed = Math.hypot(motion.vx, motion.vz);
             if (motion.inWater && horizSpeed > 0.14 && level() instanceof ServerLevel sl && tickCount % 2 == 0) {
                 sl.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.15, getZ(), 3, 0.8, 0.1, 0.8, 0.05);
+
+                // V-shaped bow wave: two sprays swept back from the bow, scaled to the hull's real size.
+                var hs = blueprint.getStats();
+                double yawRad = Math.toRadians(motion.yawDeg);
+                double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);
+                double rx = Math.cos(yawRad), rz = Math.sin(yawRad);
+                double bow = hs.maxZ + 0.6;
+                double halfBeam = Math.max(0.5, hs.beam * 0.5);
+                for (int side = -1; side <= 1; side += 2) {
+                    double px = getX() + fx * bow + rx * side * halfBeam * 0.9;
+                    double pz = getZ() + fz * bow + rz * side * halfBeam * 0.9;
+                    sl.sendParticles(ParticleTypes.SPLASH, px, getY() + 0.25, pz, 2 + (int) (horizSpeed * 6), 0.15, 0.05, 0.15, 0.12);
+                    sl.sendParticles(ParticleTypes.BUBBLE_POP, px - fx * 0.8, getY() + 0.1, pz - fz * 0.8, 1, 0.2, 0.0, 0.2, 0.0);
+                }
+            }
+
+            // Slamming into a trough or pitching hard throws spray over the whole deck.
+            if (motion.splash > 0.18 && level() instanceof ServerLevel sl2) {
+                var hs2 = blueprint.getStats();
+                int n = 4 + (int) (motion.splash * 18.0);
+                sl2.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.6, getZ(), n,
+                        Math.max(0.6, hs2.beam * 0.45), 0.3, Math.max(0.6, hs2.length * 0.35), 0.18);
+                if (motion.splash > 0.5) {
+                    sl2.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.9, getZ(), 3,
+                            Math.max(0.6, hs2.beam * 0.35), 0.2, Math.max(0.6, hs2.length * 0.3), 0.04);
+                }
             }
         }
     }
