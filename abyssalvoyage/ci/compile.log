@@ -1,5 +1,19 @@
 > Task :test
 
+ShipBodyTest > stoneCubeSinksAndWoodCubeFloats() PASSED
+
+ShipBodyTest > groundedHullIsHeldByTheSeabed() PASSED
+
+ShipBodyTest > shipSurvivesRoughSeaWithoutFlooding() PASSED
+
+ShipBodyTest > shipRightsItselfFromAHeel() PASSED
+
+ShipBodyTest > woodenHullFloatsAtItsStaticWaterline() PASSED
+
+ShipBodyTest > thrustMovesAndRudderTurns() PASSED
+
+ShipBodyTest > holeInHullFloodsInterior() PASSED
+
 FishingMinigameLogicTest > stormsBoostMythicChance() PASSED
 
 FishingMinigameLogicTest > rhythmicRSpamCatchesFishWithoutSnapping() PASSED
@@ -18,22 +32,8 @@ ShaderManifestParserTest > validatesBasicGlslStructure() PASSED
 
 ShaderManifestParserTest > parsesValidManifestAndRejectsTraversal() PASSED
 
-ShipPhysicsEngineTest > biggerShipsHaveLongerNaturalPeriodsAndFollowShortWavesLess() PASSED
-
-ShipPhysicsEngineTest > samplePointsFollowTheRealFootprintAndKeepWeightsNormalised() PASSED
-
-ShipPhysicsEngineTest > krakenSlamCanRollAndCapsizeSmallRaft() PASSED
-
-ShipPhysicsEngineTest > krakenSlamFlipsARaftButOnlyHeelsAGalleon() PASSED
-
-ShipPhysicsEngineTest > sailsIncreaseTopSpeedAndSmallAndLargeShipsBothFloat() PASSED
-
-ShipPhysicsEngineTest > shipsRideTheSameWaterTheOceanIsDrawnWith() PASSED
-
-ShipPhysicsEngineTest > tsunamiCrestCarriesShipsAlongItsTravelDirection() PASSED
-
 > Task :check
 > Task :build
 
-BUILD SUCCESSFUL in 1m 57s
+BUILD SUCCESSFUL in 1m 47s
 13 actionable tasks: 13 executed
