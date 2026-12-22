@@ -45,6 +45,22 @@ public final class AbyssalVoyageSelfTest {
                 throw new IllegalStateException("Overworld is NOT OceanWorldChunkGenerator! Got: " + level.getChunkSource().getGenerator().getClass().getName());
             }
 
+            // 1b. The LevelStem mixin must convert ANY overworld generator into the ocean generator
+            {
+                var access = level.registryAccess();
+                var flat = new net.minecraft.world.level.levelgen.FlatLevelSource(
+                        net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings.getDefault(
+                                access.lookupOrThrow(net.minecraft.core.registries.Registries.BIOME),
+                                access.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET),
+                                access.lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)));
+                var overworldType = access.registryOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE)
+                        .getHolderOrThrow(net.minecraft.world.level.dimension.BuiltinDimensionTypes.OVERWORLD);
+                var stem = new net.minecraft.world.level.dimension.LevelStem(overworldType, flat);
+                boolean forced = stem.generator() instanceof OceanWorldChunkGenerator;
+                AbyssalVoyageMod.LOGGER.info("SELFTEST STEM-MIXIN: flat overworld stem became {}", stem.generator().getClass().getSimpleName());
+                if (!forced) throw new IllegalStateException("LevelStem mixin did not force the ocean generator");
+            }
+
             // 2. Verify tiny dry island at (0,0) with 3 oak trees!
             int groundY = IslandGeneratorMath.surfaceHeightAt(0, 0);
             var centerBlock = level.getBlockState(new BlockPos(0, groundY, 0));
