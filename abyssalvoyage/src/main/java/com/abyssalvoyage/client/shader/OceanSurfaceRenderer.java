@@ -151,7 +151,7 @@ public final class OceanSurfaceRenderer {
             if (e instanceof com.abyssalvoyage.entity.CustomShipEntity s && s.getBody() != null
                     && (near == null || s.distanceToSqr(cam) < near.distanceToSqr(cam))) near = s;
         }
-        if (near != null && !near.isCapsized() && near.getY() > OceanWeatherEngine.SEA_LEVEL - 2.0) {
+        if (near != null && !near.isCapsized()) {
             var body = near.getBody();
             double[] c = new double[3];
             body.localToWorld(body.g.sx * 0.5, body.g.cy, body.g.sz * 0.5, c);

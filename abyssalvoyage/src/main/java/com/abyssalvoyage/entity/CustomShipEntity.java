@@ -135,46 +135,6 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
 
     // ------------------------------------------------------------------ input
 
-    private float netDive;
-    /** Depth the submarine is holding, or null while it floats normally. */
-    private Double depth;
-
-    public boolean isSubmarine() {
-        for (BlockState st : getBlueprint().cells()) {
-            if (st != null && st.is(com.abyssalvoyage.registry.ModBlocks.BUOYANCY_CRATE.get())) return true;
-        }
-        return false;
-    }
-
-    /** Ballast control: holds a chosen depth, level, until it is brought back up to the surface. */
-    private void ballast(float dive) {
-        if (depth == null) {
-            if (dive >= 0 || !isSubmarine()) return;
-            depth = body.py;
-        }
-        double floor = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
-                Mth.floor(body.px), Mth.floor(body.pz));
-        double next = Math.max(depth + dive * 0.22, floor + body.g.cy + 0.5);
-        if (dive > 0 && next >= 62.0) { depth = null; return; }
-        depth = next;
-        body.py += Mth.clamp(depth - body.py, -0.25, 0.25);
-        body.vy = 0;
-        body.wx = 0;
-        body.wz = 0;
-        body.setYaw(-body.yaw());
-        if (tickCount % 10 == 0) {
-            for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(1.5))) {
-                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 60, 0, false, false));
-                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 260, 0, false, false));
-            }
-        }
-    }
-
-    public void setHelmInput(float t, float s, float dive) {
-        netDive = Mth.clamp(dive, -1f, 1f);
-        setHelmInput(t, s);
-    }
-
     public void setHelmInput(float t, float s) {
         netThrottle = Mth.clamp(t, -1f, 1f);
         netSteer = Mth.clamp(s, -1f, 1f);
@@ -235,14 +195,12 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
         int interval = 2 + body.g.size() / 6000;
         if ((tickCount + getId()) % interval == 0) {
             sea.update(ws, t);
-            if (depth == null) body.updateFlooding(sea);
-            else java.util.Arrays.fill(body.flooded, false);
+            body.updateFlooding(sea);
         }
         for (int i = 0; i < 2; i++) {
             sea.update(ws, t + i * 0.5);
             body.step(0.025, sea, terrain);
         }
-        ballast(rider != null && netFresh > 0 ? netDive : 0f);
         qPrev[0] = qCur[0]; qPrev[1] = qCur[1]; qPrev[2] = qCur[2]; qPrev[3] = qCur[3];
         qCur[0] = body.qx; qCur[1] = body.qy; qCur[2] = body.qz; qCur[3] = body.qw;
         syncEntityFromBody();
@@ -262,7 +220,7 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
         if (tickCount % 2 == 0 && level() instanceof ServerLevel sl && body.speed() > 1.5) {
             spray(sl);
         }
-        if (body.py < -70) discard();
+        if (body.py < -20) discard();
     }
 
     private void spray(ServerLevel sl) {
