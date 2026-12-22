@@ -35,5 +35,5 @@ ShaderManifestParserTest > parsesValidManifestAndRejectsTraversal() PASSED
 > Task :check
 > Task :build
 
-BUILD SUCCESSFUL in 1m 47s
+BUILD SUCCESSFUL in 1m 52s
 13 actionable tasks: 13 executed
