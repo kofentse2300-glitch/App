@@ -11,7 +11,7 @@ public final class OceanWeatherEngine {
      * Exaggeration applied to the everyday wind waves so they read clearly on screen. It lives in the shared
      * height function, so the drawn surface, ships, bobbers and creatures all ride exactly the same water.
      */
-    public static final double WAVE_RELIEF = 1.95;
+    public static final double WAVE_RELIEF = 1.4;
     public static final double TSUNAMI_SPEED = 0.85;
     public static final double TSUNAMI_HALF_WIDTH = 28.0;
 

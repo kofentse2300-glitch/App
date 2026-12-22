@@ -4,8 +4,13 @@
   "package": "com.abyssalvoyage.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "abyssalvoyage.refmap.json",
-  "mixins": [],
-  "client": [],
+  "mixins": [
+    "LevelStemMixin",
+    "EntityCollideMixin"
+  ],
+  "client": [
+    "LiquidBlockRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

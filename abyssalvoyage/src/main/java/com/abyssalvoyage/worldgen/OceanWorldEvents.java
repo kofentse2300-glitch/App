@@ -108,24 +108,46 @@ public final class OceanWorldEvents {
     }
 
     @SubscribeEvent
+    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        ServerLevel overworld = event.getServer().getLevel(Level.OVERWORLD);
+        if (overworld == null || !(overworld.getChunkSource().getGenerator() instanceof OceanWorldChunkGenerator)) return;
+        BlockPos spawn = overworld.getSharedSpawnPos();
+        if (Math.abs(spawn.getX()) > 48 || Math.abs(spawn.getZ()) > 48) {
+            overworld.setDefaultSpawnPos(new BlockPos(0, IslandGeneratorMath.spawnSurfaceY(), 0), 0.0f);
+            AbyssalVoyageMod.LOGGER.info("Moved world spawn onto the starter island");
+        }
+    }
+
+    public static void teleportToIsland(ServerPlayer player) {
+        player.teleportTo(player.serverLevel(), 0.5, IslandGeneratorMath.spawnSurfaceY(), 0.5, 0.0f, 0.0f);
+        player.fallDistance = 0.0f;
+    }
+
+    public static void giveStarterKit(ServerPlayer player) {
+        player.getInventory().add(new ItemStack(ModItems.SHIPWRIGHT_WRENCH.get()));
+        player.getInventory().add(new ItemStack(ModItems.DEEPSEA_ROD.get()));
+        player.getInventory().add(new ItemStack(ModItems.TRANQ_SHOTGUN.get()));
+        player.getInventory().add(new ItemStack(ModItems.TRANQ_SNIPER.get()));
+        player.getInventory().add(new ItemStack(ModItems.HARPOON_GUN.get()));
+        player.getInventory().add(new ItemStack(ModItems.TRANQ_DART.get(), 32));
+    }
+
+    @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         CompoundTag pers = player.getPersistentData();
         CompoundTag modData = pers.getCompound(Player.PERSISTED_NBT_TAG);
-        if (!modData.getBoolean("abyssalvoyage_starter_given")) {
-            modData.putBoolean("abyssalvoyage_starter_given", true);
+        boolean oceanWorld = player.serverLevel().getChunkSource().getGenerator() instanceof OceanWorldChunkGenerator;
+        if (oceanWorld && !modData.getBoolean("abyssalvoyage_island_v2")) {
+            modData.putBoolean("abyssalvoyage_island_v2", true);
             pers.put(Player.PERSISTED_NBT_TAG, modData);
-
-            // Force spawn onto the dry center of the 3-tree starter island on Abyssal Voyage ocean worlds
-            if (player.serverLevel().getChunkSource().getGenerator() instanceof OceanWorldChunkGenerator) {
-                player.teleportTo(0.5, IslandGeneratorMath.spawnSurfaceY(), 0.5);
-            }
-            // Give the core survival expedition tools so players can immediately test ships, fishing & hunting
-            player.getInventory().add(new ItemStack(ModItems.SHIPWRIGHT_WRENCH.get()));
-            player.getInventory().add(new ItemStack(ModItems.DEEPSEA_ROD.get()));
-            player.getInventory().add(new ItemStack(ModItems.STEERING_WHEEL_ITEM.get()));
-            player.getInventory().add(new ItemStack(ModItems.TRANQ_DART.get(), 16));
-            player.displayClientMessage(Component.literal("§bWelcome to Abyssal Voyage! §7Chop the 3 oak trees, craft your vessel, and use the §fShipwright Wrench §7to build & sail."), false);
+            teleportToIsland(player);
+        }
+        if (!modData.getBoolean("abyssalvoyage_kit_v2")) {
+            modData.putBoolean("abyssalvoyage_kit_v2", true);
+            pers.put(Player.PERSISTED_NBT_TAG, modData);
+            giveStarterKit(player);
+            player.displayClientMessage(Component.literal("§bWelcome to Abyssal Voyage! §7Chop the 3 oak trees, build a boat, then right-click it with the §fShipwright Wrench§7."), false);
         }
         ModNetwork.sendToPlayer(new WeatherSyncPacket(currentWeather), player);
     }
@@ -177,62 +199,9 @@ public final class OceanWorldEvents {
             ModNetwork.sendToAll(new WeatherSyncPacket(currentWeather));
         }
 
-        // Dynamic pelagic encounter spawner around players venturing out into deep water
-        if (now % 160L == 0L) {
-            for (ServerPlayer player : level.players()) {
-                if (player.isCreative() || player.isSpectator()) continue;
-                double distFromIsland = Math.hypot(player.getX(), player.getZ());
-                if (distFromIsland < 24.0) continue; // keep the tiny starter island calm
-
-                AABB box = player.getBoundingBox().inflate(52.0, 28.0, 52.0);
-                int existing = level.getEntitiesOfClass(GiantPiranhaEntity.class, box).size()
-                        + level.getEntitiesOfClass(MegalodonEntity.class, box).size()
-                        + level.getEntitiesOfClass(KrakenTentacleEntity.class, box).size()
-                        + level.getEntitiesOfClass(AbyssalMantaEntity.class, box).size();
-                if (existing >= 7) continue;
-
-                double roll = level.random.nextDouble();
-                double ang = level.random.nextDouble() * Math.PI * 2.0;
-                double sx = player.getX() + Math.cos(ang) * (20.0 + level.random.nextDouble() * 18.0);
-                double sz = player.getZ() + Math.sin(ang) * (20.0 + level.random.nextDouble() * 18.0);
-                double sy = OceanWeatherEngine.SEA_LEVEL - 4.0;
-
-                if (roll < 0.42) {
-                    // Shark-sized piranha pack
-                    int packSize = 1 + level.random.nextInt(2);
-                    for (int i = 0; i < packSize; i++) {
-                        GiantPiranhaEntity p = ModEntities.GIANT_PIRANHA.get().create(level);
-                        if (p != null) {
-                            p.moveTo(sx + i * 2.5, sy, sz, level.random.nextFloat() * 360f, 0);
-                            level.addFreshEntity(p);
-                        }
-                    }
-                } else if (roll < 0.68) {
-                    MegalodonEntity m = ModEntities.MEGALODON.get().create(level);
-                    if (m != null) {
-                        m.moveTo(sx, sy - 4.0, sz, level.random.nextFloat() * 360f, 0);
-                        level.addFreshEntity(m);
-                    }
-                } else if (roll < 0.86) {
-                    // Kraken sends up 2 sinuous tentacles to try to capsize you!
-                    int count = 2;
-                    for (int i = 0; i < count; i++) {
-                        KrakenTentacleEntity k = ModEntities.KRAKEN_TENTACLE.get().create(level);
-                        if (k != null) {
-                            double ka = ang + i * Math.PI;
-                            k.moveTo(player.getX() + Math.cos(ka) * 8.5, OceanWeatherEngine.SEA_LEVEL - 2.5,
-                                    player.getZ() + Math.sin(ka) * 8.5, level.random.nextFloat() * 360f, 0);
-                            level.addFreshEntity(k);
-                        }
-                    }
-                } else {
-                    AbyssalMantaEntity manta = ModEntities.ABYSSAL_MANTA.get().create(level);
-                    if (manta != null) {
-                        manta.moveTo(sx, sy - 3.0, sz, level.random.nextFloat() * 360f, 0);
-                        level.addFreshEntity(manta);
-                    }
-                }
-            }
+        // Population director: keeps the deep sea alive around every player
+        if (now % 40L == 0L) {
+            AbyssalDirector.tick(level);
         }
     }
 }

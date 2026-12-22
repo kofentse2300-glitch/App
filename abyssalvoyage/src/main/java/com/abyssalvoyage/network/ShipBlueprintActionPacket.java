@@ -8,27 +8,29 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record ShipBlueprintActionPacket(BlockPos minPos, BlockPos maxPos, String shipName, boolean confirmPack) {
+/** Wrench screen actions. action: 0 = preview (re-estimate), 1 = pack, 2 = cancel. */
+public record ShipBlueprintActionPacket(int action, BlockPos anchor, BlockPos minPos, BlockPos maxPos,
+                                        String shipName, boolean connectedOnly, boolean skipTerrain) {
     public static void encode(ShipBlueprintActionPacket p, FriendlyByteBuf buf) {
+        buf.writeVarInt(p.action);
+        buf.writeBlockPos(p.anchor);
         buf.writeBlockPos(p.minPos);
         buf.writeBlockPos(p.maxPos);
         buf.writeUtf(p.shipName == null ? "Custom Vessel" : p.shipName, 32);
-        buf.writeBoolean(p.confirmPack);
+        buf.writeBoolean(p.connectedOnly);
+        buf.writeBoolean(p.skipTerrain);
     }
 
     public static ShipBlueprintActionPacket decode(FriendlyByteBuf buf) {
-        return new ShipBlueprintActionPacket(buf.readBlockPos(), buf.readBlockPos(), buf.readUtf(32), buf.readBoolean());
+        return new ShipBlueprintActionPacket(buf.readVarInt(), buf.readBlockPos(), buf.readBlockPos(),
+                buf.readBlockPos(), buf.readUtf(32), buf.readBoolean(), buf.readBoolean());
     }
 
     public static void handle(ShipBlueprintActionPacket pkt, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player == null) return;
-            if (pkt.confirmPack) {
-                ShipwrightWrenchItem.confirmAndPackShip(player, pkt.minPos, pkt.maxPos, pkt.shipName);
-            } else {
-                ShipwrightWrenchItem.updateSelection(player, pkt.minPos, pkt.maxPos);
-            }
+            ShipwrightWrenchItem.handleAction(player, pkt);
         });
         ctx.get().setPacketHandled(true);
     }

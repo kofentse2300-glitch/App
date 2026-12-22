@@ -7,9 +7,7 @@
   "vertex": "abyssalvoyage:abyssalvoyage_ocean",
   "fragment": "abyssalvoyage:abyssalvoyage_ocean",
   "attributes": [
-    "Position",
-    "Color",
-    "UV0"
+    "Position"
   ],
   "samplers": [],
   "uniforms": [
@@ -71,7 +69,7 @@
       ]
     },
     {
-      "name": "AbyssalVoyageTime",
+      "name": "FogStart",
       "type": "float",
       "count": 1,
       "values": [
@@ -79,18 +77,120 @@
       ]
     },
     {
-      "name": "WindStrength",
+      "name": "FogEnd",
       "type": "float",
       "count": 1,
       "values": [
-        0.6
+        256
       ]
     },
     {
-      "name": "TsunamiAlert",
+      "name": "FogColor",
       "type": "float",
-      "count": 1,
+      "count": 4,
       "values": [
+        0.6,
+        0.75,
+        0.95,
+        1
+      ]
+    },
+    {
+      "name": "Wind",
+      "type": "float",
+      "count": 4,
+      "values": [
+        1,
+        0,
+        1,
+        0.5
+      ]
+    },
+    {
+      "name": "Phases",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "TsA",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "TsB",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        28
+      ]
+    },
+    {
+      "name": "Cam",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        64,
+        0,
+        63
+      ]
+    },
+    {
+      "name": "Grid",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Sun",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        1,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Sky",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0.5,
+        0.7,
+        1,
+        0
+      ]
+    },
+    {
+      "name": "Tint",
+      "type": "float",
+      "count": 4,
+      "values": [
+        1.2,
+        1,
+        0,
         0
       ]
     }

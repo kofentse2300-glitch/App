@@ -6,6 +6,7 @@ import com.abyssalvoyage.entity.CustomShipEntity;
 import com.abyssalvoyage.entity.DeepseaBobberEntity;
 import com.abyssalvoyage.entity.GiantPiranhaEntity;
 import com.abyssalvoyage.entity.HarpoonEntity;
+import com.abyssalvoyage.entity.KrakenEntity;
 import com.abyssalvoyage.entity.KrakenTentacleEntity;
 import com.abyssalvoyage.entity.MegalodonEntity;
 import com.abyssalvoyage.entity.TranqDartProjectile;
@@ -22,8 +23,8 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<CustomShipEntity>> CUSTOM_SHIP = ENTITIES.register("custom_ship",
             () -> EntityType.Builder.<CustomShipEntity>of(CustomShipEntity::new, MobCategory.MISC)
                     .sized(2.6f, 1.4f)
-                    .clientTrackingRange(10)
-                    .updateInterval(1)
+                    .clientTrackingRange(16)
+                    .updateInterval(Integer.MAX_VALUE)
                     .fireImmune()
                     .build(AbyssalVoyageMod.MODID + ":custom_ship"));
 
@@ -32,6 +33,12 @@ public final class ModEntities {
                     .sized(1.6f, 5.2f)
                     .clientTrackingRange(10)
                     .build(AbyssalVoyageMod.MODID + ":kraken_tentacle"));
+
+    public static final RegistryObject<EntityType<KrakenEntity>> KRAKEN = ENTITIES.register("kraken",
+            () -> EntityType.Builder.of(KrakenEntity::new, MobCategory.WATER_CREATURE)
+                    .sized(2.6f, 2.2f)
+                    .clientTrackingRange(10)
+                    .build(AbyssalVoyageMod.MODID + ":kraken"));
 
     public static final RegistryObject<EntityType<MegalodonEntity>> MEGALODON = ENTITIES.register("megalodon",
             () -> EntityType.Builder.of(MegalodonEntity::new, MobCategory.WATER_CREATURE)

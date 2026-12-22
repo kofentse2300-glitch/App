@@ -27,6 +27,9 @@ public final class ModNetwork {
         CHANNEL.registerMessage(nextId++, ShipControlPacket.class, ShipControlPacket::encode, ShipControlPacket::decode, ShipControlPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(nextId++, OpenShipwrightScreenPacket.class, OpenShipwrightScreenPacket::encode, OpenShipwrightScreenPacket::decode, OpenShipwrightScreenPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(nextId++, ShipBlueprintActionPacket.class, ShipBlueprintActionPacket::encode, ShipBlueprintActionPacket::decode, ShipBlueprintActionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(nextId++, ShipStatePacket.class, ShipStatePacket::encode, ShipStatePacket::decode, ShipStatePacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(nextId++, ShipCellPacket.class, ShipCellPacket::encode, ShipCellPacket::decode, ShipCellPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(nextId++, ShipInteractPacket.class, ShipInteractPacket::encode, ShipInteractPacket::decode, ShipInteractPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(nextId++, PlayerAnimSyncPacket.class, PlayerAnimSyncPacket::encode, PlayerAnimSyncPacket::decode, PlayerAnimSyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 

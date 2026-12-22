@@ -5,6 +5,9 @@ import com.abyssalvoyage.core.FishingMinigameLogic;
 import com.abyssalvoyage.core.IslandGeneratorMath;
 import com.abyssalvoyage.core.ShipBlueprint;
 import com.abyssalvoyage.entity.CustomShipEntity;
+import com.abyssalvoyage.entity.GiantPiranhaEntity;
+import com.abyssalvoyage.entity.KrakenEntity;
+import com.abyssalvoyage.ship.ShipBuilder;
 import com.abyssalvoyage.entity.MegalodonEntity;
 import com.abyssalvoyage.item.ShipItem;
 import com.abyssalvoyage.registry.ModEffects;
@@ -69,33 +72,72 @@ public final class AbyssalVoyageSelfTest {
                 throw new IllegalStateException("Ocean is not deep water at (64,0)!");
             }
 
-            // 4. Verify ShipBlueprint NBT roundtrip + CustomShipEntity spawn
+            // 4. Ship pipeline: item NBT roundtrip -> launch on the water -> real physics -> deck collision -> damage
             ShipBlueprint bp = ShipBlueprint.createStarterRaft();
             ItemStack packed = ShipItem.createFromBlueprint(bp);
-            ShipBlueprint loaded = ShipBlueprint.loadFromTag(packed.getTag().getCompound("Blueprint"));
-            CustomShipEntity ship = ModEntities.CUSTOM_SHIP.get().create(level);
-            if (ship == null) throw new IllegalStateException("CustomShipEntity failed to instantiate");
-            ship.applyBlueprint(loaded);
-            ship.moveTo(28, 63, 0, 0, 0);
-            level.addFreshEntity(ship);
-            if (ship.getBlueprint().getVoxels().size() < 10) {
-                throw new IllegalStateException("Ship blueprint missing blocks!");
+            ShipBlueprint loaded = ShipBlueprint.load(packed.getTag().getCompound("Blueprint"));
+            if (loaded.count() != bp.count() || loaded.helmIndex() < 0) {
+                throw new IllegalStateException("Ship NBT roundtrip lost blocks or the steering wheel");
             }
-            AbyssalVoyageMod.LOGGER.info("SELFTEST SHIP: name={} blocks={} helm={}", ship.getShipName(), ship.getBlueprint().getVoxels().size(), ship.getBlueprint().getHelmOffset());
+            CustomShipEntity ship = ShipBuilder.launch(level, loaded, 70.5, 0.5, 0f);
+            if (ship == null) throw new IllegalStateException("Ship failed to launch");
+            double maxTilt = 0;
+            for (int i = 0; i < 400; i++) {
+                ship.tick();
+                maxTilt = Math.max(maxTilt, ship.getBody().tiltDeg());
+            }
+            double surf = com.abyssalvoyage.core.OceanWeatherEngine.sampleWaveHeight(ship.getX(), ship.getZ(), level.getGameTime(), OceanWorldEvents.getCurrentWeather());
+            AbyssalVoyageMod.LOGGER.info("SELFTEST SHIP: blocks={} y={} surface={} maxTilt={} flooded={} wet={}",
+                    loaded.count(), ship.getY(), surf, maxTilt, ship.getBody().floodedRatio, ship.getBody().wetFraction);
+            if (Math.abs(ship.getY() - surf) > 3.0 || maxTilt > 30.0) {
+                throw new IllegalStateException("Ship does not float stably (y=" + ship.getY() + " surface=" + surf + " tilt=" + maxTilt + ")");
+            }
+            java.util.List<net.minecraft.world.phys.shapes.VoxelShape> shapes = new java.util.ArrayList<>();
+            ship.collectShapes(ship.getBoundingBox(), shapes);
+            if (shapes.size() < 10) throw new IllegalStateException("Ship deck has no collision shapes");
+            AbyssalVoyageMod.LOGGER.info("SELFTEST SHIP COLLISION: {} shapes", shapes.size());
+
+            // piranhas must chew the hull
+            int before = ship.getBlueprint().count();
+            GiantPiranhaEntity pir = ModEntities.GIANT_PIRANHA.get().create(level);
+            if (pir == null) throw new IllegalStateException("Piranha failed to instantiate");
+            pir.moveTo(ship.getX() + 6, 58, ship.getZ(), 0, 0);
+            level.addFreshEntity(pir);
+            for (int i = 0; i < 400; i++) { pir.tick(); ship.tick(); }
+            int after = ship.getBlueprint().count();
+            AbyssalVoyageMod.LOGGER.info("SELFTEST PIRANHA: hull blocks {} -> {}", before, after);
+            if (after >= before) throw new IllegalStateException("Piranha did not damage the ship");
+            pir.discard();
+
+            // pack-back path
+            int cell = ship.getBlueprint().helmIndex();
+            if (cell < 0) throw new IllegalStateException("Steering wheel lost");
             ship.discard();
 
-            // 5. Verify Megalodon tranquilizer immobilization
+            // 5. Creatures persist and stay deep; tranquilizer immobilizes
             MegalodonEntity meg = ModEntities.MEGALODON.get().create(level);
             if (meg == null) throw new IllegalStateException("MegalodonEntity failed to instantiate");
-            meg.moveTo(40, 60, 0, 0, 0);
+            meg.moveTo(90, 40, 0, 0, 0);
             level.addFreshEntity(meg);
+            if (!meg.isPersistenceRequired()) throw new IllegalStateException("Megalodon is not persistent (would despawn)");
+            double highest = -999;
+            for (int i = 0; i < 300; i++) { meg.tick(); highest = Math.max(highest, meg.getY()); }
+            double msurf = com.abyssalvoyage.core.OceanWeatherEngine.SEA_LEVEL;
+            AbyssalVoyageMod.LOGGER.info("SELFTEST MEGALODON: alive={} highestY={} surface={}", meg.isAlive(), highest, msurf);
+            if (!meg.isAlive() || highest > msurf - 3.0) throw new IllegalStateException("Megalodon surfaced or died while idle");
             meg.addSedation(140.0f);
-            meg.addEffect(new MobEffectInstance(ModEffects.SEDATED.get(), 200, 2));
             if (!meg.isFullySedated() || !meg.canCaptureWithHarpoon()) {
                 throw new IllegalStateException("Megalodon did NOT become immobilized/capturable after tranq dose!");
             }
             AbyssalVoyageMod.LOGGER.info("SELFTEST TRANQ: meg sedation={}/{} capturable={}", meg.getSedation(), meg.getMaxSedation(), meg.canCaptureWithHarpoon());
             meg.discard();
+            KrakenEntity kr = ModEntities.KRAKEN.get().create(level);
+            if (kr == null) throw new IllegalStateException("KrakenEntity failed to instantiate");
+            kr.moveTo(100, 30, 20, 0, 0);
+            level.addFreshEntity(kr);
+            for (int i = 0; i < 100; i++) kr.tick();
+            if (!kr.isAlive()) throw new IllegalStateException("Kraken died while idle");
+            kr.discard();
 
             // 6. Verify Fishing minigame R-spam resolves cleanly
             var reel = new FishingMinigameLogic.ReelState(FishingMinigameLogic.CatchRarity.MYTHIC, "Crown of the Kraken");

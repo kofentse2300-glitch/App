@@ -82,9 +82,8 @@ public final class AbyssalVoyageShaderLoader {
     public static boolean shouldUseCustomShader() {
         if (oceanShader == null) return false;
         if (mode == ShaderMode.COMPAT) return false;
-        if (mode == ShaderMode.CUSTOM) return true;
-        // On AUTO: gl4es 1.1.5 / Mali-G51 renders far sharper & faster with our vertex-lit PositionColor shader path!
-        return !isMobileOrGl4es();
+        // AUTO and CUSTOM both use the GPU wave shader; a GL error watchdog drops to COMPAT automatically.
+        return true;
     }
 
     public static void onRegisterShaders(RegisterShadersEvent event) {
@@ -102,7 +101,7 @@ public final class AbyssalVoyageShaderLoader {
                 }
             }
             event.registerShader(
-                    new ShaderInstance(provider, new ResourceLocation(AbyssalVoyageMod.MODID, "abyssalvoyage_ocean"), DefaultVertexFormat.POSITION_COLOR_TEX),
+                    new ShaderInstance(provider, new ResourceLocation(AbyssalVoyageMod.MODID, "abyssalvoyage_ocean"), DefaultVertexFormat.POSITION),
                     shader -> oceanShader = shader
             );
         } catch (Throwable ex) {

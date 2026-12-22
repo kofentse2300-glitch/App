@@ -9,18 +9,22 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record OpenShipwrightScreenPacket(BlockPos minPos, BlockPos maxPos, int blockCount, double estMass, double estBuoyancy) {
+/** Opens the wrench screen with the server-detected selection and an estimate of the result. */
+public record OpenShipwrightScreenPacket(BlockPos anchor, BlockPos minPos, BlockPos maxPos, int blockCount,
+                                         double estMass, int verdict, double draft) {
     public static void encode(OpenShipwrightScreenPacket p, FriendlyByteBuf buf) {
+        buf.writeBlockPos(p.anchor);
         buf.writeBlockPos(p.minPos);
         buf.writeBlockPos(p.maxPos);
         buf.writeInt(p.blockCount);
         buf.writeDouble(p.estMass);
-        buf.writeDouble(p.estBuoyancy);
+        buf.writeInt(p.verdict);
+        buf.writeDouble(p.draft);
     }
 
     public static OpenShipwrightScreenPacket decode(FriendlyByteBuf buf) {
-        return new OpenShipwrightScreenPacket(buf.readBlockPos(), buf.readBlockPos(),
-                buf.readInt(), buf.readDouble(), buf.readDouble());
+        return new OpenShipwrightScreenPacket(buf.readBlockPos(), buf.readBlockPos(), buf.readBlockPos(),
+                buf.readInt(), buf.readDouble(), buf.readInt(), buf.readDouble());
     }
 
     public static void handle(OpenShipwrightScreenPacket pkt, Supplier<NetworkEvent.Context> ctx) {

@@ -12,98 +12,137 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
+/**
+ * Wrench screen: shows the auto-detected structure box, lets you move each of its six faces to scale
+ * which blocks join the ship, and packs it. Every change asks the server for a fresh estimate.
+ */
 public class ShipwrightScreen extends Screen {
-    private BlockPos minPos;
-    private BlockPos maxPos;
-    private final BlockPos center;
+    private BlockPos anchor, min, max;
+    private int blocks;
+    private double mass, draft;
+    private int verdict;
+    private boolean connectedOnly = true, skipTerrain = true;
     private EditBox nameBox;
+    private Button connectedBtn, terrainBtn;
+    private String lastName = "Sea Wanderer";
 
-    public ShipwrightScreen(OpenShipwrightScreenPacket pkt) {
-        super(Component.literal("Shipwright Builder"));
-        this.minPos = pkt.minPos();
-        this.maxPos = pkt.maxPos();
-        this.center = new BlockPos(
-                (minPos.getX() + maxPos.getX()) / 2,
-                minPos.getY(),
-                (minPos.getZ() + maxPos.getZ()) / 2
-        );
+    public ShipwrightScreen(OpenShipwrightScreenPacket p) {
+        super(Component.literal("Shipwright's Wrench"));
+        apply(p);
     }
 
+    private void apply(OpenShipwrightScreenPacket p) {
+        this.anchor = p.anchor();
+        this.min = p.minPos();
+        this.max = p.maxPos();
+        this.blocks = p.blockCount();
+        this.mass = p.estMass();
+        this.verdict = p.verdict();
+        this.draft = p.draft();
+        ClientWrenchSelection.setBounds(min, max);
+    }
+
+    /** Called by the packet handler: updates an open screen in place or opens a new one. */
     public static void open(OpenShipwrightScreenPacket pkt) {
-        ClientWrenchSelection.setBounds(pkt.minPos(), pkt.maxPos());
-        Minecraft.getInstance().setScreen(new ShipwrightScreen(pkt));
-    }
-
-    private void applyPreset(int halfW, int height, int halfL) {
-        minPos = new BlockPos(center.getX() - halfW, center.getY(), center.getZ() - halfL);
-        maxPos = new BlockPos(center.getX() + halfW, center.getY() + height - 1, center.getZ() + halfL);
-        ClientWrenchSelection.setBounds(minPos, maxPos);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof ShipwrightScreen s) {
+            s.apply(pkt);
+        } else {
+            mc.setScreen(new ShipwrightScreen(pkt));
+        }
     }
 
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int cy = this.height / 2;
+        int top = Math.max(8, this.height / 2 - 112);
+        nameBox = new EditBox(this.font, cx - 100, top + 34, 200, 18, Component.literal("Name"));
+        nameBox.setMaxLength(24);
+        nameBox.setValue(lastName);
+        addRenderableWidget(nameBox);
 
-        nameBox = new EditBox(this.font, cx - 102, cy - 78, 204, 20, Component.literal("Ship Name"));
-        nameBox.setValue("Sea Wanderer");
-        nameBox.setMaxLength(28);
-        this.addRenderableWidget(nameBox);
-
-        // One-click size presets (super intuitive on PC AND Zalith touch!)
-        this.addRenderableWidget(Button.builder(Component.literal("Raft 3×3"), b -> applyPreset(1, 3, 1)).bounds(cx - 102, cy - 52, 65, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Skiff 5×7"), b -> applyPreset(2, 4, 3)).bounds(cx - 33, cy - 52, 66, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Ship 7×11"), b -> applyPreset(3, 6, 5)).bounds(cx + 37, cy - 52, 65, 20).build());
-
-        // Simple centered scale +/- buttons
-        addSymmetricRow(cx, cy - 24, "Width", 1, 0, 0);
-        addSymmetricRow(cx, cy + 0, "Height", 0, 1, 0);
-        addSymmetricRow(cx, cy + 24, "Length", 0, 0, 1);
-
-        // Big primary confirm button
-        this.addRenderableWidget(Button.builder(Component.literal("§a✔ Pack Ship Into Inventory"), btn -> {
-            ModNetwork.sendToServer(new ShipBlueprintActionPacket(minPos, maxPos, nameBox.getValue(), true));
+        int y = top + 66;
+        String[][] faces = {{"West", "East"}, {"North", "South"}, {"Down", "Up"}};
+        int[][] ids = {{0, 1}, {2, 3}, {4, 5}};
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 2; col++) {
+                int id = ids[row][col];
+                int bx = cx - 100 + col * 104;
+                addRenderableWidget(Button.builder(Component.literal("-"), b -> adjust(id, -1)).bounds(bx, y, 20, 18).build());
+                addRenderableWidget(Button.builder(Component.literal(faces[row][col]), b -> {}).bounds(bx + 21, y, 52, 18).build()).active = false;
+                addRenderableWidget(Button.builder(Component.literal("+"), b -> adjust(id, 1)).bounds(bx + 74, y, 20, 18).build());
+            }
+            y += 21;
+        }
+        connectedBtn = addRenderableWidget(Button.builder(label("Connected only", connectedOnly), b -> {
+            connectedOnly = !connectedOnly;
+            b.setMessage(label("Connected only", connectedOnly));
+            request(0);
+        }).bounds(cx - 100, y + 2, 99, 18).build());
+        terrainBtn = addRenderableWidget(Button.builder(label("Ignore terrain", skipTerrain), b -> {
+            skipTerrain = !skipTerrain;
+            b.setMessage(label("Ignore terrain", skipTerrain));
+            request(0);
+        }).bounds(cx + 1, y + 2, 99, 18).build());
+        y += 26;
+        addRenderableWidget(Button.builder(Component.literal("Pack Ship"), b -> {
+            request(1);
             ClientWrenchSelection.clear();
-            this.onClose();
-        }).bounds(cx - 102, cy + 54, 204, 24).build());
-
-        this.addRenderableWidget(Button.builder(Component.literal("Keep Outline & Close"), btn -> {
-            ModNetwork.sendToServer(new ShipBlueprintActionPacket(minPos, maxPos, nameBox.getValue(), false));
-            ClientWrenchSelection.setBounds(minPos, maxPos);
-            this.onClose();
-        }).bounds(cx - 72, cy + 84, 144, 20).build());
+            onClose();
+        }).bounds(cx - 100, y, 99, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> {
+            request(2);
+            ClientWrenchSelection.clear();
+            onClose();
+        }).bounds(cx + 1, y, 99, 20).build());
     }
 
-    private void addSymmetricRow(int cx, int y, String label, int ax, int ay, int az) {
-        this.addRenderableWidget(Button.builder(Component.literal("− " + label), b -> {
-            BlockPos nMin = minPos.offset(ax, 0, az);
-            BlockPos nMax = maxPos.offset(-ax, -ay, -az);
-            if (nMax.getX() >= nMin.getX() && nMax.getY() >= nMin.getY() && nMax.getZ() >= nMin.getZ()) {
-                minPos = nMin;
-                maxPos = nMax;
-                ClientWrenchSelection.setBounds(minPos, maxPos);
-            }
-        }).bounds(cx - 102, y, 98, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("+ " + label), b -> {
-            minPos = minPos.offset(-ax, 0, -az);
-            maxPos = maxPos.offset(ax, ay, az);
-            ClientWrenchSelection.setBounds(minPos, maxPos);
-        }).bounds(cx + 4, y, 98, 20).build());
+    private static Component label(String s, boolean on) {
+        return Component.literal(s + ": " + (on ? "ON" : "OFF"));
+    }
+
+    private void adjust(int face, int delta) {
+        int minX = min.getX(), minY = min.getY(), minZ = min.getZ();
+        int maxX = max.getX(), maxY = max.getY(), maxZ = max.getZ();
+        switch (face) {
+            case 0 -> minX -= delta;
+            case 1 -> maxX += delta;
+            case 2 -> minZ -= delta;
+            case 3 -> maxZ += delta;
+            case 4 -> minY -= delta;
+            default -> maxY += delta;
+        }
+        if (minX > maxX || minY > maxY || minZ > maxZ) return;
+        min = new BlockPos(minX, minY, minZ);
+        max = new BlockPos(maxX, maxY, maxZ);
+        ClientWrenchSelection.setBounds(min, max);
+        request(0);
+    }
+
+    private void request(int action) {
+        lastName = nameBox == null ? lastName : nameBox.getValue();
+        ModNetwork.sendToServer(new ShipBlueprintActionPacket(action, anchor, min, max, lastName, connectedOnly, skipTerrain));
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         this.renderBackground(g);
         int cx = this.width / 2;
-        int cy = this.height / 2;
-        g.fill(cx - 116, cy - 112, cx + 116, cy + 112, 0xE0071626);
-        g.drawCenteredString(this.font, "§bShipwright Builder", cx, cy - 102, 0xFFFFFF);
-        int sx = maxPos.getX() - minPos.getX() + 1;
-        int sy = maxPos.getY() - minPos.getY() + 1;
-        int sz = maxPos.getZ() - minPos.getZ() + 1;
-        g.drawCenteredString(this.font, "§7Box: §f" + sx + "W × " + sy + "H × " + sz + "L §8(Auto-Helm added)", cx, cy - 90, 0xCCCCCC);
-        super.render(g, mouseX, mouseY, partialTick);
+        int top = Math.max(8, this.height / 2 - 112);
+        g.drawCenteredString(this.font, this.title, cx, top, 0x55FFFF);
+        int sx = max.getX() - min.getX() + 1, sy = max.getY() - min.getY() + 1, sz = max.getZ() - min.getZ() + 1;
+        g.drawCenteredString(this.font, "Box " + sx + " x " + sy + " x " + sz + "   Blocks: " + blocks + "   Mass: " + String.format("%.0f", mass), cx, top + 12, 0xFFFFFF);
+        String v;
+        int col;
+        if (verdict == 0) { v = "Seaworthy - floats (draft " + String.format("%.1f", draft) + ")"; col = 0x55FF55; }
+        else if (verdict == 1) { v = "Too heavy - it will sink!"; col = 0xFF5555; }
+        else { v = "Nothing to pack yet"; col = 0xFFAA00; }
+        g.drawCenteredString(this.font, v, cx, top + 23, col);
+        super.render(g, mouseX, mouseY, partial);
     }
 
-    @Override public boolean isPauseScreen() { return false; }
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
 }

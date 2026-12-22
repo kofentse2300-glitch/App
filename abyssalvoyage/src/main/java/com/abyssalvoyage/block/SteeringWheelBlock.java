@@ -45,12 +45,7 @@ public class SteeringWheelBlock extends HorizontalDirectionalBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (player.getItemInHand(hand).getItem() instanceof ShipwrightWrenchItem) {
-            if (!level.isClientSide) {
-                player.displayClientMessage(Component.literal("§bHelm anchored! Select your ship corners with the wrench and Shift+Right-Click to pack it."), true);
-            }
-            return InteractionResult.SUCCESS;
-        }
+        // let the wrench (or whatever is held) handle the click so the structure can be selected
         return InteractionResult.PASS;
     }
 }

@@ -9,7 +9,11 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -37,6 +41,25 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
         super(biomeSource);
     }
 
+    /**
+     * Converts any overworld generator into the ocean world, forcing the deep ocean biome when it can be found.
+     * Used by the LevelStem mixin so the ocean applies to every world, however it was created.
+     */
+    public static OceanWorldChunkGenerator forceFrom(ChunkGenerator original) {
+        BiomeSource source = original.getBiomeSource();
+        try {
+            for (Holder<Biome> h : source.possibleBiomes()) {
+                if (h.is(Biomes.DEEP_OCEAN)) {
+                    source = new FixedBiomeSource(h);
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {
+            // biome holders not bound yet: keep the original biome source
+        }
+        return new OceanWorldChunkGenerator(source);
+    }
+
     @Override protected Codec<? extends ChunkGenerator> codec() { return CODEC; }
     @Override public void applyCarvers(WorldGenRegion r, long s, RandomState rs, BiomeManager bm, StructureManager sm, ChunkAccess c, GenerationStep.Carving st) {}
     @Override public void buildSurface(WorldGenRegion r, StructureManager sm, RandomState rs, ChunkAccess c) {}
@@ -58,6 +81,8 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
         int baseX = chunk.getPos().getMinBlockX();
         int baseZ = chunk.getPos().getMinBlockZ();
         BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
+        Heightmap floorWg = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
+        Heightmap surfaceWg = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
 
         BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
         BlockState deepslate = Blocks.DEEPSLATE.defaultBlockState();
@@ -107,6 +132,9 @@ public class OceanWorldChunkGenerator extends ChunkGenerator {
                         chunk.setBlockState(mpos, water, false);
                     }
                 }
+
+                floorWg.update(dx, Math.max(surfY, getMinY()), dz, stone);
+                surfaceWg.update(dx, maxY, dz, islandColumn ? stone : water);
 
                 if (!islandColumn && surfY < getSeaLevel() - 14) {
                     int h = Math.floorMod(wx * 31337 ^ wz * 97151, 97);

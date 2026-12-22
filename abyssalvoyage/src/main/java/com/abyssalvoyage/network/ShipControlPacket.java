@@ -21,7 +21,7 @@ public record ShipControlPacket(float throttle, float steer) {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player != null && player.getVehicle() instanceof CustomShipEntity ship) {
-                ship.setHelmInput(pkt.throttle, pkt.steer);
+                ship.setHelmInput(pkt.throttle, -pkt.steer);
             }
         });
         ctx.get().setPacketHandled(true);

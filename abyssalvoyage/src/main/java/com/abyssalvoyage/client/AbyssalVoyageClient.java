@@ -43,6 +43,7 @@ public final class AbyssalVoyageClient {
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.CUSTOM_SHIP.get(), CustomShipRenderer::new);
         event.registerEntityRenderer(ModEntities.KRAKEN_TENTACLE.get(), ctx -> new GeoEntitySimpleRenderer<>(ctx, "kraken_tentacle"));
+        event.registerEntityRenderer(ModEntities.KRAKEN.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.MEGALODON.get(), ctx -> new GeoEntitySimpleRenderer<>(ctx, "megalodon"));
         event.registerEntityRenderer(ModEntities.GIANT_PIRANHA.get(), ctx -> new GeoEntitySimpleRenderer<>(ctx, "giant_piranha"));
         event.registerEntityRenderer(ModEntities.ABYSSAL_MANTA.get(), ctx -> new GeoEntitySimpleRenderer<>(ctx, "abyssal_manta"));
@@ -97,8 +98,15 @@ public final class AbyssalVoyageClient {
 
         @SubscribeEvent
         public static void onRenderLevel(RenderLevelStageEvent event) {
+            com.abyssalvoyage.client.render.CustomShipRenderer.renderStage(event);
             OceanSurfaceRenderer.render(event);
             ShipSelectionRenderer.render(event);
+        }
+
+        @SubscribeEvent
+        public static void onLoggingOut(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+            com.abyssalvoyage.client.render.CustomShipRenderer.clear();
+            OceanSurfaceRenderer.release();
         }
 
         @SubscribeEvent

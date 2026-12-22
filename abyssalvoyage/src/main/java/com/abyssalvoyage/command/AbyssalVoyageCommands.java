@@ -76,12 +76,12 @@ public final class AbyssalVoyageCommands {
                             double sy = 61.0;
                             switch (mob) {
                                 case "kraken" -> {
-                                    KrakenTentacleEntity e = ModEntities.KRAKEN_TENTACLE.get().create(level);
-                                    if (e != null) { e.moveTo(sx, sy, sz, p.getYRot(), 0); level.addFreshEntity(e); }
+                                    com.abyssalvoyage.entity.KrakenEntity e = ModEntities.KRAKEN.get().create(level);
+                                    if (e != null) { e.moveTo(sx, sy - 24, sz, p.getYRot(), 0); e.setPersistenceRequired(); level.addFreshEntity(e); }
                                 }
                                 case "megalodon" -> {
                                     MegalodonEntity e = ModEntities.MEGALODON.get().create(level);
-                                    if (e != null) { e.moveTo(sx, sy - 2, sz, p.getYRot(), 0); level.addFreshEntity(e); }
+                                    if (e != null) { e.moveTo(sx, sy - 10, sz, p.getYRot(), 0); e.setPersistenceRequired(); level.addFreshEntity(e); }
                                 }
                                 case "piranha" -> {
                                     GiantPiranhaEntity e = ModEntities.GIANT_PIRANHA.get().create(level);

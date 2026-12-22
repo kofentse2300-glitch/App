@@ -1,17 +1,24 @@
 package com.abyssalvoyage.entity;
 
 import com.abyssalvoyage.client.ClientWeatherState;
+import com.abyssalvoyage.core.OceanSea;
 import com.abyssalvoyage.core.OceanWeatherEngine;
 import com.abyssalvoyage.core.ShipBlueprint;
-import com.abyssalvoyage.core.ShipPhysicsEngine;
 import com.abyssalvoyage.item.ShipItem;
-import com.abyssalvoyage.item.ShipwrightWrenchItem;
-import com.abyssalvoyage.registry.ModItems;
+import com.abyssalvoyage.network.ModNetwork;
+import com.abyssalvoyage.network.ShipCellPacket;
+import com.abyssalvoyage.network.ShipStatePacket;
 import com.abyssalvoyage.registry.ModSounds;
+import com.abyssalvoyage.ship.phys.Mat3;
+import com.abyssalvoyage.ship.phys.ShipBody;
+import com.abyssalvoyage.ship.phys.ShipGrid;
 import com.abyssalvoyage.worldgen.OceanWorldEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -20,321 +27,623 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.network.PacketDistributor;
+
+import java.util.List;
 
 /**
- * Dynamic multi-block custom ship entity powered by ShipPhysicsEngine.
- * Right-clicking the helm area with the Shipwright Wrench packs the whole vessel
- * cleanly back into the player's inventory as a ShipItem!
+ * A ship made of arbitrary blocks simulated as a rigid body: per-cell buoyancy, flooding, waves,
+ * thrust and rudder. The deck is walkable (collision shapes are injected into entity movement)
+ * and entities standing on it are carried with the hull.
  */
 public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnData {
-    private static final EntityDataAccessor<Float> DATA_PITCH = SynchedEntityData.defineId(CustomShipEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> DATA_ROLL = SynchedEntityData.defineId(CustomShipEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> DATA_HULL_HP = SynchedEntityData.defineId(CustomShipEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> DATA_MAX_HP = SynchedEntityData.defineId(CustomShipEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Boolean> DATA_CAPSIZED = SynchedEntityData.defineId(CustomShipEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_HULL = SynchedEntityData.defineId(CustomShipEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<String> DATA_NAME = SynchedEntityData.defineId(CustomShipEntity.class, EntityDataSerializers.STRING);
 
-    private ShipBlueprint blueprint = ShipBlueprint.createStarterRaft();
-    private final ShipPhysicsEngine.ShipMotionState motion = new ShipPhysicsEngine.ShipMotionState();
-    private float helmThrottle = 0.0f;
-    private float helmSteer = 0.0f;
-    private int damageFlashTicks = 0;
+    private ShipBlueprint blueprint;
+    private ShipBody body;
+    private final OceanSea sea = new OceanSea(null, 0);
+    private final double[] qPrev = {0, 0, 0, 1};
+    private final double[] qCur = {0, 0, 0, 1};
+    private final double[] prevRot = new double[9];
+    private double prevPx, prevPy, prevPz;
+
+    private float throttle, steer;
+    private float netThrottle, netSteer;
+    private int netFresh;
+    public float wheelAngle, wheelAnglePrev;
+    private float steerSync;
+    private int substepDivider;
+    private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
 
     public CustomShipEntity(EntityType<? extends CustomShipEntity> type, Level level) {
         super(type, level);
-        this.blocksBuilding = true;
-        applyBlueprint(ShipBlueprint.createStarterRaft());
+        this.noCulling = true;
+        this.blocksBuilding = false;
     }
+
+    // ------------------------------------------------------------------ setup
 
     @Override
     protected void defineSynchedData() {
-        this.entityData.define(DATA_PITCH, 0.0f);
-        this.entityData.define(DATA_ROLL, 0.0f);
-        this.entityData.define(DATA_HULL_HP, 100.0f);
-        this.entityData.define(DATA_MAX_HP, 100.0f);
-        this.entityData.define(DATA_CAPSIZED, false);
-        this.entityData.define(DATA_NAME, "Oak Skiff");
+        this.entityData.define(DATA_HULL, 1.0f);
+        this.entityData.define(DATA_NAME, "Ship");
     }
 
-    public void applyBlueprint(ShipBlueprint bp) {
-        this.blueprint = bp == null ? ShipBlueprint.createStarterRaft() : bp;
-        float maxHp = (float) this.blueprint.getStats().maxHullHp;
-        this.entityData.set(DATA_MAX_HP, maxHp);
-        this.entityData.set(DATA_HULL_HP, maxHp);
-        this.entityData.set(DATA_NAME, this.blueprint.getName());
+    private void bind(ShipBlueprint bp) {
+        this.blueprint = bp;
+        this.body = new ShipBody(bp.grid());
+        this.entityData.set(DATA_NAME, bp.getName());
+        this.entityData.set(DATA_HULL, 1.0f);
     }
 
-    public ShipBlueprint getBlueprint() {
-        return blueprint;
+    /** Places the ship floating at its static waterline with its bow pointing where the player looks. */
+    public void initFromBlueprint(ShipBlueprint bp, double x, double surfaceY, double z, float playerYawDeg) {
+        bind(bp);
+        double yr = Math.toRadians(playerYawDeg);
+        double dx = -Math.sin(yr), dz = Math.cos(yr);
+        int ax = bp.forwardAxis();
+        double fx = ax == 0 ? 1 : ax == 1 ? -1 : 0;
+        double fz = ax == 2 ? 1 : ax == 3 ? -1 : 0;
+        double theta = Math.atan2(fz, fx) - Math.atan2(dz, dx);
+        body.placeAtEquilibrium(x, surfaceY, z, theta);
+        syncEntityFromBody();
+        snapshotPrevious();
+        qPrev[0] = qCur[0] = body.qx; qPrev[1] = qCur[1] = body.qy; qPrev[2] = qCur[2] = body.qz; qPrev[3] = qCur[3] = body.qw;
     }
 
-    public float getPitchDeg() {
-        return this.entityData.get(DATA_PITCH);
-    }
+    public ShipBlueprint getBlueprint() { return blueprint == null ? (blueprint = ShipBlueprint.createStarterRaft()) : blueprint; }
+    public ShipBody getBody() { return body; }
+    public String getShipName() { return this.entityData.get(DATA_NAME); }
+    public float getHullFraction() { return this.entityData.get(DATA_HULL); }
+    public float getHullHp() { return getHullFraction() * 100f; }
+    public float getMaxHullHp() { return 100f; }
+    public boolean isCapsized() { return body != null && body.tiltDeg() > 100.0; }
 
-    public float getRollDeg() {
-        return this.entityData.get(DATA_ROLL);
-    }
-
-    public float getHullHp() {
-        return this.entityData.get(DATA_HULL_HP);
-    }
-
-    public float getMaxHullHp() {
-        return this.entityData.get(DATA_MAX_HP);
-    }
-
-    public boolean isCapsized() {
-        return this.entityData.get(DATA_CAPSIZED);
-    }
-
-    public String getShipName() {
-        return this.entityData.get(DATA_NAME);
-    }
-
-    public void setHelmInput(float throttle, float steer) {
-        this.helmThrottle = Math.max(-1f, Math.min(1f, throttle));
-        this.helmSteer = Math.max(-1f, Math.min(1f, steer));
-    }
-
-    public void applyKrakenSlam(float sideSign, float strength) {
-        ShipPhysicsEngine.applyKrakenRollImpulse(motion, blueprint.getStats(), sideSign, strength);
-        damageHull(9.0f);
-        if (!level().isClientSide) {
-            level().playSound(null, blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 0.9f, 0.72f);
+    public double[] renderQuat(float partial) {
+        double[] q = new double[4];
+        double dot = qPrev[0] * qCur[0] + qPrev[1] * qCur[1] + qPrev[2] * qCur[2] + qPrev[3] * qCur[3];
+        double sign = dot < 0 ? -1 : 1;
+        double n = 0;
+        for (int i = 0; i < 4; i++) {
+            q[i] = qPrev[i] * (1 - partial) + qCur[i] * sign * partial;
+            n += q[i] * q[i];
         }
+        n = Math.sqrt(n);
+        if (n < 1e-9) return new double[]{0, 0, 0, 1};
+        for (int i = 0; i < 4; i++) q[i] /= n;
+        return q;
     }
 
-    public void damageHull(float amount) {
-        if (level().isClientSide || amount <= 0f) return;
-        float hp = Math.max(0f, getHullHp() - amount);
-        this.entityData.set(DATA_HULL_HP, hp);
-        this.damageFlashTicks = 12;
-        if (level() instanceof ServerLevel sl) {
-            sl.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.8, getZ(), 10, 1.2, 0.4, 1.2, 0.15);
-            sl.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1.0, getZ(), 6, 0.8, 0.3, 0.8, 0.08);
-        }
-        if (hp <= 0f) {
-            // Hull breached: pack damaged hull back as emergency wreck item or capsize!
-            motion.capsized = true;
-            this.entityData.set(DATA_CAPSIZED, true);
-            this.entityData.set(DATA_HULL_HP, getMaxHullHp() * 0.25f);
-            for (Entity p : getPassengers()) {
-                if (p instanceof Player pl) {
-                    pl.displayClientMessage(Component.literal("§c§lHull breached! §r§eYour ship capsized — repair with planks or wrench the steering wheel!"), true);
-                }
-            }
-        }
+    // ------------------------------------------------------------------ input
+
+    public void setHelmInput(float t, float s) {
+        netThrottle = Mth.clamp(t, -1f, 1f);
+        netSteer = Mth.clamp(s, -1f, 1f);
+        netFresh = 8;
     }
+
+    // ------------------------------------------------------------------ tick
 
     @Override
     public void tick() {
         super.tick();
-        if (damageFlashTicks > 0) damageFlashTicks--;
+        if (blueprint == null || body == null) {
+            if (blueprint == null && !level().isClientSide) bind(ShipBlueprint.createStarterRaft());
+            return;
+        }
+        if (level().isClientSide) clientTick(); else serverTick();
+    }
 
-        OceanWeatherEngine.WeatherState weather = level().isClientSide
-                ? ClientWeatherState.get()
-                : OceanWorldEvents.getCurrentWeather();
+    private OceanWeatherEngine.WeatherState weather() {
+        return level().isClientSide ? ClientWeatherState.get() : OceanWorldEvents.getCurrentWeather();
+    }
 
-        if (!level().isClientSide) {
-            if (getControllingPassenger() == null) {
-                helmThrottle *= 0.82f;
-                helmSteer *= 0.82f;
-            }
-            motion.x = getX();
-            motion.y = getY();
-            motion.z = getZ();
-            motion.yawDeg = getYRot();
-            motion.pitchDeg = getPitchDeg();
-            motion.rollDeg = getRollDeg();
-            motion.capsized = isCapsized();
+    private final ShipBody.Terrain terrain = (x, z, yFrom) -> {
+        int bx = Mth.floor(x), bz = Mth.floor(z);
+        int by = Mth.floor(yFrom);
+        for (int i = 0; i < 5; i++) {
+            probe.set(bx, by - i, bz);
+            if (!level().isLoaded(probe)) return -1e9;
+            BlockState st = level().getBlockState(probe);
+            if (st.isAir() || !st.getFluidState().isEmpty()) continue;
+            VoxelShape shape = st.getCollisionShape(level(), probe);
+            if (shape.isEmpty()) continue;
+            return probe.getY() + shape.max(Direction.Axis.Y);
+        }
+        return -1e9;
+    };
 
-            ShipPhysicsEngine.step(
-                    motion,
-                    blueprint.getStats(),
-                    new ShipPhysicsEngine.ControlInput(helmThrottle, helmSteer),
-                    weather,
-                    level().getGameTime(),
-                    1.0
-            );
+    private void serverTick() {
+        LivingEntity rider = getControllingPassenger();
+        float wantT = 0, wantS = 0;
+        if (rider != null) {
+            wantT = netFresh > 0 ? netThrottle : rider.zza;
+            wantS = netFresh > 0 ? netSteer : rider.xxa;
+        }
+        if (netFresh > 0) netFresh--;
+        throttle += (wantT - throttle) * 0.3f;
+        steer += (wantS - steer) * 0.35f;
+        body.throttle = throttle;
+        body.steer = steer;
 
-            setPos(motion.x, motion.y, motion.z);
-            setDeltaMovement(motion.vx, motion.vy, motion.vz);
-            setYRot(motion.yawDeg);
-            this.entityData.set(DATA_PITCH, motion.pitchDeg);
-            this.entityData.set(DATA_ROLL, motion.rollDeg);
-            this.entityData.set(DATA_CAPSIZED, motion.capsized);
+        OceanWeatherEngine.WeatherState ws = weather();
+        double t = level().getGameTime();
+        double windAccel = 0.10 * ws.windStrength;
+        body.windX = ws.windDirX() * windAccel;
+        body.windZ = ws.windDirZ() * windAccel;
 
-            // Wake & sea spray particles when moving fast or during squalls
-            double horizSpeed = Math.hypot(motion.vx, motion.vz);
-            if (motion.inWater && horizSpeed > 0.14 && level() instanceof ServerLevel sl && tickCount % 2 == 0) {
-                sl.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.15, getZ(), 3, 0.8, 0.1, 0.8, 0.05);
+        snapshotPrevious();
+        int interval = 2 + body.g.size() / 6000;
+        if ((tickCount + getId()) % interval == 0) {
+            sea.update(ws, t);
+            body.updateFlooding(sea);
+        }
+        for (int i = 0; i < 2; i++) {
+            sea.update(ws, t + i * 0.5);
+            body.step(0.025, sea, terrain);
+        }
+        qPrev[0] = qCur[0]; qPrev[1] = qCur[1]; qPrev[2] = qCur[2]; qPrev[3] = qCur[3];
+        qCur[0] = body.qx; qCur[1] = body.qy; qCur[2] = body.qz; qCur[3] = body.qw;
+        syncEntityFromBody();
+        carryEntities(true);
+        wheelAnglePrev = wheelAngle;
+        wheelAngle += (steer * 55.0f - wheelAngle) * 0.2f;
 
-                // V-shaped bow wave: two sprays swept back from the bow, scaled to the hull's real size.
-                var hs = blueprint.getStats();
-                double yawRad = Math.toRadians(motion.yawDeg);
-                double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);
-                double rx = Math.cos(yawRad), rz = Math.sin(yawRad);
-                double bow = hs.maxZ + 0.6;
-                double halfBeam = Math.max(0.5, hs.beam * 0.5);
-                for (int side = -1; side <= 1; side += 2) {
-                    double px = getX() + fx * bow + rx * side * halfBeam * 0.9;
-                    double pz = getZ() + fz * bow + rz * side * halfBeam * 0.9;
-                    sl.sendParticles(ParticleTypes.SPLASH, px, getY() + 0.25, pz, 2 + (int) (horizSpeed * 6), 0.15, 0.05, 0.15, 0.12);
-                    sl.sendParticles(ParticleTypes.BUBBLE_POP, px - fx * 0.8, getY() + 0.1, pz - fz * 0.8, 1, 0.2, 0.0, 0.2, 0.0);
-                }
-            }
+        if (!isRemoved()) {
+            ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new ShipStatePacket(
+                    getId(), body.px, body.py, body.pz,
+                    (float) body.qx, (float) body.qy, (float) body.qz, (float) body.qw,
+                    steer, throttle));
+        }
+        if (tickCount % 10 == 0 && blueprint != null) {
+            this.entityData.set(DATA_HULL, Mth.clamp(blueprint.hullHp() / Math.max(1f, blueprint.maxHp()), 0f, 1f));
+        }
+        if (tickCount % 2 == 0 && level() instanceof ServerLevel sl && body.speed() > 1.5) {
+            spray(sl);
+        }
+        if (body.py < -20) discard();
+    }
 
-            // Slamming into a trough or pitching hard throws spray over the whole deck.
-            if (motion.splash > 0.18 && level() instanceof ServerLevel sl2) {
-                var hs2 = blueprint.getStats();
-                int n = 4 + (int) (motion.splash * 18.0);
-                sl2.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.6, getZ(), n,
-                        Math.max(0.6, hs2.beam * 0.45), 0.3, Math.max(0.6, hs2.length * 0.35), 0.18);
-                if (motion.splash > 0.5) {
-                    sl2.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 0.9, getZ(), 3,
-                            Math.max(0.6, hs2.beam * 0.35), 0.2, Math.max(0.6, hs2.length * 0.3), 0.04);
-                }
+    private void spray(ServerLevel sl) {
+        int[] hull = body.g.bottomCells;
+        if (hull.length == 0) return;
+        double[] w = new double[3];
+        for (int k = 0; k < 2; k++) {
+            int i = hull[random.nextInt(hull.length)];
+            BlockPos p = blueprint.cellPos(i);
+            body.localToWorld(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, w);
+            double surf = OceanWeatherEngine.sampleWaveHeight(w[0], w[2], level().getGameTime(), weather());
+            if (Math.abs(w[1] - surf) < 1.2) {
+                sl.sendParticles(ParticleTypes.SPLASH, w[0], surf + 0.1, w[2], 2, 0.2, 0.05, 0.2, 0.05);
             }
         }
     }
 
+    private void clientTick() {
+        if (!(level().isClientSide)) return;
+        wheelAnglePrev = wheelAngle;
+        wheelAngle += (steerSync * 55.0f - wheelAngle) * 0.2f;
+    }
+
+    private void snapshotPrevious() {
+        prevPx = body.px; prevPy = body.py; prevPz = body.pz;
+        System.arraycopy(body.rotation(), 0, prevRot, 0, 9);
+    }
+
+    private void syncEntityFromBody() {
+        this.xo = getX(); this.yo = getY(); this.zo = getZ();
+        this.xOld = getX(); this.yOld = getY(); this.zOld = getZ();
+        setPos(body.px, body.py, body.pz);
+        setDeltaMovement(body.vx / 20.0, body.vy / 20.0, body.vz / 20.0);
+    }
+
+    /** Client: applies an authoritative state from the server. */
+    public void clientApplyState(double px, double py, double pz, float qx, float qy, float qz, float qw, float steerNow, float thr) {
+        if (body == null) return;
+        snapshotPrevious();
+        body.px = px; body.py = py; body.pz = pz;
+        body.qx = qx; body.qy = qy; body.qz = qz; body.qw = qw;
+        body.updateRotation();
+        qPrev[0] = qCur[0]; qPrev[1] = qCur[1]; qPrev[2] = qCur[2]; qPrev[3] = qCur[3];
+        qCur[0] = body.qx; qCur[1] = body.qy; qCur[2] = body.qz; qCur[3] = body.qw;
+        syncEntityFromBody();
+        steerSync = steerNow;
+        carryEntities(false);
+    }
+
+    /** Client: a block was destroyed on the server. */
+    public void clientRemoveCell(int cell) {
+        if (blueprint == null || body == null || cell < 0 || cell >= blueprint.cells().length) return;
+        ShipGrid g = body.g;
+        double ox = g.cx, oy = g.cy, oz = g.cz;
+        blueprint.removeCell(cell);
+        body.gridChanged(ox, oy, oz);
+        clientMeshDirty = true;
+    }
+
+    public boolean clientMeshDirty = true;
+
+    // ------------------------------------------------------------------ carrying passengers on deck
+
+    private void carryEntities(boolean serverSide) {
+        double[] r0 = prevRot;
+        double[] r1 = body.rotation();
+        double dYaw = Math.toDegrees(Math.atan2(-r1[2], r1[8]) - Math.atan2(-r0[2], r0[8]));
+        while (dYaw > 180) dYaw -= 360;
+        while (dYaw < -180) dYaw += 360;
+        AABB area = getBoundingBox().inflate(1.5);
+        List<Entity> list;
+        if (serverSide) {
+            list = level().getEntities(this, area, e -> !(e instanceof Player) && !(e instanceof CustomShipEntity));
+        } else {
+            Player p = com.abyssalvoyage.client.ClientShipSupport.localPlayer();
+            if (p == null || !p.getBoundingBox().intersects(area)) return;
+            list = List.of(p);
+        }
+        for (Entity e : list) {
+            if (e.isPassenger() || e.noPhysics || e.isSpectator()) continue;
+            if (!isSupporting(e)) continue;
+            double dx = e.getX() - prevPx, dy = e.getY() - prevPy, dz = e.getZ() - prevPz;
+            double lx = r0[0] * dx + r0[3] * dy + r0[6] * dz;
+            double ly = r0[1] * dx + r0[4] * dy + r0[7] * dz;
+            double lz = r0[2] * dx + r0[5] * dy + r0[8] * dz;
+            double nx = body.px + r1[0] * lx + r1[1] * ly + r1[2] * lz;
+            double ny = body.py + r1[3] * lx + r1[4] * ly + r1[5] * lz;
+            double nz = body.pz + r1[6] * lx + r1[7] * ly + r1[8] * lz;
+            double mx = nx - e.getX(), my = ny - e.getY(), mz = nz - e.getZ();
+            if (mx * mx + my * my + mz * mz > 16) continue;
+            e.setPos(nx, ny, nz);
+            e.xo += mx; e.yo += my; e.zo += mz;
+            e.xOld += mx; e.yOld += my; e.zOld += mz;
+            if (e instanceof LivingEntity || e instanceof Player) {
+                e.setYRot(e.getYRot() + (float) dYaw);
+                e.yRotO += (float) dYaw;
+                if (e instanceof LivingEntity le) { le.yBodyRot += (float) dYaw; le.yBodyRotO += (float) dYaw; le.yHeadRot += (float) dYaw; le.yHeadRotO += (float) dYaw; }
+            }
+            if (my > 0) e.fallDistance = 0;
+            e.setOnGround(true);
+        }
+    }
+
+    private boolean isSupporting(Entity e) {
+        AABB bb = e.getBoundingBox();
+        AABB probeBox = new AABB(bb.minX, bb.minY - 0.5, bb.minZ, bb.maxX, bb.minY + 0.1, bb.maxZ);
+        java.util.ArrayList<VoxelShape> shapes = new java.util.ArrayList<>();
+        collectShapes(probeBox, shapes);
+        for (VoxelShape s : shapes) {
+            double top = s.max(Direction.Axis.Y);
+            if (top <= bb.minY + 0.6 && top >= bb.minY - 0.5) return e.getDeltaMovement().y <= 0.12 || e.onGround();
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ collision + picking
+
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
-        ItemStack held = player.getItemInHand(hand);
-        if (held.getItem() instanceof ShipwrightWrenchItem) {
-            if (!level().isClientSide) {
-                // Right-clicking the steering wheel/helm with the Shipwright Wrench packs the ship back into inventory!
-                ItemStack packed = ShipItem.createFromBlueprint(blueprint);
-                if (!player.getInventory().add(packed)) {
-                    player.drop(packed, false);
+    protected AABB makeBoundingBox() {
+        if (body == null) return super.makeBoundingBox();
+        ShipGrid g = body.g;
+        double[] r = body.rotation();
+        double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        for (int cx = 0; cx <= 1; cx++) for (int cy = 0; cy <= 1; cy++) for (int cz = 0; cz <= 1; cz++) {
+            double dx = cx * g.sx - g.cx, dy = cy * g.sy - g.cy, dz = cz * g.sz - g.cz;
+            double wx = getX() + r[0] * dx + r[1] * dy + r[2] * dz;
+            double wy = getY() + r[3] * dx + r[4] * dy + r[5] * dz;
+            double wz = getZ() + r[6] * dx + r[7] * dy + r[8] * dz;
+            minX = Math.min(minX, wx); maxX = Math.max(maxX, wx);
+            minY = Math.min(minY, wy); maxY = Math.max(maxY, wy);
+            minZ = Math.min(minZ, wz); maxZ = Math.max(maxZ, wz);
+        }
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    /** Adds one world-space box per solid hull cell that overlaps the query box. */
+    public void collectShapes(AABB query, List<VoxelShape> out) {
+        if (body == null || blueprint == null) return;
+        if (!getBoundingBox().inflate(0.5).intersects(query)) return;
+        ShipGrid g = body.g;
+        double[] r = body.rotation();
+        double lminX = Double.MAX_VALUE, lminY = Double.MAX_VALUE, lminZ = Double.MAX_VALUE;
+        double lmaxX = -Double.MAX_VALUE, lmaxY = -Double.MAX_VALUE, lmaxZ = -Double.MAX_VALUE;
+        double[] l = new double[3];
+        for (int i = 0; i < 8; i++) {
+            body.worldToLocal((i & 1) == 0 ? query.minX : query.maxX, (i & 2) == 0 ? query.minY : query.maxY,
+                    (i & 4) == 0 ? query.minZ : query.maxZ, l);
+            lminX = Math.min(lminX, l[0]); lmaxX = Math.max(lmaxX, l[0]);
+            lminY = Math.min(lminY, l[1]); lmaxY = Math.max(lmaxY, l[1]);
+            lminZ = Math.min(lminZ, l[2]); lmaxZ = Math.max(lmaxZ, l[2]);
+        }
+        int x0 = Math.max(0, Mth.floor(lminX - 0.5)), x1 = Math.min(g.sx - 1, Mth.floor(lmaxX + 0.5));
+        int y0 = Math.max(0, Mth.floor(lminY - 0.5)), y1 = Math.min(g.sy - 1, Mth.floor(lmaxY + 0.5));
+        int z0 = Math.max(0, Mth.floor(lminZ - 0.5)), z1 = Math.min(g.sz - 1, Mth.floor(lmaxZ + 0.5));
+        int added = 0;
+        for (int y = y0; y <= y1 && added < 600; y++)
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++) {
+                    int i = g.idx(x, y, z);
+                    if (!g.occ[i] || g.disp[i] < 0.2f) continue;
+                    double dx = x + 0.5 - g.cx, dy = y + 0.5 - g.cy, dz = z + 0.5 - g.cz;
+                    double wx = body.px + r[0] * dx + r[1] * dy + r[2] * dz;
+                    double wy = body.py + r[3] * dx + r[4] * dy + r[5] * dz;
+                    double wz = body.pz + r[6] * dx + r[7] * dy + r[8] * dz;
+                    if (wx + 0.5 < query.minX || wx - 0.5 > query.maxX || wy + 0.5 < query.minY
+                            || wy - 0.5 > query.maxY || wz + 0.5 < query.minZ || wz - 0.5 > query.maxZ) continue;
+                    out.add(Shapes.create(wx - 0.5, wy - 0.5, wz - 0.5, wx + 0.5, wy + 0.5, wz + 0.5));
+                    added++;
                 }
-                level().playSound(null, blockPosition(), ModSounds.WRENCH_PACK.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
-                player.displayClientMessage(Component.literal("§bPacked §f" + blueprint.getName() + " §bback into your inventory."), true);
-                this.discard();
-            }
-            return InteractionResult.sidedSuccess(level().isClientSide);
-        }
+    }
 
-        // Righting a capsized ship or repairing hull with oak planks
-        if (held.is(Items.OAK_PLANKS) || held.is(Items.SPRUCE_PLANKS) || held.is(Items.BIRCH_PLANKS)) {
-            if (!level().isClientSide && getHullHp() < getMaxHullHp()) {
-                this.entityData.set(DATA_HULL_HP, Math.min(getMaxHullHp(), getHullHp() + 30f));
-                this.entityData.set(DATA_CAPSIZED, false);
-                motion.capsized = false;
-                motion.rollDeg = 0f;
-                motion.rollVel = 0f;
-                if (!player.getAbilities().instabuild) held.shrink(1);
-                level().playSound(null, blockPosition(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.9f, 1.1f);
-                player.displayClientMessage(Component.literal("§aRepaired hull (" + (int) getHullHp() + "/" + (int) getMaxHullHp() + ")"), true);
+    /**
+     * Ray test against the hull. Returns the hit cell index (or -1) and stores the hit distance
+     * (blocks from {@code from}) in dist[0].
+     */
+    public int rayCell(Vec3 from, Vec3 to, double[] dist) {
+        if (body == null) return -1;
+        ShipGrid g = body.g;
+        double[] a = new double[3], b = new double[3];
+        body.worldToLocal(from.x, from.y, from.z, a);
+        body.worldToLocal(to.x, to.y, to.z, b);
+        double len = from.distanceTo(to);
+        int steps = (int) Math.ceil(len / 0.1);
+        for (int s = 0; s <= steps; s++) {
+            double f = steps == 0 ? 0 : (double) s / steps;
+            int x = Mth.floor(a[0] + (b[0] - a[0]) * f);
+            int y = Mth.floor(a[1] + (b[1] - a[1]) * f);
+            int z = Mth.floor(a[2] + (b[2] - a[2]) * f);
+            if (x < 0 || y < 0 || z < 0 || x >= g.sx || y >= g.sy || z >= g.sz) continue;
+            int i = g.idx(x, y, z);
+            if (g.occ[i]) {
+                dist[0] = len * f;
+                return i;
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        return -1;
+    }
 
-        if (player.isShiftKeyDown() && isCapsized()) {
-            if (!level().isClientSide) {
-                this.entityData.set(DATA_CAPSIZED, false);
-                motion.capsized = false;
-                motion.rollDeg = 0f;
-                motion.rollVel = 0f;
-                player.displayClientMessage(Component.literal("§bYou righted the vessel!"), true);
+    @Override public boolean isPickable() { return false; }
+    @Override public boolean isPushable() { return false; }
+    @Override public boolean canBeCollidedWith() { return false; }
+    @Override public boolean hurt(DamageSource source, float amount) { return false; }
+    @Override public boolean isAttackable() { return false; }
+    @Override public boolean fireImmune() { return true; }
+    @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(2.0); }
+
+    // ------------------------------------------------------------------ interaction (server)
+
+    /** Called from the interact packet. */
+    public void handleInteract(ServerPlayer player, int cell) {
+        if (blueprint == null || cell < 0 || cell >= blueprint.cells().length) return;
+        if (player.distanceToSqr(getX(), getY(), getZ()) > 80 * 80) return;
+        boolean wheel = cell == blueprint.helmIndex();
+        boolean wrench = player.getMainHandItem().getItem() instanceof com.abyssalvoyage.item.ShipwrightWrenchItem
+                || player.getOffhandItem().getItem() instanceof com.abyssalvoyage.item.ShipwrightWrenchItem;
+        if (!wheel) {
+            player.displayClientMessage(Component.literal("§7Right-click the steering wheel to take the helm (wrench in hand packs the ship)."), true);
+            return;
+        }
+        if (wrench) {
+            packInto(player);
+        } else if (!player.isPassenger() && getPassengers().isEmpty()) {
+            player.startRiding(this);
+            player.displayClientMessage(Component.literal("§bAt the helm: W/S throttle, A/D rudder, Shift to leave."), true);
+        } else if (getPassengers().contains(player)) {
+            player.displayClientMessage(Component.literal("§7Hold the wrench and right-click the wheel to pack the ship."), true);
+        }
+    }
+
+    public void packInto(Player player) {
+        if (level().isClientSide || isRemoved() || blueprint == null) return;
+        for (Entity p : getPassengers()) p.stopRiding();
+        ItemStack packed = ShipItem.createFromBlueprint(blueprint);
+        if (!player.getInventory().add(packed)) player.drop(packed, false);
+        level().playSound(null, blockPosition(), ModSounds.WRENCH_PACK.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        player.displayClientMessage(Component.literal("§bPacked §f" + blueprint.getName() + "§b into your inventory."), true);
+        discard();
+    }
+
+    // ------------------------------------------------------------------ damage API (creatures)
+
+    /** Index of the hull cell closest to a world point, or -1. */
+    public int nearestHullCell(Vec3 world, boolean submergedOnly) {
+        if (body == null || blueprint == null) return -1;
+        ShipGrid g = body.g;
+        double best = Double.MAX_VALUE;
+        int bi = -1;
+        double[] w = new double[3];
+        for (int i : g.hullCells) {
+            BlockPos p = blueprint.cellPos(i);
+            body.localToWorld(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, w);
+            if (submergedOnly) {
+                double surf = OceanWeatherEngine.sampleWaveHeight(w[0], w[2], level().getGameTime(), weather());
+                if (w[1] > surf - 0.1) continue;
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            double dx = w[0] - world.x, dy = w[1] - world.y, dz = w[2] - world.z;
+            double d = dx * dx + dy * dy + dz * dz;
+            if (d < best) { best = d; bi = i; }
         }
+        return bi;
+    }
 
-        if (!level().isClientSide) {
-            return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+    public Vec3 cellWorldPos(int cell) {
+        BlockPos p = blueprint.cellPos(cell);
+        double[] w = new double[3];
+        body.localToWorld(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, w);
+        return new Vec3(w[0], w[1], w[2]);
+    }
+
+    /** Damages one cell; destroys it when its hit points run out. Returns true if destroyed. */
+    public boolean damageCell(int cell, float amount) {
+        if (level().isClientSide || blueprint == null || body == null) return false;
+        if (cell < 0 || cell >= blueprint.cells().length || blueprint.stateAt(cell) == null) return false;
+        BlockState state = blueprint.stateAt(cell);
+        boolean broke = blueprint.damageCell(cell, amount);
+        if (level() instanceof ServerLevel sl) {
+            Vec3 w = cellWorldPos(cell);
+            sl.sendParticles(ParticleTypes.CRIT, w.x, w.y, w.z, 3, 0.3, 0.3, 0.3, 0.05);
         }
-        return InteractionResult.SUCCESS;
+        if (!broke) return false;
+        ShipGrid g = body.g;
+        double ox = g.cx, oy = g.cy, oz = g.cz;
+        Vec3 w = cellWorldPos(cell);
+        blueprint.removeCell(cell);
+        body.gridChanged(ox, oy, oz);
+        snapshotPrevious();
+        ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> this), new ShipCellPacket(getId(), cell));
+        if (level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SPLASH, w.x, w.y, w.z, 14, 0.4, 0.3, 0.4, 0.2);
+            if (random.nextFloat() < 0.5f && state.getBlock().asItem() != net.minecraft.world.item.Items.AIR) {
+                ItemEntity_drop(w, state);
+            }
+            level().playSound(null, BlockPos.containing(w), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 0.8f, 1.3f);
+        }
+        return true;
+    }
+
+    private void ItemEntity_drop(Vec3 w, BlockState state) {
+        net.minecraft.world.entity.item.ItemEntity ie = new net.minecraft.world.entity.item.ItemEntity(level(), w.x, w.y + 0.3, w.z,
+                new ItemStack(state.getBlock().asItem()));
+        level().addFreshEntity(ie);
+    }
+
+    /** Generic hull damage: chews a random submerged hull block. */
+    public void damageHull(float amount) {
+        if (level().isClientSide || body == null || blueprint == null) return;
+        int[] hull = body.g.hullCells;
+        if (hull.length == 0) return;
+        Vec3 c = position();
+        int cell = nearestHullCell(c.add(random.nextGaussian() * 3, -1.5, random.nextGaussian() * 3), true);
+        if (cell >= 0) damageCell(cell, amount);
+    }
+
+    /** A kraken tentacle wraps the hull and rolls it hard. side: +1 / -1. */
+    public void applyKrakenSlam(float side, float strength) {
+        if (body == null || level().isClientSide) return;
+        double[] r = body.rotation();
+        int ax = body.g.forwardAxis;
+        double lfx = ax == 0 ? 1 : ax == 1 ? -1 : 0;
+        double lfz = ax == 2 ? 1 : ax == 3 ? -1 : 0;
+        double fx = r[0] * lfx + r[2] * lfz, fy = r[3] * lfx + r[5] * lfz, fz = r[6] * lfx + r[8] * lfz;
+        double k = side * strength * 0.045 / (1.0 + body.g.sx * 0.04);
+        body.addAngularVelocity(fx * k, fy * k, fz * k);
+        body.vy += strength * 0.03;
+        damageHull(strength * 0.35f);
+        level().playSound(null, blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 0.9f, 0.72f);
+    }
+
+    /** Pushes the hull at a world point (rams, bites). */
+    public void impulseAt(Vec3 point, Vec3 impulse) {
+        if (body != null && !level().isClientSide) body.applyImpulse(point.x, point.y, point.z, impulse.x, impulse.y, impulse.z);
+    }
+
+    // ------------------------------------------------------------------ riders
+
+    @Override protected boolean canAddPassenger(Entity passenger) { return getPassengers().isEmpty(); }
+
+    @Override
+    public LivingEntity getControllingPassenger() {
+        Entity e = getFirstPassenger();
+        return e instanceof LivingEntity le ? le : null;
+    }
+
+    @Override public boolean shouldRiderSit() { return false; }
+
+    private Vec3 helmStandPoint(double extraBack, double extraUp) {
+        if (body == null || blueprint == null) return position();
+        int hi = blueprint.helmIndex();
+        BlockPos hp = hi >= 0 ? blueprint.cellPos(hi) : new BlockPos(body.g.sx / 2, body.g.sy, body.g.sz / 2);
+        int ax = body.g.forwardAxis;
+        double lfx = ax == 0 ? 1 : ax == 1 ? -1 : 0;
+        double lfz = ax == 2 ? 1 : ax == 3 ? -1 : 0;
+        double[] w = new double[3];
+        body.localToWorld(hp.getX() + 0.5 - lfx * (0.8 + extraBack), hp.getY() + extraUp, hp.getZ() + 0.5 - lfz * (0.8 + extraBack), w);
+        return new Vec3(w[0], w[1], w[2]);
     }
 
     @Override
     protected void positionRider(Entity passenger, MoveFunction moveFunc) {
         if (!hasPassenger(passenger)) return;
-        BlockPos helm = blueprint.getHelmOffset();
-        double yawRad = Math.toRadians(getYRot());
-        double fwdX = -Math.sin(yawRad);
-        double fwdZ = Math.cos(yawRad);
-        double rightX = Math.cos(yawRad);
-        double rightZ = Math.sin(yawRad);
-        double rx = helm.getX() * rightX + helm.getZ() * fwdX;
-        double rz = helm.getX() * rightZ + helm.getZ() * fwdZ;
-        double ry = helm.getY() + 0.15;
-        if (isCapsized()) ry = -0.3;
-        moveFunc.accept(passenger, getX() + rx, getY() + ry, getZ() + rz);
+        Vec3 p = helmStandPoint(0, 0.0);
+        moveFunc.accept(passenger, p.x, p.y, p.z);
     }
 
     @Override
-    public Player getControllingPassenger() {
-        Entity first = getFirstPassenger();
-        return first instanceof Player p ? p : null;
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return helmStandPoint(1.2, 1.1);
     }
 
-    @Override
-    public boolean isPickable() {
-        return !isRemoved();
-    }
+    // ------------------------------------------------------------------ persistence + spawn data
 
     @Override
-    public boolean canBeCollidedWith() {
-        return true;
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        if (blueprint == null || body == null) return;
+        tag.put("Blueprint", blueprint.save());
+        ListTag st = new ListTag();
+        double[] v = {body.px, body.py, body.pz, body.qx, body.qy, body.qz, body.qw, body.vx, body.vy, body.vz, body.wx, body.wy, body.wz};
+        for (double d : v) st.add(net.minecraft.nbt.DoubleTag.valueOf(d));
+        tag.put("Body", st);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
-        if (tag.contains("Blueprint")) {
-            applyBlueprint(ShipBlueprint.loadFromTag(tag.getCompound("Blueprint")));
+        if (!tag.contains("Blueprint")) return;
+        bind(ShipBlueprint.load(tag.getCompound("Blueprint")));
+        if (tag.contains("Body", Tag.TAG_LIST)) {
+            ListTag st = tag.getList("Body", Tag.TAG_DOUBLE);
+            if (st.size() >= 13) {
+                body.px = st.getDouble(0); body.py = st.getDouble(1); body.pz = st.getDouble(2);
+                body.qx = st.getDouble(3); body.qy = st.getDouble(4); body.qz = st.getDouble(5); body.qw = st.getDouble(6);
+                body.vx = st.getDouble(7); body.vy = st.getDouble(8); body.vz = st.getDouble(9);
+                body.wx = st.getDouble(10); body.wy = st.getDouble(11); body.wz = st.getDouble(12);
+                body.updateRotation();
+                qPrev[0] = qCur[0] = body.qx; qPrev[1] = qCur[1] = body.qy; qPrev[2] = qCur[2] = body.qz; qPrev[3] = qCur[3] = body.qw;
+                syncEntityFromBody();
+            }
         }
-        if (tag.contains("HullHp")) {
-            this.entityData.set(DATA_HULL_HP, tag.getFloat("HullHp"));
-        }
-        this.entityData.set(DATA_PITCH, tag.getFloat("Pitch"));
-        this.entityData.set(DATA_ROLL, tag.getFloat("Roll"));
-        this.entityData.set(DATA_CAPSIZED, tag.getBoolean("Capsized"));
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.put("Blueprint", blueprint.saveToTag());
-        tag.putFloat("HullHp", getHullHp());
-        tag.putFloat("Pitch", getPitchDeg());
-        tag.putFloat("Roll", getRollDeg());
-        tag.putBoolean("Capsized", isCapsized());
     }
 
     @Override
     public void writeSpawnData(FriendlyByteBuf buf) {
-        buf.writeNbt(blueprint.saveToTag());
+        ShipBlueprint bp = getBlueprint();
+        if (body == null) bind(bp);
+        buf.writeNbt(bp.save());
+        buf.writeDouble(body.px); buf.writeDouble(body.py); buf.writeDouble(body.pz);
+        buf.writeFloat((float) body.qx); buf.writeFloat((float) body.qy); buf.writeFloat((float) body.qz); buf.writeFloat((float) body.qw);
     }
 
     @Override
     public void readSpawnData(FriendlyByteBuf buf) {
         CompoundTag tag = buf.readNbt();
-        if (tag != null) {
-            applyBlueprint(ShipBlueprint.loadFromTag(tag));
-        }
+        bind(ShipBlueprint.load(tag));
+        body.px = buf.readDouble(); body.py = buf.readDouble(); body.pz = buf.readDouble();
+        body.qx = buf.readFloat(); body.qy = buf.readFloat(); body.qz = buf.readFloat(); body.qw = buf.readFloat();
+        body.updateRotation();
+        qPrev[0] = qCur[0] = body.qx; qPrev[1] = qCur[1] = body.qy; qPrev[2] = qCur[2] = body.qz; qPrev[3] = qCur[3] = body.qw;
+        syncEntityFromBody();
+        snapshotPrevious();
     }
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return NetworkHooks.getEntitySpawningPacket(this);
-    }
-
-    @Override
-    public Vec3 getDismountLocationForPassenger(net.minecraft.world.entity.LivingEntity passenger) {
-        return new Vec3(getX(), getY() + blueprint.getStats().maxY + 1.5, getZ());
     }
 }

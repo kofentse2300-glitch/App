@@ -2,6 +2,7 @@ package com.abyssalvoyage;
 
 import com.abyssalvoyage.entity.AbyssalMantaEntity;
 import com.abyssalvoyage.entity.GiantPiranhaEntity;
+import com.abyssalvoyage.entity.KrakenEntity;
 import com.abyssalvoyage.entity.KrakenTentacleEntity;
 import com.abyssalvoyage.entity.MegalodonEntity;
 import com.abyssalvoyage.network.ModNetwork;
@@ -49,6 +50,7 @@ public class AbyssalVoyageMod {
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.KRAKEN_TENTACLE.get(), KrakenTentacleEntity.createAttributes().build());
+        event.put(ModEntities.KRAKEN.get(), KrakenEntity.createAttributes().build());
         event.put(ModEntities.MEGALODON.get(), MegalodonEntity.createAttributes().build());
         event.put(ModEntities.GIANT_PIRANHA.get(), GiantPiranhaEntity.createAttributes().build());
         event.put(ModEntities.ABYSSAL_MANTA.get(), AbyssalMantaEntity.createAttributes().build());
