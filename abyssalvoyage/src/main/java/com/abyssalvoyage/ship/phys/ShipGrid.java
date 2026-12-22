@@ -133,13 +133,11 @@ public final class ShipGrid {
         int deckCells = 0;
         for (int i = 0; i < sx * sz; i++) if (occ[i] && barrier[i]) { deck += disp[i]; deckCells++; }
         // only flat rafts made of light blocks: stone still sinks, deep hulls are unchanged
-        // open decks only (water can get onto them): sealed hulls and stone behave as before
-        boolean[] wet = new boolean[size()];
-        double[] depth = new double[size()];
-        for (int i = 0; i < size(); i++) depth[i] = 1.6 - (i / (sx * sz) + 0.5);
-        flood(wet, depth, new int[size()]);
-        boolean open = sy == 1;
-        for (int i = sx * sz; i < Math.min(size(), 2 * sx * sz); i++) if (support[i] && wet[i]) open = true;
+        // only rafts (one rail layer at most) or decks fenced with leaky blocks: deep hulls are unchanged,
+        // so a hole in them still floods them
+        int rails = 0;
+        for (int i = sx * sz; i < Math.min(size(), 2 * sx * sz); i++) if (occ[i] && !barrier[i]) rails++;
+        boolean open = sy <= 2 || rails >= 4;
         if (open && deckCells * 2 >= sx * sz && totalMass <= count && deck > 0) {
             double w = estimateWaterline();
             if (Double.isNaN(w) || w > 0.4) deckLift = Math.max(1.0, totalMass / (0.4 * deck));
