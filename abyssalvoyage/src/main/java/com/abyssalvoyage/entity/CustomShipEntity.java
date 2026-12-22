@@ -258,6 +258,7 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
         qCur[0] = body.qx; qCur[1] = body.qy; qCur[2] = body.qz; qCur[3] = body.qw;
         syncEntityFromBody();
         carryEntities(false);
+        keepOnDeck(com.abyssalvoyage.client.ClientShipSupport.localPlayer());
         wheelAnglePrev = wheelAngle;
         wheelAngle += (steerSync * 55.0f - wheelAngle) * 0.2f;
     }
@@ -279,7 +280,7 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
         if (body == null) return;
         target[0] = px; target[1] = py; target[2] = pz;
         target[3] = qx; target[4] = qy; target[5] = qz; target[6] = qw;
-        lerpSteps = 3;
+        lerpSteps = 2;
         steerSync = steerNow;
     }
 
@@ -342,6 +343,25 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
         }
     }
 
+    /** A moving deck can rise into a player's feet, which vanilla collision then ignores: push them back on top. */
+    private void keepOnDeck(Player p) {
+        if (p == null || p.isPassenger() || p.isSpectator() || p.getAbilities().flying || p.getDeltaMovement().y > 0.1) return;
+        AABB bb = p.getBoundingBox();
+        AABB feet = new AABB(bb.minX + 0.12, bb.minY, bb.minZ + 0.12, bb.maxX - 0.12, bb.minY + 0.5, bb.maxZ - 0.12);
+        java.util.ArrayList<VoxelShape> shapes = new java.util.ArrayList<>();
+        collectShapes(feet, shapes);
+        double top = bb.minY;
+        for (VoxelShape sh : shapes) {
+            AABB b = sh.bounds();
+            if (b.intersects(feet) && b.maxY > top && b.maxY <= bb.minY + 1.05) top = b.maxY;
+        }
+        if (top <= bb.minY + 0.001) return;
+        p.setPos(p.getX(), top, p.getZ());
+        p.setDeltaMovement(p.getDeltaMovement().x, 0, p.getDeltaMovement().z);
+        p.setOnGround(true);
+        p.fallDistance = 0;
+    }
+
     private boolean isSupporting(Entity e) {
         AABB bb = e.getBoundingBox();
         AABB probeBox = new AABB(bb.minX, bb.minY - 0.5, bb.minZ, bb.maxX, bb.minY + 0.1, bb.maxZ);
@@ -395,6 +415,8 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
         int y0 = Math.max(0, Mth.floor(lminY - 0.5)), y1 = Math.min(g.sy - 1, Mth.floor(lmaxY + 0.5));
         int z0 = Math.max(0, Mth.floor(lminZ - 0.5)), z1 = Math.min(g.sz - 1, Mth.floor(lmaxZ + 0.5));
         int added = 0;
+        // boxes stay axis aligned, so widen them as the hull turns or gaps open between them
+        double half = 0.5 + 0.21 * Math.min(1.0, 2.0 * Math.abs(r[0] * r[6]));
         for (int y = y0; y <= y1 && added < 600; y++)
             for (int z = z0; z <= z1; z++)
                 for (int x = x0; x <= x1; x++) {
@@ -406,7 +428,7 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
                     double wz = body.pz + r[6] * dx + r[7] * dy + r[8] * dz;
                     if (wx + 0.5 < query.minX || wx - 0.5 > query.maxX || wy + 0.5 < query.minY
                             || wy - 0.5 > query.maxY || wz + 0.5 < query.minZ || wz - 0.5 > query.maxZ) continue;
-                    out.add(Shapes.create(wx - 0.5, wy - 0.5, wz - 0.5, wx + 0.5, wy + 0.5, wz + 0.5));
+                    out.add(Shapes.create(wx - half, wy - 0.5, wz - half, wx + half, wy + 0.5, wz + half));
                     added++;
                 }
     }
