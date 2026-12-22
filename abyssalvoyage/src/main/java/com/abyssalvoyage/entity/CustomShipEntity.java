@@ -493,7 +493,7 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
             body.localToWorld(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, w);
             if (submergedOnly) {
                 double surf = OceanWeatherEngine.sampleWaveHeight(w[0], w[2], level().getGameTime(), weather());
-                if (w[1] > surf - 0.1) continue;
+                if (w[1] > surf + 0.35) continue;
             }
             double dx = w[0] - world.x, dy = w[1] - world.y, dz = w[2] - world.z;
             double d = dx * dx + dy * dy + dz * dz;
