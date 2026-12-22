@@ -87,13 +87,6 @@ public final class AbyssalVoyageClient {
 
             if (AbyssalVoyageKeybinds.TETHER.isDown()) ModNetwork.sendToServer(new com.abyssalvoyage.network.TetherPullPacket());
 
-            // the diving suit pushes off the water when swimming forward
-            if (mc.player.isInWater() && mc.options.keyUp.isDown() && !mc.player.isPassenger()
-                    && mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(com.abyssalvoyage.registry.ModItems.DIVING_SUIT.get())) {
-                mc.player.setDeltaMovement(mc.player.getDeltaMovement().add(mc.player.getLookAngle().scale(0.055)));
-                mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE, mc.player.getX(), mc.player.getY() + 0.4, mc.player.getZ(), 0, 0.05, 0);
-            }
-
             // Ship helm WASD input streaming
             if (mc.player.getVehicle() instanceof CustomShipEntity) {
                 float throttle = 0f;
@@ -102,10 +95,7 @@ public final class AbyssalVoyageClient {
                 if (mc.options.keyDown.isDown()) throttle -= 1f;
                 if (mc.options.keyLeft.isDown()) steer -= 1f;
                 if (mc.options.keyRight.isDown()) steer += 1f;
-                float dive = 0f;
-                if (mc.options.keyJump.isDown()) dive += 1f;
-                if (mc.options.keySprint.isDown()) dive -= 1f;
-                ModNetwork.sendToServer(new ShipControlPacket(throttle, steer, dive));
+                ModNetwork.sendToServer(new ShipControlPacket(throttle, steer));
             }
         }
 

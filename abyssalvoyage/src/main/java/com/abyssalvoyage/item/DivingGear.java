@@ -194,7 +194,7 @@ public final class DivingGear {
         kept.putBoolean("avDiveKit", true);
         root.put("PlayerPersisted", kept);
         for (var item : new net.minecraft.world.item.Item[]{ModItems.DIVING_HELMET.get(), ModItems.DIVING_SUIT.get(),
-                ModItems.TETHER_ROPE.get(), ModItems.BUOYANCY_CRATE_ITEM.get()}) {
+                ModItems.TETHER_ROPE.get(), ModItems.UNDERWATER_SCOOTER.get()}) {
             event.getEntity().getInventory().add(new net.minecraft.world.item.ItemStack(item));
         }
     }

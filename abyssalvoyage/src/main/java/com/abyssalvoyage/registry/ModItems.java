@@ -92,5 +92,8 @@ public final class ModItems {
     public static final RegistryObject<Item> TETHER_ROPE = ITEMS.register("tether_rope",
             () -> new com.abyssalvoyage.item.TetherRopeItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> UNDERWATER_SCOOTER = ITEMS.register("underwater_scooter",
+            () -> new com.abyssalvoyage.item.UnderwaterScooterItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
     private ModItems() {}
 }
