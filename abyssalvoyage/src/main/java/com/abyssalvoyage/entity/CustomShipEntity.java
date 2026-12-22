@@ -240,6 +240,24 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
 
     private void clientTick() {
         if (!(level().isClientSide)) return;
+        // glide towards the last server state once per tick, so late or bunched packets do not jerk the ship
+        snapshotPrevious();
+        System.arraycopy(qCur, 0, qPrev, 0, 4);
+        if (lerpSteps > 0) {
+            double f = 1.0 / lerpSteps--;
+            body.px += (target[0] - body.px) * f;
+            body.py += (target[1] - body.py) * f;
+            body.pz += (target[2] - body.pz) * f;
+            double sign = body.qx * target[3] + body.qy * target[4] + body.qz * target[5] + body.qw * target[6] < 0 ? -1 : 1;
+            body.qx += (target[3] * sign - body.qx) * f;
+            body.qy += (target[4] * sign - body.qy) * f;
+            body.qz += (target[5] * sign - body.qz) * f;
+            body.qw += (target[6] * sign - body.qw) * f;
+            body.updateRotation();
+        }
+        qCur[0] = body.qx; qCur[1] = body.qy; qCur[2] = body.qz; qCur[3] = body.qw;
+        syncEntityFromBody();
+        carryEntities(false);
         wheelAnglePrev = wheelAngle;
         wheelAngle += (steerSync * 55.0f - wheelAngle) * 0.2f;
     }
@@ -259,16 +277,14 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
     /** Client: applies an authoritative state from the server. */
     public void clientApplyState(double px, double py, double pz, float qx, float qy, float qz, float qw, float steerNow, float thr) {
         if (body == null) return;
-        snapshotPrevious();
-        body.px = px; body.py = py; body.pz = pz;
-        body.qx = qx; body.qy = qy; body.qz = qz; body.qw = qw;
-        body.updateRotation();
-        qPrev[0] = qCur[0]; qPrev[1] = qCur[1]; qPrev[2] = qCur[2]; qPrev[3] = qCur[3];
-        qCur[0] = body.qx; qCur[1] = body.qy; qCur[2] = body.qz; qCur[3] = body.qw;
-        syncEntityFromBody();
+        target[0] = px; target[1] = py; target[2] = pz;
+        target[3] = qx; target[4] = qy; target[5] = qz; target[6] = qw;
+        lerpSteps = 3;
         steerSync = steerNow;
-        carryEntities(false);
     }
+
+    private final double[] target = new double[7];
+    private int lerpSteps;
 
     /** Client: a block was destroyed on the server. */
     public void clientRemoveCell(int cell) {
@@ -312,8 +328,10 @@ public class CustomShipEntity extends Entity implements IEntityAdditionalSpawnDa
             double mx = nx - e.getX(), my = ny - e.getY(), mz = nz - e.getZ();
             if (mx * mx + my * my + mz * mz > 16) continue;
             e.setPos(nx, ny, nz);
-            e.xo += mx; e.yo += my; e.zo += mz;
-            e.xOld += mx; e.yOld += my; e.zOld += mz;
+            if (serverSide) {
+                e.xo += mx; e.yo += my; e.zo += mz;
+                e.xOld += mx; e.yOld += my; e.zOld += mz;
+            }
             if (e instanceof LivingEntity || e instanceof Player) {
                 e.setYRot(e.getYRot() + (float) dYaw);
                 e.yRotO += (float) dYaw;

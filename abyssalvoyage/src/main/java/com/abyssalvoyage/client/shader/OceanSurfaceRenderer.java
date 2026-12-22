@@ -146,6 +146,22 @@ public final class OceanSurfaceRenderer {
         if (pack != null) foam *= (float) pack.foamIntensity / 1.35f;
         u4(shader, "Tint", foam, bright, alert, 0f);
 
+        com.abyssalvoyage.entity.CustomShipEntity near = null;
+        for (var e : level.entitiesForRendering()) {
+            if (e instanceof com.abyssalvoyage.entity.CustomShipEntity s && s.getBody() != null
+                    && (near == null || s.distanceToSqr(cam) < near.distanceToSqr(cam))) near = s;
+        }
+        if (near != null && !near.isCapsized()) {
+            var body = near.getBody();
+            double[] c = new double[3];
+            body.localToWorld(body.g.sx * 0.5, body.g.cy, body.g.sz * 0.5, c);
+            double yaw = body.yaw();
+            u4(shader, "Hull", (float) c[0], (float) c[2], (float) Math.cos(yaw), (float) -Math.sin(yaw));
+            u4(shader, "HullSize", body.g.sx * 0.5f - 0.15f, body.g.sz * 0.5f - 0.15f, 0f, 0f);
+        } else {
+            u4(shader, "HullSize", 0f, 0f, 0f, 0f);
+        }
+
         Matrix4f mv = new Matrix4f(event.getPoseStack().last().pose());
         mv.translate((float) (gx - cam.x), (float) (OceanWeatherEngine.SEA_LEVEL - cam.y), (float) (gz - cam.z));
 

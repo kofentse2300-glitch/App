@@ -9,6 +9,9 @@ uniform vec4 Sun;    // xyz = direction to the sun, w = daylight 0..1
 uniform vec4 Sky;    // rgb = sky colour, w = rain/storm 0..1
 uniform vec4 Tint;   // foam intensity, brightness, tsunami alert, unused
 
+uniform vec4 Hull;     // nearest ship: centre x, z, cos, sin
+uniform vec4 HullSize; // half width, half length (0 = no ship), unused
+
 in vec3 vRel;
 in vec2 vSlope;
 in float vHeight;
@@ -29,6 +32,11 @@ float vnoise(vec2 p) {
 }
 
 void main() {
+    if (HullSize.x > 0.0) {
+        vec2 d = vWorldXZ - Hull.xy;
+        vec2 local = vec2(d.x * Hull.z - d.y * Hull.w, d.x * Hull.w + d.y * Hull.z);
+        if (abs(local.x) < HullSize.x && abs(local.y) < HullSize.y) discard;
+    }
     float dist = max(length(vRel), 0.001);
     vec3 V = -vRel / dist;
     bool under = vRel.y > 0.0;

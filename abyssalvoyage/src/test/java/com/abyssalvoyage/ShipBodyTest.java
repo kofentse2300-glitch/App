@@ -123,4 +123,15 @@ class ShipBodyTest {
         for (int i = 0; i < 400; i++) { b.updateFlooding(sea); b.step(0.025, sea, shoal); }
         assertTrue(b.py > 62.5 && b.py < 66, "y=" + b.py);
     }
+
+    @Test
+    void openRaftKeepsItsDeckAboveWater() {
+        ShipGrid g = new ShipGrid(5, 2, 7);
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 7; z++) {
+            g.set(x, 0, z, 0.6f, 1f, true);
+            if (x == 0 || x == 4 || z == 0 || z == 6) g.set(x, 1, z, 0.3f, 0.3f, false);
+        }
+        g.finish();
+        assertEquals(0.4, g.estimateWaterline(), 0.05);
+    }
 }

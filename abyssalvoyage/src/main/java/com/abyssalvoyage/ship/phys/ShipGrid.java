@@ -16,6 +16,8 @@ public final class ShipGrid {
     public final boolean[] support;
 
     public int count;
+    /** Extra buoyancy of the bottom deck of light, flat rafts, so the deck stays above water. */
+    private double deckLift = 1.0;
     public double totalMass;
     public double cx, cy, cz;
     public final double[] inertia = new double[9];
@@ -126,6 +128,22 @@ public final class ShipGrid {
         bottomCells = bottom.stream().mapToInt(Integer::intValue).toArray();
         hullCells = hull.stream().mapToInt(Integer::intValue).toArray();
         maxHorizontalSize = Math.max(sx, sz);
+        deckLift = 1.0;
+        double deck = 0;
+        int deckCells = 0;
+        for (int i = 0; i < sx * sz; i++) if (occ[i] && barrier[i]) { deck += disp[i]; deckCells++; }
+        // only flat rafts made of light blocks: stone still sinks, deep hulls are unchanged
+        // open decks only (water can get onto them): sealed hulls and stone behave as before
+        boolean[] wet = new boolean[size()];
+        double[] depth = new double[size()];
+        for (int i = 0; i < size(); i++) depth[i] = 1.6 - (i / (sx * sz) + 0.5);
+        flood(wet, depth, new int[size()]);
+        boolean open = sy == 1;
+        for (int i = sx * sz; i < Math.min(size(), 2 * sx * sz); i++) if (support[i] && wet[i]) open = true;
+        if (open && deckCells * 2 >= sx * sz && totalMass <= count && deck > 0) {
+            double w = estimateWaterline();
+            if (Double.isNaN(w) || w > 0.4) deckLift = Math.max(1.0, totalMass / (0.4 * deck));
+        }
     }
 
     private boolean exposed(int x, int y, int z) {
@@ -139,6 +157,7 @@ public final class ShipGrid {
 
     /** Effective displaced volume fraction of a cell given its flooding state. */
     public double eff(int i, boolean flooded) {
+        if (i < sx * sz && occ[i] && barrier[i]) return disp[i] * deckLift;
         if (occ[i]) return (barrier[i] || flooded) ? disp[i] : 1.0;
         return flooded ? 0.0 : (support[i] ? 1.0 : 0.0);
     }

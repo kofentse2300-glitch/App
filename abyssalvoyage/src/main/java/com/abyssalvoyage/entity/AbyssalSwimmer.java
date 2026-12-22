@@ -145,7 +145,7 @@ public abstract class AbyssalSwimmer extends WaterAnimal implements GeoEntity, S
         ServerPlayer best = null;
         double bd = range * range;
         for (ServerPlayer p : ((net.minecraft.server.level.ServerLevel) level()).players()) {
-            if (p.isSpectator() || !p.isAlive()) continue;
+            if (p.isSpectator() || !p.isAlive() || com.abyssalvoyage.worldgen.AbyssalDirector.isSafe(p)) continue;
             double d = p.distanceToSqr(this);
             if (d < bd) { bd = d; best = p; }
         }
