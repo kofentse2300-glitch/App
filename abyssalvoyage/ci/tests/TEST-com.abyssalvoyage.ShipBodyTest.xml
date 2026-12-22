@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.abyssalvoyage.ShipBodyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T10:04:08" hostname="runnervmee2he" time="0.231">
+<testsuite name="com.abyssalvoyage.ShipBodyTest" tests="8" skipped="0" failures="1" errors="0" timestamp="2026-12-22T10:41:03" hostname="runnervmee2he" time="0.3">
   <properties/>
-  <testcase name="stoneCubeSinksAndWoodCubeFloats()" classname="com.abyssalvoyage.ShipBodyTest" time="0.03"/>
-  <testcase name="groundedHullIsHeldByTheSeabed()" classname="com.abyssalvoyage.ShipBodyTest" time="0.02"/>
-  <testcase name="shipSurvivesRoughSeaWithoutFlooding()" classname="com.abyssalvoyage.ShipBodyTest" time="0.091"/>
-  <testcase name="shipRightsItselfFromAHeel()" classname="com.abyssalvoyage.ShipBodyTest" time="0.018"/>
-  <testcase name="woodenHullFloatsAtItsStaticWaterline()" classname="com.abyssalvoyage.ShipBodyTest" time="0.014"/>
-  <testcase name="thrustMovesAndRudderTurns()" classname="com.abyssalvoyage.ShipBodyTest" time="0.036"/>
-  <testcase name="holeInHullFloodsInterior()" classname="com.abyssalvoyage.ShipBodyTest" time="0.014"/>
+  <testcase name="openRaftKeepsItsDeckAboveWater()" classname="com.abyssalvoyage.ShipBodyTest" time="0.018"/>
+  <testcase name="stoneCubeSinksAndWoodCubeFloats()" classname="com.abyssalvoyage.ShipBodyTest" time="0.019"/>
+  <testcase name="groundedHullIsHeldByTheSeabed()" classname="com.abyssalvoyage.ShipBodyTest" time="0.031"/>
+  <testcase name="shipSurvivesRoughSeaWithoutFlooding()" classname="com.abyssalvoyage.ShipBodyTest" time="0.124"/>
+  <testcase name="shipRightsItselfFromAHeel()" classname="com.abyssalvoyage.ShipBodyTest" time="0.024"/>
+  <testcase name="woodenHullFloatsAtItsStaticWaterline()" classname="com.abyssalvoyage.ShipBodyTest" time="0.015"/>
+  <testcase name="thrustMovesAndRudderTurns()" classname="com.abyssalvoyage.ShipBodyTest" time="0.034"/>
+  <testcase name="holeInHullFloodsInterior()" classname="com.abyssalvoyage.ShipBodyTest" time="0.025">
+    <failure message="org.opentest4j.AssertionFailedError: cell above the hole should be flooded ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: cell above the hole should be flooded ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at app//org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at app//org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at app//com.abyssalvoyage.ShipBodyTest.holeInHullFloodsInterior(ShipBodyTest.java:113)
+	at java.base@17.0.21.1/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base@17.0.21.1/java.util.ArrayList.forEach(ArrayList.java:1511)
+</failure>
+  </testcase>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
