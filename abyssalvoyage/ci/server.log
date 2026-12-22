@@ -1,21 +1,21 @@
-[11:46:24] [Server thread/INFO] [minecraft/DedicatedServer]: Done (10.622s)! For help, type "help"
-[11:46:24] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [abyssalvoyage]
-[11:46:24] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST GEN: OceanWorldChunkGenerator
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST STEM-MIXIN: flat overworld stem became OceanWorldChunkGenerator
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST ISLAND: centerY=69 block=Block{minecraft:grass_block} trees=3
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OCEAN: surface=true mid=true deep=true
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST SHIP: blocks=56 y=63.33016461640435 surface=62.86351012053828 maxTilt=1.3295839815500041 flooded=0.0 wet=0.27757316624953265
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST SHIP COLLISION: 56 shapes
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST PIRANHA: hull blocks 56 -> 46
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST MEGALODON: alive=true highestY=40.0 surface=63.0
-[11:46:24] [Server thread/INFO] [abyssalvoyage/]: SELFTEST TRANQ: meg sedation=120.0/120.0 capturable=true
-[11:46:25] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OK: All Abyssal Voyage ocean, 3-tree island, ship, tranq & fishing checks passed!
-[11:46:25] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[11:46:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[11:46:25] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[11:46:26] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[11:46:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[11:46:27] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[16:44:46] [Server thread/INFO] [minecraft/DedicatedServer]: Done (7.994s)! For help, type "help"
+[16:44:46] [Server thread/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [abyssalvoyage]
+[16:44:46] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST GEN: OceanWorldChunkGenerator
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST STEM-MIXIN: flat overworld stem became OceanWorldChunkGenerator
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST ISLAND: centerY=69 block=Block{minecraft:grass_block} trees=3
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OCEAN: surface=true mid=true deep=true
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST SHIP: blocks=56 y=63.33016461640435 surface=62.86351012053828 maxTilt=1.3295839815500041 flooded=0.0 wet=0.27757316624953265
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST SHIP COLLISION: 56 shapes
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST PIRANHA: hull blocks 56 -> 46
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST MEGALODON: alive=true highestY=45.27514357685978 surface=63.0
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST TRANQ: meg sedation=120.0/120.0 capturable=true
+[16:44:46] [Server thread/INFO] [abyssalvoyage/]: SELFTEST OK: All Abyssal Voyage ocean, 3-tree island, ship, tranq & fishing checks passed!
+[16:44:46] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[16:44:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[16:44:46] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[16:44:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[16:44:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[16:44:48] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
 --
 exit 0
