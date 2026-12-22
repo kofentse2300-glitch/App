@@ -12,5 +12,12 @@ public final class AbyssalVoyageKeybinds {
             "key.categories.abyssalvoyage"
     );
 
+    public static final KeyMapping TETHER = new KeyMapping(
+            "key.abyssalvoyage.tether",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_Z,
+            "key.categories.abyssalvoyage"
+    );
+
     private AbyssalVoyageKeybinds() {}
 }

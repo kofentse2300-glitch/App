@@ -81,5 +81,16 @@ public final class ModItems {
     public static final RegistryObject<Item> MANTA_SPAWN_EGG = ITEMS.register("manta_spawn_egg",
             () -> new ForgeSpawnEggItem(ModEntities.ABYSSAL_MANTA, 0x0F766E, 0x5EEAD4, new Item.Properties()));
 
+    public static final RegistryObject<Item> DIVING_HELMET = ITEMS.register("diving_helmet",
+            () -> new net.minecraft.world.item.ArmorItem(com.abyssalvoyage.item.DivingArmor.INSTANCE,
+                    net.minecraft.world.item.ArmorItem.Type.HELMET, new Item.Properties()));
+
+    public static final RegistryObject<Item> DIVING_SUIT = ITEMS.register("diving_suit",
+            () -> new net.minecraft.world.item.ArmorItem(com.abyssalvoyage.item.DivingArmor.INSTANCE,
+                    net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+
+    public static final RegistryObject<Item> TETHER_ROPE = ITEMS.register("tether_rope",
+            () -> new com.abyssalvoyage.item.TetherRopeItem(new Item.Properties().stacksTo(1)));
+
     private ModItems() {}
 }

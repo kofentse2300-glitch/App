@@ -21,6 +21,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STEERING_WHEEL_ITEM.get());
                         output.accept(ModItems.BUOYANCY_CRATE_ITEM.get());
                         output.accept(ModItems.PACKED_SHIP.get());
+                        output.accept(ModItems.DIVING_HELMET.get());
+                        output.accept(ModItems.DIVING_SUIT.get());
+                        output.accept(ModItems.TETHER_ROPE.get());
                         output.accept(ModItems.DEEPSEA_ROD.get());
                         output.accept(ModItems.TRANQ_SHOTGUN.get());
                         output.accept(ModItems.TRANQ_SNIPER.get());

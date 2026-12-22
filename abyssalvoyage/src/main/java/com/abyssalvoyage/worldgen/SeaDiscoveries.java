@@ -28,7 +28,7 @@ import java.util.Set;
 @Mod.EventBusSubscriber(modid = AbyssalVoyageMod.MODID)
 public final class SeaDiscoveries {
     private static final int REGION = 176;
-    private static final String[] NAMES = {"a small island", "a shipwreck", "a sunken temple", "drifting cargo"};
+    private static final String[] NAMES = {"a small island", "a shipwreck", "a temple on the sea floor", "drifting cargo"};
 
     private SeaDiscoveries() {}
 
@@ -77,7 +77,8 @@ public final class SeaDiscoveries {
                         log.built.add(key);
                         log.setDirty();
                     }
-                    if (d < 16 && log.built.contains(key) && log.visited.add(key)) {
+                    boolean deepEnough = s[2] != 2 || p.getY() < level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, s[0], s[1]) + 8;
+                    if (d < 16 && deepEnough && log.built.contains(key) && log.visited.add(key)) {
                         log.setDirty();
                         p.sendSystemMessage(Component.literal("§6Discovered " + NAMES[s[2]] + "! (" + log.visited.size() + " found)"));
                     }
@@ -146,18 +147,20 @@ public final class SeaDiscoveries {
                 chest(level, x, 64, z + 4);
             }
             case 2 -> {
+                int floor = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z);
                 for (int dx = -6; dx <= 6; dx++)
                     for (int dz = -6; dz <= 6; dz++)
-                        set(level, x + dx, 63, z + dz, ((dx * 3 + dz * 5) % 7 == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState());
-                for (int cx : new int[]{-5, 5})
+                        for (int y = floor - 4; y <= floor; y++)
+                            set(level, x + dx, y, z + dz, ((dx * 3 + dz * 5 + y) % 7 == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState());
+                for (int cx : new int[]{-5, 0, 5})
                     for (int cz : new int[]{-5, 5}) {
-                        int top = 67 + Math.floorMod(cx * 2 + cz, 4);
-                        for (int y = 52; y <= top; y++) set(level, x + cx, y, z + cz, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+                        int top = floor + 5 + Math.floorMod(cx + cz, 4);
+                        for (int y = floor + 1; y <= top; y++) set(level, x + cx, y, z + cz, Blocks.PRISMARINE_BRICKS.defaultBlockState());
                         set(level, x + cx, top + 1, z + cz, lamp);
                     }
-                set(level, x, 64, z, Blocks.GOLD_BLOCK.defaultBlockState());
-                chest(level, x, 65, z);
-                chest(level, x + 2, 64, z);
+                set(level, x, floor + 1, z, Blocks.GOLD_BLOCK.defaultBlockState());
+                chest(level, x, floor + 2, z);
+                chest(level, x + 2, floor + 1, z);
             }
             default -> {
                 for (int dx = -1; dx <= 1; dx++)
@@ -171,7 +174,8 @@ public final class SeaDiscoveries {
 
     private static void chest(ServerLevel level, int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
-        level.setBlock(pos, Blocks.CHEST.defaultBlockState(), 2);
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.WATERLOGGED,
+                !level.getFluidState(pos).isEmpty()), 2);
         if (!(level.getBlockEntity(pos) instanceof BaseContainerBlockEntity box)) return;
         RandomSource r = level.random;
         ItemStack[] loot = {

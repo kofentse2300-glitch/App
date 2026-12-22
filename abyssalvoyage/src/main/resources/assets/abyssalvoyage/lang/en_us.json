@@ -3,7 +3,7 @@
   "key.categories.abyssalvoyage": "Abyssal Voyage",
   "key.abyssalvoyage.reel_fish": "Reel Fish (Spam R)",
   "block.abyssalvoyage.steering_wheel": "Ship Steering Wheel",
-  "block.abyssalvoyage.buoyancy_crate": "Buoyancy Float Crate",
+  "block.abyssalvoyage.buoyancy_crate": "Buoyancy Crate (Submarine Ballast)",
   "item.abyssalvoyage.shipwright_wrench": "Shipwright Wrench",
   "item.abyssalvoyage.packed_ship": "Packed Ship",
   "item.abyssalvoyage.deepsea_rod": "3D Deepsea Fishing Rod",
@@ -27,5 +27,9 @@
   "entity.abyssalvoyage.giant_piranha": "Giant Piranha",
   "entity.abyssalvoyage.abyssal_manta": "Abyssal Manta",
   "effect.abyssalvoyage.sedated": "Sedated",
-  "generator.abyssalvoyage.abyssalvoyage_ocean": "Abyssal Voyage Endless Ocean"
+  "generator.abyssalvoyage.abyssalvoyage_ocean": "Abyssal Voyage Endless Ocean",
+  "item.abyssalvoyage.diving_helmet": "Diving Helmet (Head Lamp)",
+  "item.abyssalvoyage.diving_suit": "Diving Suit",
+  "item.abyssalvoyage.tether_rope": "Tether Rope",
+  "key.abyssalvoyage.tether": "Pull Tether Rope"
 }
